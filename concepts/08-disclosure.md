@@ -7,7 +7,7 @@ aliases:
   - lazy loading
 gloss: Show a small index first and bring in the details only when they matter.
 relations:
-  - type: solves
+  - type: contrasts_with
     target: compaction
   - type: uses
     target: context

@@ -18,7 +18,7 @@ visual:
 
 ## In the Running Story
 
-Order 1042 got two receipts. Ask for a failing test, not a fix.
+A buyer got two receipts for one order. Ask for a failing test, not a fix.
 
 ## Nuance
 

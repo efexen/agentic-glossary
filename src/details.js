@@ -18,7 +18,7 @@ export const details = {
     text(-166,279,'Input used')+text(190,279,'Room for reply','cool')+path('M-325 242v8h448v-8M150 242v8h176v-8','fine'),
   caching: () => strip(-92,2)+rise(strip(60,5))+path('M28 -155V121','cool dashed')+
     `<g class="revision">${box(-315,31,343,58,3,'stone')+text(-143,66,'Edited rules + worker','warm')}</g>`+
-    text(-143,-145,'Matching prefix','cool')+text(175,-145,'New work','warm')+
+    text(-143,-145,'Input prefix','cool')+text(175,-145,'New work','warm')+
     `<g class="match">${text(-137,-8,'Reuse if eligible','small')}</g><g class="revision">${text(-137,-8,'No match from edit','small')}</g>`+text(172,-8,'Next turn ↓','small'),
   definitions: () => box(-267,-122,534,218,12,'sheet')+text(0,-84,'STABLE INPUT','small')+
     path('M0 -60V67','fine')+rise(text(-133,-23,'System','name')+text(-133,26,'No real data')+

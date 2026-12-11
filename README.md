@@ -1,0 +1,33 @@
+# Agentic Visual Glossary
+
+A six-act field guide to one repair: a buyer got two receipts after a retry. Start with a prompt. End with the system that noticed the duplicate and checked the fix in production.
+
+## Run locally
+
+Use Node 24 and npm (developed with Node 24.20.0 / npm 11.19.0).
+
+    git switch astra/demo
+    npm ci
+    npm run dev
+
+For a production preview:
+
+    npm run build
+    npm run preview
+
+Open http://127.0.0.1:4173/ in the same machine’s browser. The preview command binds only to loopback and requires that port to be free. Vite builds `dist/` with local fonts and SVG artwork. No API key, model or network service is used by the reader. The repair and its test results are a scripted illustration, not a live agent.
+
+## Explore
+
+Scroll, use the arrows or Space, or press Next. Home and End jump to the first and last plates. Index works at any size. Desktop also has act and step navigation. Field note opens caveats and linked terms; Escape closes it. Copy the current URL to revisit a concept. The reader respects the OS reduced-motion setting.
+
+Try `#caching` to change the prefix, `#loops` to retry the failed patch and `#factories` to switch the position of human review. Use `#graph` and advance three times to see execution in its full lifecycle.
+
+## Reinterpret
+
+- `concepts/` — 24 independent Markdown entries with YAML metadata, typed relations and visual intent.
+- `narrative/` — running scenario and ordered act boundaries. `src/score.js` joins these IDs to the content; the spine wins for ordering and act labels.
+- `themes/canonical-japandi/` — style guide, source attribution and tokens. Font files come from Fontsource npm dependencies.
+- `src/main.js` — reader and navigation. `src/stage.js` — persistent SVG layers and camera stops. `ink.js`, `details.js`, `systems.js` — drawing vocabulary, per-beat illustrations and orchestration. `style.css` and `plate.css` style the reader and artwork respectively.
+
+Read `RENDER_BRIEF.md` to make a different rendering, `CONTRIBUTING.md` to edit the score, and `PROGRESS.md` for review status. Private for review; not deployed.

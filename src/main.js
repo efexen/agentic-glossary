@@ -39,7 +39,7 @@ function display(i) {
   const step = steps[i]
   history.replaceState(null, '', `#${step.id}`)
   $('#chapter').textContent = `Act ${roman[step.act-1]}  —  ${step.chapter}`
-  $('#chapter').dataset.short = `${number(i+1)} / ${step.altitude}`
+  $('#chapter').dataset.short = `Act ${roman[step.act-1]} / ${step.altitude}`
   $('h1').textContent = step.term
   $('h1').classList.toggle('long', step.term.length > 19)
   $('#gloss').textContent = step.gloss

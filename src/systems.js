@@ -2,10 +2,11 @@ import { at, box, circle, flow, letter, page, path, person, repeat, text, ticks 
 
 export function loop() {
   return flow('M-178 -112V-138Q-178 -201 -105 -201H108Q194 -201 194 -111','hot')+
-    flow('M194 103V135Q194 204 124 204H-107Q-178 204 -178 115','cool')+
-    text(0,-236,'01  Run the change','warm')+text(0,249,'03  Retry on failure','cool')+
-    circle(194,0,98,'sheet')+letter(180,-12)+letter(204,11)+text(194,144,'02  Test')+
-    text(-178,143,'Agent run')+text(0,5,'× 2','name')+text(0,46,'of 3','small')
+    text(0,-236,'Drop first acknowledgement','warm')+text(-178,143,'Agent run')+text(0,41,'of 3','small')+
+    `<g class="failure">${flow('M194 103V135Q194 204 124 204H-107Q-178 204 -178 115','cool')+
+      text(0,249,'Two deliveries · retry','warm')+circle(194,0,98,'sheet')+letter(180,-12)+letter(204,11)+text(0,4,'1','name')}</g>`+
+    `<g class="pass">${circle(194,0,98,'wash')+letter(194,0)+text(0,4,'2','name')+
+      text(0,249,'One delivery · stop','cool')+path('M163 157l18 18 39 -41','cool')}</g>`
 }
 export function checks() {
   return flow('M-138 0H-35Q0 0 0 -35V-133H124','cool')+flow('M-35 0Q0 0 0 35V133H124','cool')+

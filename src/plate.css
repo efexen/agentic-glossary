@@ -31,16 +31,17 @@
 .layer{transition:transform .95s cubic-bezier(.65,0,.15,1),opacity .58s ease;transform-origin:0 0}
 .layer.off{opacity:0;pointer-events:none}
 .off *{animation-play-state:paused!important}
-.revision,.match{transition:opacity .4s}
-.revision,.edited .match{opacity:0}
-.edited .revision{opacity:1}
+.revision,.match,.pass,.failure{transition:opacity .4s}
+.revision,.edited .match,.pass,.passed .failure{opacity:0}
+.edited .revision,.passed .pass{opacity:1}
 #stage.edited #plate-caching .prefix text{fill:var(--muted)}
 #stage[data-view=compaction] .budget rect:nth-child(n+13){fill:none}
 #stage[data-view=compaction] .budget rect:nth-child(n+13):nth-child(-n+30){animation:reclaim 1.65s ease}
 .fold{opacity:0;transform-origin:-218px 0}
 #stage[data-view=compaction] .fold{animation:compress 1.75s ease both}
 #stage[data-view=compaction] .summary{animation:result 1.75s ease both}
-#stage[data-view=prompt] #receipt{transform-origin:0 0;rotate:-5deg}
+#receipt>g{transition:transform .65s}
+#stage[data-view=prompt] #receipt>g{transform:rotate(-5deg)}
 #stage[data-view=factories] .system{font-size:49px}
 #stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) #network text{opacity:0}
 #stage[data-view=factories] .sub{font-size:22px}

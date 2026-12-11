@@ -37,7 +37,7 @@ export function createStage(svg, caption) {
       <g id="network" class="layer">
         <g id="machine" class="layer">
           ${layer('casework',casing())+layer('desk',workbench())+layer('dial',instrument())+layer('call',call())}
-          ${layer('receipt',receipt())+layer('glyph',spindle(1.15))}
+          ${layer('receipt',`<g>${receipt()}</g>`)+layer('glyph',spindle(1.15))}
         </g>
         <g id="inserts">${Object.entries(extras).map(([name,draw])=>layer(`plate-${name}`,draw())).join('')}</g>
       </g>
@@ -65,7 +65,7 @@ export function createStage(svg, caption) {
     const fold = portrait.matches && final
     svg.setAttribute('viewBox',fold ? '-400 -425 800 850' : '-400 -310 800 620')
     svg.dataset.view = id
-    svg.classList.remove('edited')
+    svg.classList.remove('edited','passed')
     const factory = id in lenses
     const view = factory ? 'graph' : id
     const first = id === 'prompt'
@@ -96,9 +96,18 @@ export function createStage(svg, caption) {
       switcher(['Light factory · switch to dark','Dark factory · switch to light'],dark => {
         set(fold ? 'review' : 'light',!dark)
         set(fold ? 'policy' : 'dark',dark)
+        svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the specification, review the diff and authorize release.')
       })
     } else if (id === 'caching') {
-      switcher(['Edit the prefix','Restore matching prefix'],edited => svg.classList.toggle('edited',edited))
+      switcher(['Edit the prefix','Restore matching prefix'],edited => {
+        svg.classList.toggle('edited',edited)
+        svg.setAttribute('aria-label',edited ? 'The changed rules break reuse from the edit onward.' : 'The matching rules and worker code may be reused. The tail grows.')
+      })
+    } else if (id === 'loops') {
+      switcher(['Retry with a stable key','Show failed attempt'],passed => {
+        svg.classList.toggle('passed',passed)
+        svg.setAttribute('aria-label',passed ? 'Attempt two: one delivery. The test passes and the loop stops.' : 'Attempt one of three: two deliveries. The test fails.')
+      })
     } else caption.textContent = captions[id]
   }
 }
