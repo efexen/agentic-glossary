@@ -40,9 +40,14 @@ function display(i) {
   history.replaceState(null, '', `#${step.id}`)
   $('#chapter').textContent = `Act ${roman[step.act-1]}  —  ${step.chapter}`
   $('#chapter').dataset.short = `Act ${roman[step.act-1]} / ${step.altitude}`
-  $('h1').textContent = step.term
+  // Keep the title a single, editable plain-text term in the score.
+  const parts = step.term.split(/(?= & )|(?<=:) /,2)
+  const emphasis = document.createElement('em')
+  emphasis.textContent = step.term.slice(parts[0].length)
+  $('h1').replaceChildren(parts[0],emphasis)
   $('h1').classList.toggle('long', step.term.length > 19)
   $('#gloss').textContent = step.gloss
+  $('figcaption').dataset.plate = number(i+1)
   $('#story').textContent = step.story
   $('#count').innerHTML = `${number(i+1)} <span>/ ${steps.length}</span>`
   $('#prev').disabled = !i

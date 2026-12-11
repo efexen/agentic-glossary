@@ -1,6 +1,7 @@
 import './plate.css'
 import { call, casing, instrument, receipt, spindle, workbench } from './ink.js'
 import { details } from './details.js'
+import { bench } from './bench.js'
 import * as systems from './systems.js'
 
 // Camera stops in plate space: x, y, scale. A smaller scale reveals more machinery.
@@ -24,8 +25,10 @@ const captions = {
 }
 const layer = (name, body) => `<g id="${name}" class="layer off">${body}</g>`
 export function createStage(svg, caption) {
-  const extras = { ...details, loops:systems.loop, verification:systems.checks, graph:systems.graph }
+  const extras = { ...details, ...bench, loops:systems.loop, verification:systems.checks, graph:systems.graph }
   svg.innerHTML = `<defs>
+    <linearGradient id="bevel" x2="0" y2="1"><stop stop-color="var(--sheet)"/><stop offset=".52" stop-color="var(--cream)"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".42"/></linearGradient>
+    <linearGradient id="recess" x2="0" y2="1"><stop stop-color="var(--ink)" stop-opacity=".15"/><stop offset=".055" stop-color="var(--cream)"/><stop offset="1" stop-color="var(--paper)"/></linearGradient>
     <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="var(--cream)" stroke="none"/><path d="M0 0V8" class="fine"/></pattern>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" class="ink"/></marker>
     </defs>
@@ -37,17 +40,17 @@ export function createStage(svg, caption) {
       <g id="network" class="layer">
         <g id="machine" class="layer">
           ${layer('casework',casing())+layer('desk',workbench())+layer('dial',instrument())+layer('call',call())}
-          ${layer('receipt',`<g>${receipt()}</g>`)+layer('glyph',spindle(1.15))}
+          ${layer('receipt',`<g>${receipt()}</g>`)+layer('glyph',spindle())}
         </g>
         <g id="inserts">${Object.entries(extras).map(([name,draw])=>layer(`plate-${name}`,draw())).join('')}</g>
       </g>
     </g>`
   const find = name => svg.querySelector('#'+name)
-  function set(name, alpha, [x,y,s]=[0,0,1]) {
+  function set(name, alpha, [x,y,s,sy=s]=[0,0,1]) {
     const node = find(name)
     node.classList.toggle('off', !alpha)
     node.style.opacity = Number(alpha)
-    node.style.transform = `translate(${x}px,${y}px) scale(${s})`
+    node.style.transform = `translate(${x}px,${y}px) scale(${s},${sy})`
   }
   function switcher(labels,change) {
     caption.innerHTML = '<button class="switch"></button>'
@@ -65,24 +68,24 @@ export function createStage(svg, caption) {
     const fold = portrait.matches && final
     svg.setAttribute('viewBox',fold ? '-400 -425 800 850' : '-400 -310 800 620')
     svg.dataset.view = id
-    svg.classList.remove('edited','passed')
+    svg.classList.remove('edited','passed','active')
     const factory = id in lenses
     const view = factory ? 'graph' : id
     const first = id === 'prompt'
     const desk = ['context','caching','compaction'].includes(id)
     const bare = first || desk
-    const dim = ['tools','permissions','hooks'].includes(id)
-    const hidden = ['context','caching','definitions','compaction'].includes(id) || dim
+    const dim = ['permissions','hooks'].includes(id)
     const mini = view in stops
     set('world',1,fold ? [224,-182,.79] : lenses[id])
     set('network',1,factory ? [0,0,.278] : undefined)
     set('machine',dim ? .12 : 1,stops[view])
     set('casework',!bare,bare ? [0,0,1.32] : undefined)
-    set('desk',first ? 0 : mini ? .47 : 1, bare ? [0,0,1] : [0,0,.76])
+    set('desk',desk || mini || ['harness','definitions'].includes(id),bare ? undefined : [0,0,.76,mini ? .76 : .65])
     set('dial',first)
-    set('call',!hidden && !mini,first ? [0,0,1] : bare ? [0,0,.78] : [0,0,.535])
-    set('receipt',(!hidden && !mini) || id==='context',first ? [-277,0,1] : bare ? [0,6,.70] : [-148,0,.535])
-    set('glyph',mini)
+    set('call',first,first ? undefined : [0,0,.68])
+    set('receipt',first || id==='context',first ? [-274,0,1] : [0,-16,.76])
+    const rotors = { prompt:[0,0,1], harness:[-176,-38,.57], tools:[-216,0,.61] }
+    set('glyph',mini || id in rotors,mini ? [0,-17,1.12] : rotors[id] || [0,-15,.24])
     for (const name in extras) set(`plate-${name}`,view === name,view === name ? undefined : [0,14,.94])
     set('execution',factory)
     set('left',factory && id !== 'downstream')
@@ -100,8 +103,13 @@ export function createStage(svg, caption) {
       })
     } else if (id === 'caching') {
       switcher(['Edit the prefix','Restore matching prefix'],edited => {
-        svg.classList.toggle('edited',edited)
+        svg.classList.toggle('active',edited)
         svg.setAttribute('aria-label',edited ? 'The changed rules break reuse from the edit onward.' : 'The matching rules and worker code may be reused. The tail grows.')
+      })
+    } else if (id === 'compaction') {
+      switcher(['Unfold full trace','Compact history'],full => {
+        svg.classList.toggle('active',full)
+        svg.setAttribute('aria-label',full ? 'Repeated traces nearly fill the window.' : 'A shorter summary replaces the trace, losing some detail.')
       })
     } else if (id === 'loops') {
       switcher(['Retry with a stable key','Show failed attempt'],passed => {
