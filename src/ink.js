@@ -27,7 +27,7 @@ export function spindle(r=1) {
   const vanes = repeat(36,i=>at(0,0,path('M-23 -18Q-39 -72 0 -107Q50 -79 33 -4L26 -5Q36 -68 0 -107Q-26 -75 -17 -22Z',i%3?'blade':'blade amber'),1,i*10))
   return at(0,0,circle(1,7,131,'shadow')+circle(0,0,131,'ink')+circle(0,0,126,'rim')+
     group('knurl',ticks(122,72))+circle(0,0,110,'sun')+circle(0,0,101,'rim')+
-    group('spindle',vanes+circle(0,-111,6,'sheet'))+
+    group('spindle',vanes+repeat(4,i=>at(0,0,circle(0,-111,5,'sheet'),1,i*90)))+
     circle(0,0,42,'ink')+circle(0,0,36,'rim')+circle(0,0,28,'sun')+
     path('M-12 0Q0 0 0 -15Q0 0 12 0Q0 0 0 15Q0 0 -12 0Z','ivory'),r)
 }
@@ -42,14 +42,16 @@ export function receipt() {
     text(0,-81,'#1042','warm')+text(0,-10,'Lose the ack.','script')+text(0,31,'Test the retry.','script')+bars(-68,75,136,22)
 }
 export function call() {
-  return rail('M-228 0H-113','out')+rail('M115 0H234','out second')+
-    chevron(-155,0)+chevron(155,0)+at(274,0,
+  return group('straight',rail('M-228 0H-113','out')+rail('M115 0H234','out second')+
+    chevron(-155,0)+chevron(155,0)+text(-274,193,'Prompt','name'))+
+    group('diagonal',rail('M-205 -192L-88 -82','out')+rail('M88 82L199 186','out second')+
+      chevron(-114,-107,44)+chevron(122,114,44)+text(-259,-33,'Prompt','name'))+
+    group('proof',
       box(-94,-126,188,242,8,'shadow')+box(-96,-134,192,239,6,'paper')+
       box(-102,-113,204,26,10,'ink')+box(-86,-101,172,224,2,'sheet')+
       repeat(2,i=>at(i?-92:92,0,repeat(8,j=>circle(0,-65+j*21,3,'fine'))))+
       group('print',text(0,-46,'+ test','cool')+text(0,-5,'+ retry','cool')+text(0,36,'+ assert','cool'))+
-      path('M-66 62H66M-66 78H20','fine')+path('M33 78h14','hot'))+
-    text(-274,193,'Prompt','name')+text(274,193,'Text','name')
+      path('M-66 62H66M-66 78H20','fine')+path('M33 78h14','hot')+text(0,193,'Text','name'))
 }
 export function workbench() {
   return box(-370,-253,740,530,26,'shadow')+box(-370,-259,740,526,26,'hatch')+

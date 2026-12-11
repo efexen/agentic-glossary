@@ -34,6 +34,11 @@ figcaption::before{content:'Fig. ' attr(data-plate);text-transform:none;font:ita
 figcaption:has(button)::before{display:none}
 figcaption button{font:500 clamp(12px,.96vw,16px) var(--mono);gap:10px}
 figcaption button::before{content:'↻';font-size:20px;color:var(--orange-ink)}
+#stage[data-view=factories]+figcaption button::before{content:'◐'}
+#stage[data-view=context]:not(.active)+figcaption button::before{content:'+'}
+#stage[data-view=delegates]:not(.active)+figcaption button::before{content:'←'}
+#stage[data-view=permissions]:not(.active)+figcaption button::before{content:'↗'}
+#stage[data-view=compaction]+figcaption button::before{content:'↔'}
 figcaption .switch{border:1px solid var(--ink);box-shadow:0 2px var(--ink);border-radius:28px;padding:0 18px;background:var(--sheet)}
 figcaption .switch:hover{background:var(--paper)}
 figcaption .switch:active{transform:translateY(2px);box-shadow:none}
@@ -53,6 +58,7 @@ footer{border-top:1px solid var(--line)}
 #ticks{display:flex;flex:1;height:48px}
 #ticks button{flex:1}
 #ticks i{height:10px;width:1px;background:var(--muted);transition:height .35s}
+#ticks button:has(~ [aria-current=step]) i{background:var(--orange-ink)}
 #ticks .start{height:19px}
 #ticks button:is(:hover,[aria-current=step]) i{background:var(--orange-ink);width:3px;height:32px}
 dialog{color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:0;width:min(92vw,600px);max-height:88dvh;overscroll-behavior:contain}

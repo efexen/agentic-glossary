@@ -8,11 +8,19 @@ import * as systems from './systems.js'
 const stops = {
   skills:[0,136,.51], disclosure:[222,28,.41], mcp:[-210,0,.43],
   sandbox:[-135,-53,.43], delegates:[-214,0,.41], engineering:[0,0,.55],
-  curation:[0,151,.47], plans:[-175,0,.52], memory:[-175,0,.52],
-  loops:[-208,0,.4], verification:[-248,0,.34], graph:[-248,0,.34]
+  curation:[0,151,.47], plans:[-175,0,.56], memory:[-175,0,.56],
+  loops:[-208,0,.36], verification:[-248,0,.34], graph:[-248,0,.34]
 }
 const lenses = { upstream:[234,0,1], downstream:[-285,0,1], factories:[234,-140,1] }
 const portrait = matchMedia('(max-aspect-ratio: 9/10)')
+// Direct manipulation and the keyboard-accessible caption share one action.
+// Bounds are in plate space, outside the nested camera transforms.
+const handles = {
+  context:[115,-169,208,275], caching:[-332,-2,377,115],
+  tools:[111,-120,205,209], compaction:[-226,-7,522,106],
+  permissions:[105,55,195,176], delegates:[47,-126,333,254],
+  loops:[80,-105,256,207], graph:[-52,58,198,188], factories:[-318,-50,636,100]
+}
 const captions = {
   prompt:'Instruction → model → text', context:'Finite token budget', caching:'Same beginning · different endings',
   harness:'One call inside a runtime', definitions:'Rules ≠ enforcement', tools:'Request → run → append → repeat',
@@ -29,13 +37,16 @@ export function createStage(svg, caption) {
   svg.innerHTML = `<defs>
     <linearGradient id="bevel" x2="0" y2="1"><stop stop-color="var(--sheet)"/><stop offset=".52" stop-color="var(--cream)"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".42"/></linearGradient>
     <linearGradient id="recess" x2="0" y2="1"><stop stop-color="var(--ink)" stop-opacity=".15"/><stop offset=".055" stop-color="var(--cream)"/><stop offset="1" stop-color="var(--paper)"/></linearGradient>
+    <filter id="contact" x="-22%" y="-22%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="2" dy="7" stdDeviation="7" flood-color="var(--ink)" flood-opacity=".15"/>
+    </filter>
     <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="var(--cream)" stroke="none"/><path d="M0 0V8" class="fine"/></pattern>
     </defs>
     <g id="world" class="layer">
       ${layer('circuit',systems.circuit())+layer('upstream',systems.upstream())+layer('downstream',systems.downstream())}
       ${layer('signal',systems.signal())+layer('spec',systems.spec())+layer('execution',systems.execution())}
       ${layer('verify',systems.verify())+layer('deploy',systems.deploy())+layer('observe',systems.observe())}
-      ${layer('control',systems.control())+layer('review',systems.operator())+layer('release',systems.operator())}
+      ${layer('control',systems.control())+layer('review',systems.operator())+layer('audit',systems.operator())+layer('release',systems.operator())}
       <g id="network" class="layer">
         ${layer('fork',systems.fork())}
         <g id="machine" class="layer">
@@ -45,8 +56,20 @@ export function createStage(svg, caption) {
         <g id="inserts">${Object.entries(extras).map(([name,draw])=>layer(`plate-${name}`,draw())).join('')}</g>
         ${layer('counter',systems.counter())}
       </g>
-    </g>`
+    </g><rect id="handle" rx="16" aria-hidden="true"/>`
   const find = name => svg.querySelector('#'+name)
+  const handle = find('handle')
+  handle.onclick = () => caption.querySelector('button')?.click()
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  // Offsetting the translating stations describes an arc without rotating type.
+  // The offset returns to zero, leaving the CSS camera in charge at rest.
+  function foldLine() {
+    if (motion.matches) return
+    for (const [name,translate] of [['verify','102px -174px'],['observe','-102px 143px']]) {
+      find(name).animate([{translate:'0px 0px'},{translate},{translate:'0px 0px'}],
+        {duration:950,easing:'cubic-bezier(.65,0,.15,1)'})
+    }
+  }
   function set(name, alpha, [x,y,s,sy=s]=[0,0,1]) {
     const node = find(name)
     node.classList.toggle('off', !alpha)
@@ -54,20 +77,28 @@ export function createStage(svg, caption) {
     node.style.transform = `translate(${x}px,${y}px) scale(${s},${sy})`
   }
   function switcher(labels,change) {
-    caption.innerHTML = '<button class="switch"></button>'
+    caption.innerHTML = '<button class="switch" aria-controls="stage"></button>'
     const toggle = caption.firstElementChild
     function render(active) {
       toggle.textContent = labels[Number(active)]
-      toggle.setAttribute('aria-pressed',String(active))
+      svg.classList.toggle('active',active)
       toggle.onclick = () => render(!active)
       change(active)
     }
     render(false)
   }
+  function compare(labels,descriptions) {
+    switcher(labels,active => svg.setAttribute('aria-label',descriptions[Number(active)]))
+  }
   return (id, story) => {
     const final = id === 'factories'
     const fold = portrait.matches && final
-    svg.setAttribute('viewBox',fold ? '-400 -390 800 780' : '-400 -310 800 620')
+    const tall = portrait.matches && id === 'prompt'
+    // Curve the two outer carriages past one another, in either direction.
+    const previous = svg.dataset.view
+    svg.classList.toggle('folding',previous === 'downstream' && final || previous === 'factories' && id === 'downstream')
+    if (svg.classList.contains('folding')) foldLine()
+    svg.setAttribute('viewBox',tall ? '-400 -425 800 850' : fold ? '-400 -390 800 780' : '-400 -310 800 620')
     svg.dataset.view = id
     svg.classList.remove('active')
     const factory = id in lenses
@@ -86,7 +117,7 @@ export function createStage(svg, caption) {
     set('desk',desk || mini || ['harness','definitions'].includes(id),bare ? undefined : [0,0,.76,mini ? .76 : .65])
     set('dial',first)
     set('call',first,first ? undefined : [0,0,.68])
-    set('receipt',first || id==='context',first ? [-274,0,1] : [0,-16,.76])
+    set('receipt',first || id==='context',tall ? [-259,-232,1.04] : first ? [-274,0,1] : [0,-16,.76])
     const rotors = { prompt:[0,0,1], harness:[-176,-38,.57], tools:[-216,0,.61] }
     set('slots',mini)
     set('glyph',mini || id in rotors,mini ? [0,-28,.84] : rotors[id] || [0,-15,.24])
@@ -105,46 +136,55 @@ export function createStage(svg, caption) {
     set('observe',right,final ? [-468,half*2,1] : [570,0,1])
     set('circuit',final,[-234,half,1,half/140])
     set('control',final,[-234,half,1])
-    set('review',final,[-117,0,1])
-    set('release',final,[-117,half*2,1])
+    if (!final) for (const name of ['review','audit','release']) set(name,false)
     svg.setAttribute('aria-label',`${captions[id] || 'Approval on the line or supervision of the system'}. ${story}`)
     if (final) {
       switcher(['Light factory · switch to dark','Dark factory · switch to light'],dark => {
-        svg.classList.toggle('active',dark)
-        set('review',true,dark ? [-496,half,1] : [-117,0,1])
-        set('release',true,dark ? [-453,half,1] : [-117,half*2,1])
+        set('review',true,dark ? [-500,half,1] : [-117,0,1])
+        set('audit',true,dark ? [-460,half,1] : [131,half,1])
+        set('release',true,dark ? [-420,half,1] : [-117,half*2,1])
         svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the specification, review the diff and authorize release.')
       })
+    } else if (id === 'context') {
+      compare(['Add a retry trace','Remove the trace'],[
+        'Worker code and prompt share a fixed budget with the reply.',
+        'The trace uses more tokens, leaving less room for the reply.'])
+    } else if (id === 'tools' && !motion.matches) {
+      caption.innerHTML = '<button class="switch" aria-controls="stage">Replay one turn</button>'
+      caption.firstElementChild.onclick = () => {
+        for (const node of [find('glyph'),find('plate-tools')]) {
+          for (const animation of node.getAnimations({subtree:true})) {
+            if (animation instanceof CSSAnimation) animation.currentTime = 0
+          }
+        }
+      }
     } else if (id === 'caching') {
-      switcher(['Edit the prefix','Restore matching prefix'],edited => {
-        svg.classList.toggle('active',edited)
-        svg.setAttribute('aria-label',edited ? 'The changed rules break reuse from the edit onward.' : 'The matching rules and worker code may be reused. The tail grows.')
-      })
+      compare(['Edit the prefix','Restore matching prefix'],[
+        'The matching rules and worker code may be reused. The tail grows.',
+        'The changed rules break reuse from the edit onward.'])
     } else if (id === 'compaction') {
-      switcher(['Unfold full trace','Compact history'],full => {
-        svg.classList.toggle('active',full)
-        svg.setAttribute('aria-label',full ? 'Repeated traces nearly fill the window.' : 'A shorter summary replaces the trace, losing some detail.')
-      })
+      compare(['Unfold full trace','Compact history'],[
+        'A shorter summary replaces the trace, losing some detail.',
+        'Repeated traces nearly fill the window.'])
     } else if (id === 'permissions') {
-      switcher(['Approve fixture edit','Reset approval'],approved => {
-        svg.classList.toggle('active',approved)
-        svg.setAttribute('aria-label',approved ? 'A person approved the fixture edit only. Live mail is still denied.' : 'Code permits reading tests but denies sending mail. A risk estimate sends the fixture edit to a person.')
-      })
+      compare(['Approve fixture edit','Reset approval'],[
+        'Code permits reading tests but denies sending mail. A risk estimate sends the fixture edit to a person.',
+        'A person approved the fixture edit only. Live mail is still denied.'])
     } else if (id === 'delegates') {
-      switcher(['Return summary','Repeat search'],returned => {
-        svg.classList.toggle('active',returned)
-        svg.setAttribute('aria-label',returned ? 'Only the two sender locations reach the parent. Files remain with the delegate.' : 'A delegate searches forty files in a separate context.')
-      })
+      compare(['Return summary','Repeat search'],[
+        'A delegate searches forty files in a separate context.',
+        'Only the two sender locations reach the parent. Files remain with the delegate.'])
     } else if (id === 'loops') {
-      switcher(['Retry with a stable key','Show failed attempt'],passed => {
-        svg.classList.toggle('active',passed)
-        svg.setAttribute('aria-label',passed ? 'Attempt two: one delivery. The test passes and the loop stops.' : 'Attempt one of three: two deliveries. The test fails.')
-      })
+      compare(['Retry with a stable key','Show failed attempt'],[
+        'Attempt one of three: two deliveries. The test fails.',
+        'Attempt two: one delivery. The test passes and the loop stops.'])
     } else if (id === 'graph') {
-      switcher(['Hold the data scan','Finish the scan'],held => {
-        svg.classList.toggle('active',held)
-        svg.setAttribute('aria-label',held ? 'Only the retry result has arrived. The join waits for the scan.' : 'The patch branches into two parallel checks. Both results have arrived for review.')
-      })
+      compare(['Hold the data scan','Finish the scan'],[
+        'The patch branches into two parallel checks. Both results have arrived for review.',
+        'Only the retry result has arrived. The join waits for the scan.'])
     } else caption.textContent = captions[id]
+    const bounds = caption.firstElementChild && handles[id]
+    handle.style.display = bounds ? 'inline' : 'none'
+    if (bounds) ['x','y','width','height'].forEach((key,i)=>handle.setAttribute(key,bounds[i]))
   }
 }

@@ -80,7 +80,7 @@ function curation() {
     group('sift',box(-79,-13,158,27,4,'wash')+bars(-61,-8,122,17))+text(236,3,'Excerpt','cool')
 }
 function plans() {
-  return rail('M145 0H30')+chevron(48,0,180)+text(-175,211,'New session','name')+
+  return rail('M145 0H42')+chevron(56,0,180)+text(-175,211,'New session','name')+
     at(224,0,box(-144,-196,288,412,9,'shadow')+box(-144,-205,288,412,9,'sheet')+
       repeat(8,i=>box(-116+i*32,-221,9,39,4,'ink'))+text(0,-125,'One delivery','name')+
       path('M-117 -92H117','fine')+repeat(3,i=>at(0,-36+i*77,box(-118,-17,30,30,2,i?'paper':'wash')+
@@ -90,7 +90,7 @@ function plans() {
 }
 function memory() {
   const leaves = repeat(4,i=>at(0,55+i*34,box(-139,-95,278,136,4,'paper')+path('M-108 -76h46M-43 -76h135','fine')))
-  return text(-175,211,'Today','name')+rail('M155 -126Q60 -126 60 -55Q60 0 27 0')+chevron(43,-4,160)+
+  return text(-175,211,'Today','name')+rail('M155 -126Q72 -126 72 -55Q72 0 42 0')+chevron(55,-3,155)+
     at(222,0,leaves+group('lift',box(-118,-243,236,252,3,'sheet')+ruler(-98,-224,196,20)+
       text(0,-143,'One key','name')+text(0,-97,'per receipt','script')+lines(-92,-62,181,3))+
       box(-144,7,288,195,10,'bevel')+box(-94,48,188,63,4,'sheet')+text(0,89,'Decisions')+

@@ -15,12 +15,14 @@ export const file = (x,y,angle=0) => at(x,y,box(-75,-94,150,188,3,'sheet')+
 
 function context() {
   return text(0,-215,'Token budget','name')+
-    text(-218,-132,'Worker')+text(0,-132,'Prompt','warm')+text(218,-132,'Trace')+
+    text(-218,-132,'Worker')+text(0,-132,'Prompt','warm')+
     group('place',file(-223,-11,-7)+file(-216,-14,3))+
-    at(219,-12,box(-80,-94,160,188,3,'sheet')+ruler(-65,-72,130,20)+
+    group('initial',text(218,-132,'Reserved','cool')+box(139,-106,160,188,3,'cool dashed')+text(219,0,'Reply','script cool'))+
+    group('changed trace',text(218,-132,'Trace','cool')+at(219,-12,box(-80,-94,160,188,3,'sheet')+ruler(-65,-72,130,20)+
       repeat(6,i=>box(-63,-42+i*20,[54,118,76,54,118,76][i],10,2,i%3===1?'teal':'hatch'))+
-      path('M28 -55V78','cool dashed'))+
-    capacity(21,0,'Input','Reply space')
+      path('M28 -55V78','cool dashed')))+
+    group('initial',capacity(16,0,'Input','Reply space'))+
+    group('changed',capacity(25,0,'More input','Less room'))
 }
 
 function caching() {
@@ -28,7 +30,7 @@ function caching() {
     box(-321,-35,353,70,3,'hatched')+bars(-292,-22,102,44)+bars(-157,-22,157,44)+
     (next ? group('changed',box(-321,-35,353,70,3,'paper')+path('M-302 -19v38m10 -38v38m10 -38v38','hot')+text(-117,9,'Rules edited','warm')) : '')+
     repeat(next?6:3,i=>group(i>2?`advance token${i}`:'',box(46+i*45,-35,37,70,3,i>2?'sun':'ink')))
-  return text(-147,-215,'Matching prefix','name')+text(177,-215,'Tail','name warm')+
+  return group('initial',text(-147,-215,'Matching prefix','name'))+group('changed',text(-147,-215,'Changed prefix','name'))+text(177,-215,'Tail','name warm')+
     at(0,-119,strip(false))+at(0,55,strip(true))+
     path('M-320 -75V11M32 -75V11','cool')+
     group('initial',text(-144,-23,'May reuse','cool'))+group('changed',text(-144,-23,'Match lost','warm'))+
@@ -77,6 +79,7 @@ function tools() {
     text(0,-190,'02  read(worker)','warm')+text(-209,115,'01 Think')+
     at(216,0,group('feed',reader()))+text(212,110,'03 Run')+
     group('return-slip',box(-105,-46,210,92,3,'sheet')+path('M-84 -27H84M-84 27H84','dashed fine')+text(0,9,'key = new()','cool'))+
+    group('loaded',repeat(10,i=>box(-99+i*20,64,16,29,2,i<4?'hatch':i<7?'ink':'teal')))+
     text(0,211,'04  Append result','cool')
 }
 export const bench = { context, caching, harness, definitions, tools, compaction }

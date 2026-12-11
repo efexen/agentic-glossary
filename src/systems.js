@@ -3,10 +3,11 @@ import { lines } from './bench.js'
 
 // The counter travels with the model from a retry to one leg of the fork.
 export function counter() {
-  return group('duplicate',wheels('02'))+group('single',wheels('01'))
+  return group('duplicate',wheels('02'))+group('single',wheels('01'))+
+    group('micro',path('M-42 -16v32M-22 -16v32M22 -16v32M42 -16v32','rim'))
 }
 export function loop() {
-  return rail('M-208 -119Q-208 -204 -123 -204H126Q208 -204 208 -119V-65','out')+
+  return rail('M-208 -107Q-208 -204 -123 -204H126Q208 -204 208 -119V-65','out')+
     chevron(100,-204)+text(0,-250,'Lose the first acknowledgement')+
     text(-208,166,'Agent run','name')+text(208,137,'Delivered','name')+
     group('initial',text(16,4,'1 / 3')+rail('M320 0Q367 0 367 57V119Q367 223 264 223H-118Q-208 223 -208 184','second')+
@@ -37,7 +38,7 @@ export function graph() {
     rail('M128 151H231Q300 151 300 86V51','second lower')+
     chevron(208,-151)+chevron(208,151)+at(47,151,scanner())+
     at(300,0,box(-81,-84,162,179,22,'shadow')+box(-81,-89,162,178,22,'bevel')+
-      box(-68,-77,136,154,16,'well')+at(0,-58,latch)+at(0,58,group('bolt',latch))+
+      box(-68,-77,136,154,16,'well')+at(0,-58,group('top-bolt',latch))+at(0,58,group('bolt',latch))+
       group('initial',box(-65,-33,130,66,8,'teal')+text(0,12,'2 / 2','reverse')+text(-9,-211,'Join','name cool'))+
       group('changed',box(-65,-33,130,66,8,'paper')+text(0,12,'1 / 2')+text(-9,-211,'Waiting','name')))+
     group('changed',text(291,224,'Held','warm'))
@@ -61,15 +62,15 @@ export function upstream() {
 }
 export function downstream() {
   return belt('M0 0H570')+chevron(97,0)+chevron(285,0)+chevron(475,0)+
-    text(0,182,'Patch','warm')+text(190,182,'CI + evals')+text(380,182,'Canary','cool')+text(570,182,'Live','cool')+
+    text(0,182,'Patch','warm')+text(190,182,'CI + evals')+text(380,182,'Canary','cool')+text(570,182,'Duplicates','cool')+
     path('M380 -87V-182H570V-87','fine')+circle(380,-182,6,'teal')+circle(570,-182,6,'teal')+
-    text(475,-217,'Watch deliveries','script cool')
+    text(475,-217,'Watch live counts','script cool')
 }
 const label = name => text(0,132,name,'name station')
 function ticket() {
   const edge = repeat(6,()=> 'l8 -7 8 7')
   return path(`M-48 68${edge}V-68H-48Z`,'sheet')+bars(-34,29,68,16)+
-    path('M-33 -20H33M-33 16H33','fine dashed')+path('M-33 -41h26','cool')+path('M-33 -4H7M-33 3H29','fine')
+    path('M-33 -20H33M-33 16H33','fine dashed')+path('M-33 -41h26','cool')+text(0,7,'1042')
 }
 export function signal() {
   return at(-29,-6,ticket(),1,-13)+at(23,1,group('issue',ticket()),1,8)+label('Signal')
@@ -111,7 +112,7 @@ export function operator() {
     path('M-10 -4Q-4 -5 -1 -14Q5 -10 10 -10','fine')
 }
 export function control() {
-  return group('initial',at(365,0,operator())+text(0,13,'People approve changes','name')+
+  return group('initial',text(0,13,'People approve changes','name')+
     path('M-297 0H-212M212 0H299','fine'))+
-    group('changed',box(-310,-43,620,86,43,'wash')+text(49,11,'People own policy &amp; incidents','script'))
+    group('changed',box(-310,-43,620,86,43,'wash')+text(69,11,'People own policy &amp; incidents','script'))
 }

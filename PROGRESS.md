@@ -10,6 +10,8 @@ Second checkpoint: the harness reduces to a text-free cassette. A permission lev
 
 Third checkpoint: a delivery counter travels from outer retry to assertion to one branch of the graph. Holding the scan withdraws the second latch. The complete graph scales into the execution station; the release stations fold back onto one continuous conveyor. Operator dies move to the policy bar. Exercised retry, held join, upstream/downstream and both factory modes on the running production preview. Next: tune the motion and mobile spacing, then record the review pass.
 
+Fourth checkpoint: the movable parts are now direct tap targets as well as caption controls. The opening proof turns diagonally on portrait screens, the tool read winds down after one replayable turn, and the stations take separate paths through the final fold. The handoff point and both sides of the conveyor keep their identities. Browser checks included clicking the scan bed and policy bar, mouse-wheel navigation, the linked compaction note and reduced motion (stationary tools and factory, summary visible).
+
 ## First edition
 
 Node 24.20.0 / npm 11.19.0. Installed Vite, YAML and local Fontsource families. Captured live fxndev.com CSS in the canonical theme. Six acts and 24 linked Markdown concepts follow a duplicate receipt on retry.

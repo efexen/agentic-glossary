@@ -31,8 +31,18 @@
 #stage .blade.amber{fill:var(--orange)}
 #stage .bevel{fill:url(#bevel)}
 #stage .well{fill:url(#recess);stroke:var(--muted)}
-#stage .flange{stroke:var(--ink2);stroke-width:15}
-#stage .channel{stroke:var(--sheet);stroke-width:12}
+/* Soften contact edges, never the rotating or translating contents. */
+#stage:is([data-view=prompt],[data-view=context]) #receipt>g,#stage .proof,
+#stage:is([data-view=context],[data-view=caching],[data-view=compaction]) #desk,
+#stage:is([data-view=harness],[data-view=definitions],[data-view=tools],[data-view=permissions],[data-view=hooks]) #casework,
+#stage:is([data-view=loops],[data-view=verification],[data-view=graph]) #counter{filter:url(#contact)}
+#handle{cursor:pointer;pointer-events:all;fill:transparent;stroke:transparent;stroke-width:2.5;stroke-dasharray:6 8;transition:stroke .2s}
+@media(hover:hover){
+  #handle:hover,figure:has(.switch:is(:hover,:focus-visible)) #handle{stroke:var(--mineral)}
+  figure:has(#handle:hover) .switch{color:var(--orange-ink)}
+}
+#stage .flange{stroke:var(--ink2);stroke-width:var(--flange,15)}
+#stage .channel{stroke:var(--sheet);stroke-width:var(--channel,12)}
 #stage .shuttle{stroke:var(--mineral);stroke-width:9;stroke-dasharray:70 1100;stroke-dashoffset:85;animation:carry var(--lap,4s) ease-in-out infinite;animation-delay:var(--delay,.65s)}
 #stage .out .shuttle{stroke:var(--orange)}
 #stage .second{--delay:2.1s}
@@ -43,8 +53,9 @@
 .layer.off{opacity:0;visibility:hidden;pointer-events:none;transition:transform .95s ease,opacity .29s ease,visibility 0s .3s}
 #stage .off *{animation:none!important}
 .changed,.initial{transition:opacity .35s}
-.changed,.active .initial{opacity:0}
-.active .changed{opacity:1}
+.changed,.active:not([data-view=factories]) .initial,.active #control .initial{opacity:0}
+.active:not([data-view=factories]) .changed,.active #control .changed{opacity:1}
+#stage.active .trace{animation:place .65s ease both}
 .fold,.fold-meter{opacity:0}
 .active .fold,.active .fold-meter{opacity:1}
 .active .summary{opacity:0}
@@ -53,6 +64,31 @@
 #stage:not(.active) .summary{animation:result 2.25s ease both}
 #receipt>g{transition:transform .65s}
 #stage[data-view=prompt] #receipt>g{transform:rotate(-5deg)}
+#stage .diagonal{display:none}
+#stage .proof{transform:translateX(274px)}
+@media(max-aspect-ratio:9/10){
+  #stage .straight{display:none}
+  #stage .diagonal{display:inline}
+  #stage .proof{transform:translate(255px,195px) scale(1.04)}
+  #stage .diagonal text{stroke:var(--paper);stroke-width:9;paint-order:stroke}
+}
+
+/* Each turn has an end. The same timeline is seekable from the caption. */
+#stage[data-view=tools] :is(.spindle,.shuttle){animation-iteration-count:1;animation-fill-mode:both}
+#stage[data-view=tools] .out{--delay:1.05s}
+#stage[data-view=tools] .second{--delay:2.65s}
+#stage .feed{animation:feed .66s ease-in-out 2.18s both}
+#stage .return-slip{animation:unroll .85s cubic-bezier(.22,.78,.25,1) 2.56s both}
+#stage .loaded rect:nth-child(n+8){animation:load .45s ease-out 3.43s both}
+#stage .loaded rect:nth-child(9){animation-delay:3.56s}
+#stage .loaded rect:nth-child(10){animation-delay:3.69s}
+@keyframes unroll{from{opacity:0;transform:translateX(173px) scale(.42)}}
+@keyframes feed{50%{transform:translateY(10px)}}
+
+/* At factory scale the same graph still runs, but type yields to marks. */
+#stage .micro{display:none}
+#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) .micro{display:inline}
+#stage .micro .rim{stroke-width:10}
 #stage .duplicate,#stage[data-view=loops]:not(.active) .single{display:none}
 #stage[data-view=loops]:not(.active) .duplicate{display:inline}
 #stage[data-view=loops].active .single{animation:turn .62s ease-out both}
@@ -60,11 +96,22 @@
 #stage .scan{animation:scan 4s ease-in-out infinite}
 #stage[data-view=graph].active .lower{opacity:.3}
 #stage[data-view=graph].active .lower .shuttle{animation:none}
+#stage[data-view=graph].active .scan{animation-play-state:paused}
+#stage[data-view=graph] .second{--delay:2.15s}
+#stage[data-view=graph] .lower{--delay:2.48s}
+#stage[data-view=graph]:not(.active) .top-bolt{animation:latch 4s ease infinite;--travel:-30px}
+#stage[data-view=graph]:not(.active) .bolt{animation:latch 4s ease .32s infinite;--travel:30px}
+@keyframes latch{0%,65%{transform:translateY(var(--travel))}79%,100%{transform:none}}
 #stage .bolt{transition:transform .6s}
 #stage[data-view=graph].active .bolt{transform:translateY(40px)}
+#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) #network{--flange:23;--channel:7}
+
 #stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) #network text{opacity:0}
 #stage .station{transition:transform .8s cubic-bezier(.65,0,.15,1)}
 #stage[data-view=factories] :is(#signal,#spec,#execution) .station{transform:translateY(-236px)}
+#stage.folding :is(#verify,#deploy,#observe) .station{animation:clearance .95s ease both}
+#stage.folding[data-view=factories] :is(#control,#review,#release,#audit,#circuit){transition-delay:0s,.62s,0s}
+@keyframes clearance{0%,100%{opacity:1}24%,72%{opacity:0}}
 #stage .keel{stroke:var(--ink2);stroke-width:51}
 #stage .track{stroke:var(--mineral);stroke-width:50}
 #stage .teeth{stroke:var(--wash);stroke-width:47;stroke-linecap:butt;stroke-dasharray:2 12}
@@ -72,6 +119,9 @@
 #stage .carrier{stroke:var(--orange);stroke-width:17;stroke-dasharray:24 976;animation:run 3.8s ease-in-out infinite}
 #stage .round .carrier{animation:signoff 9s ease-in-out infinite}
 #stage.active .round .carrier{animation:run 5.6s linear infinite}
+#stage[data-view=factories]:not(.active) :is(#review,#release,#audit) circle:first-child{animation:stamp 9s ease infinite}
+#stage[data-view=factories]:not(.active) #audit circle:first-child{animation-delay:1.7s}
+#stage[data-view=factories]:not(.active) #release circle:first-child{animation-delay:3.4s}
 #stage .cohort{animation:deploy 1.5s ease-out both;transform-origin:0 -20px}
 #stage .issue{animation:issue 1.3s cubic-bezier(.13,.6,.1,1) both}
 #stage .stylus{animation:record 3s ease-in-out infinite;transform-origin:67px -18px}
@@ -82,6 +132,7 @@
 @keyframes record{50%{transform:rotate(10deg)}}
 @keyframes run{to{stroke-dashoffset:-1000}}
 @keyframes signoff{0%{stroke-dashoffset:0}16%,23%{stroke-dashoffset:-173}35%,42%{stroke-dashoffset:-357}54%,61%{stroke-dashoffset:-544}100%{stroke-dashoffset:-1000}}
+@keyframes stamp{0%,15%,25%,100%{opacity:.16}18%,22%{opacity:1;fill:var(--orange);transform:scale(1.24)}}
 @keyframes compress{0%,45%{opacity:1;transform:scaleX(1)}80%{opacity:1;transform:scaleX(.38)}90%,100%{opacity:0;transform:scaleX(.38)}}
 @keyframes result{0%,76%{opacity:0}100%{opacity:1}}
 @keyframes clear{0%,76%{opacity:1}90%,100%{opacity:0}}
@@ -94,8 +145,7 @@
 #stage .print text{animation:load .48s ease-out .65s both}
 #stage .print text:nth-child(2){animation-delay:.93s}
 #stage .print text:nth-child(3){animation-delay:1.21s}
-#stage .feed{animation:feed 4s ease-in-out infinite}
-#stage .return-slip{animation:feed 4s ease-in-out .68s infinite}
+
 .arm{transition:transform .56s cubic-bezier(.35,0,.2,1)}
 .arm.open,.active .arm.approval{transform:rotate(88deg)}
 #stage .needle{animation:swing 1.6s ease both}
@@ -111,8 +161,8 @@
 @keyframes sift{0%,15%{transform:translateY(-139px)}60%,100%{transform:none}}
 @keyframes lift{0%,25%{transform:translateY(170px)}}
 @keyframes press{0%,21%,32%,100%{transform:none}26%{transform:translateY(54px)}}
-@keyframes feed{0%,40%,66%,100%{transform:none}50%{transform:translateY(12px)}}
+
 @keyframes load{from{opacity:0;transform:translateX(-20px)}}
 
-@keyframes unwind{0%,17%{transform:rotate(0)}51%,100%{transform:rotate(360deg)}}
+@keyframes unwind{0%,15%{transform:rotate(0)}44%,100%{transform:rotate(90deg)}}
 @keyframes place{from{opacity:0;transform:translateY(-74px)}}
