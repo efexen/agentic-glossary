@@ -1,0 +1,20 @@
+title: One order, one receipt
+acts:
+  - name: One inference call
+    altitude: Call
+    steps: [prompt, context, caching]
+  - name: From model to agent
+    altitude: Harness
+    steps: [harness, definitions, tools, skills, disclosure, mcp]
+  - name: Keeping one agent reliable
+    altitude: Control
+    steps: [compaction, permissions, sandbox, delegates, hooks, engineering]
+  - name: Across sessions
+    altitude: State
+    steps: [curation, plans, memory]
+  - name: Many moving parts
+    altitude: Orchestration
+    steps: [loops, verification, graph]
+  - name: The software factory
+    altitude: Factory
+    steps: [upstream, downstream, factories]

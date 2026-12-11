@@ -1,0 +1,18 @@
+:root {
+  --cream:#ece4d0;
+  --paper:#f1ead8;
+  --ink:#141d2e;
+  --ink2:#24324a;
+  --muted:#4f5a6b;
+  --navy:#1c2c45;
+  --orange:#e07a2c;
+  --orange-ink:#a9500f;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --pad:clamp(20px,4vw,56px);
+  /* Glossary extensions */
+  --mineral:#236664;
+  --wash:#ccd8cb;
+  --line:#141d2e38;
+  --sheet:#faf4e5;
+}
