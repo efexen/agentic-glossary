@@ -1,5 +1,11 @@
 # astra/demo — private review
 
+## Second edition · art direction
+
+Build one working instrument: a receipt, an inference rotor and a finite composing bed. Follow their contents through the gates, reduce the harness to an unmistakable moving part, then open the entire line around it. Reserve terracotta for inference and the current change, mineral for evidence and constraints. Trade redundant labels and oversized headings for operational detail, especially on phones. Check the journey in Chromium, keep local before/after plates, build and checkpoint on astra/demo.
+
+## First edition
+
 Node 24.20.0 / npm 11.19.0. Installed Vite, YAML and local Fontsource families. Captured live fxndev.com CSS in the canonical theme. Six acts and 24 linked Markdown concepts follow a duplicate receipt on retry.
 
 Run from /Users/bettylh/.hermes/workspace/agentic-glossary: `npm ci && npm run dev`. Production: `npm run build && npm run preview` then http://127.0.0.1:4173/.
