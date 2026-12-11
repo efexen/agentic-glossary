@@ -36,6 +36,7 @@ $('#case').textContent = `1042 / ${title}`
 function display(i) {
   if (index === i) return
   const delta = i-index
+  stage.begin(steps[index]?.id,steps[i].id,delta)
   index = i
   const step = steps[i]
   history.replaceState(null, '', `#${step.id}`)
@@ -56,7 +57,7 @@ function display(i) {
   for (const [nav, current] of [['#altitude', step.act - 1], ['#ticks', i]]) {
     Array.from($(nav).children).forEach((b,j) => b.setAttribute('aria-current', j === current ? 'step' : 'false'))
   }
-  stage(step.id,step.story,delta)
+  stage.render(step.id,step.story)
 }
 function resize() {
   document.body.style.height = `${stride * (steps.length - 1) + innerHeight}px`

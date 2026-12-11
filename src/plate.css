@@ -49,9 +49,17 @@
 
 @keyframes carry{0%{stroke-dashoffset:85}32%,100%{stroke-dashoffset:-1025}}
 
-.layer{transition:transform .95s cubic-bezier(.65,0,.15,1),opacity .56s ease .23s,visibility 0s;transform-origin:0 0}
-.layer.off{opacity:0;visibility:hidden;pointer-events:none;transition:transform .95s ease,opacity .29s ease,visibility 0s .3s}
+.layer{transition:opacity .42s ease var(--reveal,0s),visibility 0s;transform-origin:0 0}
+.layer.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .23s ease,visibility 0s .24s}
+#stage #plate-delegates{transition-delay:calc(var(--flight,0s)*.17),0s}
+#stage #plate-delegates.off{transition-delay:calc(var(--flight,0s)*.39),calc(var(--flight,0s)*.63)}
+#stage[data-view=upstream] :is(#signal,#spec,#upstream),#stage[data-view=downstream] :is(#verify,#deploy,#observe,#downstream){transition-delay:.40s,0s}
+#stage[data-view=upstream] :is(#verify,#deploy,#observe,#downstream).off,#stage[data-view=downstream]:not(.folding) :is(#signal,#spec,#upstream).off{transition-delay:.78s,1.05s}
+#stage[data-view=loops] :is(#plate-loops,#counter){transition-delay:.66s,0s}
+#stage[data-view=harness] #casework,#stage[data-view=context] #desk{transition-delay:.14s,0s}
 #stage .off *{animation:none!important}
+#stage.skip :is(.layer,#shell rect,.station,.join){transition:none!important}
+.departing{position:absolute;inset:0;pointer-events:none;z-index:2}
 .changed,.initial{transition:opacity .35s}
 .changed,.active:not([data-view=factories]) .initial,.active #control .initial{opacity:0}
 .active:not([data-view=factories]) .changed,.active #control .changed{opacity:1}
@@ -72,16 +80,16 @@
 #stage.tall #call .diagonal text{stroke:var(--paper);stroke-width:9;paint-order:stroke}
 #stage .extended{display:none}
 #stage .join{transform:translateX(300px);transition:transform .9s ease}
-#stage[data-view=graph]:not(.tall) .join{transform:translateX(417px)}
-#stage[data-view=graph]:not(.tall) .extended{display:inline}
-#stage[data-view=graph]:not(.tall) .regular{display:none}
+#stage.map .join{transform:translateX(417px)}
+#stage.map .extended{display:inline}
+#stage.map .regular{display:none}
 #stage:not(.tall) .host{transform:translateX(-172px)}
 #stage:not(.tall) .sockets{transform:translateX(180px)}
 #stage:not(.tall) .host path.fine{display:none}
 #stage:not(.tall) .host text:not(.name){transform:translateY(377px)}
 #stage:not(.tall) .host text.name{transform:translateY(-14px)}
 #stage :is(#upstream,#downstream) :is(text,circle){transform-box:fill-box;transform-origin:center;transform:scaleX(var(--unfold))}
-#stage #shell rect{transition:y .9s ease,height .9s ease}
+#stage #shell rect{transition:y var(--flight,0ms) ease,height var(--flight,0ms) ease}
 
 /* Each turn has an end. The same timeline is seekable from the caption. */
 #stage[data-view=tools] :is(.spindle,.shuttle){animation-iteration-count:1;animation-fill-mode:both}
@@ -119,8 +127,9 @@
 #stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) #network text{opacity:0}
 #stage .station{transition:transform .8s cubic-bezier(.65,0,.15,1)}
 #stage[data-view=factories] :is(#signal,#spec,#execution) .station{transform:translateY(-236px)}
-#stage.folding :is(#verify,#deploy,#observe) .station{animation:clearance .95s ease both}
-#stage.folding[data-view=factories] :is(#control,#review,#release,#audit,#circuit){transition-delay:0s,.62s,0s}
+#stage.folding .station{animation:clearance 1.48s ease both}
+#stage.crossing :is(#upstream,#downstream) text{animation:clearance 1.55s ease both}
+#stage.folding[data-view=factories] :is(#control,#review,#release,#audit,#circuit){transition-delay:.92s,0s}
 @keyframes clearance{0%,100%{opacity:1}24%,72%{opacity:0}}
 #stage .keel{stroke:var(--ink2);stroke-width:51}
 #stage .track{stroke:var(--mineral);stroke-width:50}

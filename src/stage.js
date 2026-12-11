@@ -1,6 +1,7 @@
 import './plate.css'
 import { call, casing, cassette, gate, instrument, receipt, spindle, workbench } from './ink.js'
 import { compose } from './composition.js'
+import { director, follow } from './travel.js'
 import { details } from './details.js'
 import { bench } from './bench.js'
 import * as systems from './systems.js'
@@ -42,7 +43,7 @@ export function createStage(svg, caption) {
     </filter>
     <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="var(--cream)" stroke="none"/><path d="M0 0V8" class="fine"/></pattern>
     </defs>
-    <g id="camera" class="layer"><g id="world" class="layer">
+    <g id="camera" class="layer"><g id="lens"><g id="world" class="layer">
       ${layer('circuit',systems.circuit())+layer('upstream',systems.upstream())+layer('downstream',systems.downstream())}
       ${layer('signal',systems.signal())+layer('spec',systems.spec())+layer('execution',systems.execution())}
       ${layer('verify',systems.verify())+layer('deploy',systems.deploy())+layer('observe',systems.observe())}
@@ -57,35 +58,27 @@ export function createStage(svg, caption) {
         ${layer('lever',gate(0,0,'approval'))}
         ${layer('counter',systems.counter())}
       </g>
-    </g><rect id="handle" rx="16" aria-hidden="true"/></g>`
+    </g><rect id="handle" rx="16" aria-hidden="true"/></g></g>`
   const spread = svg.closest('.spread')
+  const travel = director(spread,svg)
   const find = name => svg.querySelector('#'+name)
   const handle = find('handle')
   handle.onclick = () => caption.querySelector('button')?.click()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  // Offsetting the translating stations describes an arc without rotating type.
-  // The offset returns to zero, leaving the CSS camera in charge at rest.
-  function foldLine() {
-    if (motion.matches) return
-    for (const [name,translate] of [['verify','102px -174px'],['observe','-102px 143px']]) {
-      find(name).animate([{translate:'0px 0px'},{translate},{translate:'0px 0px'}],
-        {duration:950,easing:'cubic-bezier(.65,0,.15,1)'})
-    }
-  }
-  function set(name, alpha, [x,y,s,sy=s]=[0,0,1]) {
+  function set(name,alpha,pose) {
     const node = find(name)
     node.classList.toggle('off', !alpha)
     node.style.opacity = Number(alpha)
-    node.style.transform = `translate(${x}px,${y}px) scale(${s},${sy})`
+    travel.move(node,pose)
   }
   function switcher(labels,change) {
     caption.innerHTML = '<button class="switch" aria-controls="stage"></button>'
     const toggle = caption.firstElementChild
-    function render(active) {
+    function render(active,interacted=false) {
       toggle.textContent = labels[Number(active)]
       svg.classList.toggle('active',active)
-      toggle.onclick = () => render(!active)
-      change(active)
+      toggle.onclick = () => render(!active,true)
+      change(active,interacted)
     }
     render(false)
   }
@@ -107,12 +100,14 @@ export function createStage(svg, caption) {
     const half = fold ? 183 : 140
     const wing = portrait ? 214 : 414
     const tool = portrait ? 216 : 398
-    const map = !portrait && id === 'graph'
+    const map = !portrait && view === 'graph'
+    svg.classList.toggle('map',map)
+    svg.classList.toggle('crossing',id === 'upstream' && previous === 'downstream' || id === 'downstream' && previous === 'upstream')
     set('camera',1,camera)
     const [cx,cy,s] = camera
-    const reach = portrait || final ? 1 : Math.min(2.35,Math.max(1,(w/s-233)/(id==='upstream'?468:570)))
+    const reach = portrait || final || !factory ? 1 : Math.min(2.35,Math.max(1,(w/s-233)/(id==='upstream'?468:570)))
     set('world',1,final ? [234,-half,1] : factory ? [lenses[id][0]*reach,0,1] : undefined)
-    set('network',1,factory ? [0,0,.214] : undefined)
+    set('network',1,factory ? [0,0,map?.153:.214] : undefined)
     set('fork',view === 'verification' || view === 'graph')
     set('counter',['loops','verification','graph'].includes(view),view === 'loops' ? [208,0,1.36] : [47,-151,1])
     const positions = { ...stops, delegates:[-wing,0,.41] }
@@ -140,7 +135,7 @@ export function createStage(svg, caption) {
     const rotors = { prompt:[0,0,1], harness:[-176,-38,.57], tools:[-tool,0,.61] }
     set('slots',mini)
     set('glyph',mini || id in rotors,mini ? [0,-28,.84] : rotors[id] || [0,-15,.24])
-    for (const name in extras) set(`plate-${name}`,view === name,view === name ? undefined : [0,14,.94])
+    for (const name in extras) set(`plate-${name}`,view === name)
     // The execution assembly is the origin. The production rail folds back
     // underneath it, reusing each station rather than swapping in an overview.
     const left = id === 'upstream' || final
@@ -169,22 +164,35 @@ export function createStage(svg, caption) {
     set('audit',true,dark ? [-460,half,1] : [131,half,1])
     set('release',true,dark ? [-420,half,1] : [-117,half*2,1])
   }
-  const refit = () => arrange(svg.dataset.view)
-  new ResizeObserver(refit).observe(spread)
-  document.fonts.ready.then(refit)
-  return (id, story) => {
+  function policy(dark,interacted) {
+    if (interacted) {
+      const dies = ['review','audit','release'].map(find)
+      const start = dies.map(el=>getComputedStyle(el).transform)
+      operators(svg.classList.contains('tall') ? 183 : 140,dark)
+      if (!motion.matches) dies.forEach((el,i)=>el.animate([{transform:start[i]},{transform:el.style.transform}],
+        {duration:880,delay:i*68,fill:'backwards',easing:'cubic-bezier(.55,0,.15,1)'}))
+    }
+    svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the specification, review the diff and authorize release.')
+  }
+  const refit = () => { travel.stop(); arrange(svg.dataset.view) }
+  let size
+  new ResizeObserver(()=>{
+    if (size) refit()
+    size = true
+  }).observe(spread)
+  document.fonts.ready.then(()=>arrange(svg.dataset.view))
+  let currentStory,previous
+  function render(id, story) {
+    currentStory = story
     const final = id === 'factories'
-    const previous = svg.dataset.view
+    previous = svg.dataset.view
     svg.classList.toggle('folding',previous === 'downstream' && final || previous === 'factories' && id === 'downstream')
-    if (svg.classList.contains('folding')) foldLine()
+
     svg.dataset.view = id
     svg.classList.remove('active')
     svg.setAttribute('aria-label',`${captions[id] || 'Approval on the line or supervision of the system'}. ${story}`)
     if (final) {
-      switcher(['Light factory · switch to dark','Dark factory · switch to light'],dark => {
-        operators(svg.classList.contains('tall')?183:140,dark)
-        svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the specification, review the diff and authorize release.')
-      })
+      switcher(['Light factory · switch to dark','Dark factory · switch to light'],policy)
     } else if (id === 'context') {
       compare(['Add a retry trace','Remove the trace'],[
         'Worker code and prompt share a fixed budget with the reply.',
@@ -192,6 +200,7 @@ export function createStage(svg, caption) {
     } else if (id === 'tools' && !motion.matches) {
       caption.innerHTML = '<button class="switch" aria-controls="stage">Replay one turn</button>'
       caption.firstElementChild.onclick = () => {
+        follow(svg)
         for (const node of [find('glyph'),find('plate-tools')]) {
           for (const animation of node.getAnimations({subtree:true})) {
             if (animation instanceof CSSAnimation) animation.currentTime = 0
@@ -224,5 +233,11 @@ export function createStage(svg, caption) {
         'Only the retry result has arrived. The join waits for the scan.'])
     } else caption.textContent = captions[id]
     arrange(id)
+    travel.finish()
+    if (id==='tools' && !motion.matches) follow(svg)
   }
+  motion.addEventListener('change',()=>{
+    if (svg.dataset.view==='tools') render('tools',currentStory)
+  })
+  return {begin:travel.begin,render}
 }

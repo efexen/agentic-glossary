@@ -15,6 +15,8 @@ Starting point: `6badd91921ce5202d7a32cdf32e280b3f9fc3b6e` on `astra/demo`. Keep
 
 First checkpoint — replaced the columns with a full-spread camera and independently placed heading, gloss, action and case. Recut the opening, enclosure, tool route, sockets, delegate and orchestration/production spans. The field note travels only as far as the footer; the act rail is in the masthead. Vite built 114 modules. Saw inline Chromium screenshots here, including the 1440 desktop, 1280×720 and emulated 390/375 phones. Adjusted the portrait casing after seeing it run into the story. Next: score the travel between these compositions and review it in motion. Resume from this directory with `npm run build && npm run preview` (if already served, rebuild and reload http://127.0.0.1:4173/#prompt).
 
+Second checkpoint — `src/travel.js` gives adjacent stops shared paths in either direction. The enclosure opens around the bed, the tool lens rides a single read, a gate moves with the boundary, the delegate separates, and the counter branches. Execution stays in the middle while the two halves of the line pass it. Long jumps cut instead of flying through intervening acts. Sampled the live browser animations between stops (including the landing, enclosure, tool turn, delegate, pullback and fold); kept the wider fork in the miniature and cleared competing station labels mid-pan. The new in-repo colour/whimsy direction calls for distinguishing the glossary from vendor branding; keep the original site tokens as the reference.
+
 ## Second edition · art direction
 
 ### Resume / preview
