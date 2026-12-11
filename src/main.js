@@ -35,6 +35,7 @@ buttons($('#ticks'), steps, s => `<i class="${acts[s.act-1].steps[0] === s.id ? 
 $('#case').textContent = `1042 / ${title}`
 function display(i) {
   if (index === i) return
+  const delta = i-index
   index = i
   const step = steps[i]
   history.replaceState(null, '', `#${step.id}`)
@@ -55,10 +56,7 @@ function display(i) {
   for (const [nav, current] of [['#altitude', step.act - 1], ['#ticks', i]]) {
     Array.from($(nav).children).forEach((b,j) => b.setAttribute('aria-current', j === current ? 'step' : 'false'))
   }
-  stage(step.id, step.story)
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (const el of [$('article'), $('#story')]) el.animate([{ opacity: .15, transform:'translateY(6px)' }, {}], {duration:330})
-  }
+  stage(step.id,step.story,delta)
 }
 function resize() {
   document.body.style.height = `${stride * (steps.length - 1) + innerHeight}px`
@@ -75,7 +73,7 @@ window.addEventListener('resize', () => {
   resize()
   if (stride !== previous) scrollTo(0,progress * stride)
 })
-matchMedia('(max-aspect-ratio: 9/10)').addEventListener('change', () => stage(steps[index].id, steps[index].story))
+
 window.addEventListener('hashchange', () => jump(linked()))
 window.addEventListener('scroll', () => display(Math.max(0, Math.min(steps.length-1, Math.round(scrollY/stride)))))
 $('#home').onclick = () => jump(0)

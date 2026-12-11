@@ -13,27 +13,25 @@
     <header>
       <button id="home"><img src="/mark.svg" width="36" height="36" alt="">Agentic Visual Glossary</button>
       <span class="byline">Ville Hellman</span>
+      <nav id="altitude" aria-label="Acts"></nav>
       <button id="index" aria-haspopup="dialog">Index <span class="bars"></span></button>
     </header>
     <section class="spread">
-      <article aria-live="polite" aria-atomic="true">
-        <div id="chapter"></div>
-        <h1></h1>
-        <p id="gloss"></p>
-        <button id="note" aria-haspopup="dialog">Field note <span>+</span></button>
-      </article>
       <figure>
-        <svg id="stage" role="img" viewBox="-400 -310 800 620" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="stage" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
         <figcaption></figcaption>
       </figure>
-      <aside><div id="case"></div><p id="story"></p></aside>
-      <nav id="altitude" aria-label="Acts"></nav>
+      <article aria-live="polite" aria-atomic="true">
+        <div class="heading"><div id="chapter" class="chapter"></div><h1></h1></div>
+        <p id="gloss" class="gloss"></p>
+      </article>
+      <aside><div id="case" class="case"></div><p id="story" class="story"></p></aside>
     </section>
     <footer>
       <button id="prev" aria-label="Previous concept">←</button>
       <div id="count"></div>
       <nav id="ticks" aria-label="Jump to concept"></nav>
-      <span id="hint">Scroll or use ← →</span>
+      <button id="note" aria-haspopup="dialog">Field note <span>+</span></button>
       <button id="next"><span>Next</span> →</button>
     </footer>
   </main>

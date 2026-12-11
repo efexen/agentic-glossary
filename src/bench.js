@@ -60,7 +60,7 @@ export function reader() {
     screw(-60,44)+screw(60,44)+circle(0,43,9,'teal')
 }
 function harness() {
-  return text(0,-199,'Harness','name')+text(0,221,'Assemble context','cool')+
+  return text(0,-204,'Assemble context','cool')+
     rail('M-94 -28H158','out')+chevron(73,-28)+text(-4,-64,'Ask','warm')+
     at(187,-40,reader(),.78)+text(187,66,'Read file')+text(-176,66,'Model')+
     repeat(20,i=>box(-249+i*25,111,19,22,2,i<7?'hatched':i<13?'ink':'empty'))
@@ -73,11 +73,13 @@ function definitions() {
     path('M-266 109v17h532v-17','cool')+text(0,216,'Guidance, not enforcement')
 }
 function tools() {
-  return rail('M-216 -87Q-216 -148 -154 -148H154Q216 -148 216 -87V-50','out')+
-    rail('M270 15Q314 15 314 67V86Q314 148 252 148H-252Q-314 148 -314 86V67Q-314 15 -301 15','second')+
+  const run = x =>
+    rail(`M-${x} -87Q-${x} -148 -154 -148H154Q${x} -148 ${x} -87V-50`,'out')+
+    rail(`M${x+54} 15q44 0 44 52V86q0 62 -62 62H-${x+36}q-62 0 -62 -62V67q0 -52 13 -52`,'second')+
+    text(-x,115,'01 Think')+at(x,0,group('feed',reader()))+text(x,110,'03 Run')
+  return group('straight',run(398))+group('diagonal',run(216))+
     chevron(94,-148)+chevron(-94,148,180)+
-    text(0,-190,'02  read(worker)','warm')+text(-209,115,'01 Think')+
-    at(216,0,group('feed',reader()))+text(212,110,'03 Run')+
+    text(0,-190,'02  read(worker)','warm')+
     group('return-slip',box(-105,-46,210,92,3,'sheet')+path('M-84 -27H84M-84 27H84','dashed fine')+text(0,9,'key = new()','cool'))+
     group('loaded',repeat(10,i=>box(-99+i*20,64,16,29,2,i<4?'hatch':i<7?'ink':'teal')))+
     text(0,211,'04  Append result','cool')

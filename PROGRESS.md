@@ -1,5 +1,20 @@
 # astra/demo — private review
 
+## Third edition · exploration
+
+Starting point: `6badd91921ce5202d7a32cdf32e280b3f9fc3b6e` on `astra/demo`. Keep the second edition and its local film intact.
+
+### Storyboard
+
+1. Call — Open across the page on the receipt, dial and proof. Follow the slip onto the desk; move to its matching edge.
+2. Harness — Close the shell around the reader as well as the bed. Go inside for the two inserts, follow the request out and the result back. Rise to the pinned files, cross from index to sockets.
+3. Control — Dive back into the crowded bed. Carry a gate to the sandbox edge. Split the scene around the delegate’s question, rejoin at the presses, rest on the clamped hub.
+4. State — Look up into a fan of sources. Leave the hub to visit a plan and then a drawer outside it.
+5. Orchestration — Hold, then pull back from one run to a retry landscape. Follow the counter up the fork and open out to both branches and the join.
+6. Factory — Seat the whole map in Execution. Track left to the report, ride right past the patch to production, then fold the line into a supervised circuit.
+
+First checkpoint — replaced the columns with a full-spread camera and independently placed heading, gloss, action and case. Recut the opening, enclosure, tool route, sockets, delegate and orchestration/production spans. The field note travels only as far as the footer; the act rail is in the masthead. Vite built 114 modules. Saw inline Chromium screenshots here, including the 1440 desktop, 1280×720 and emulated 390/375 phones. Adjusted the portrait casing after seeing it run into the story. Next: score the travel between these compositions and review it in motion. Resume from this directory with `npm run build && npm run preview` (if already served, rebuild and reload http://127.0.0.1:4173/#prompt).
+
 ## Second edition · art direction
 
 ### Resume / preview

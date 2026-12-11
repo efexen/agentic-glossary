@@ -42,8 +42,8 @@ export function receipt() {
     text(0,-81,'#1042','warm')+text(0,-10,'Lose the ack.','script')+text(0,31,'Test the retry.','script')+bars(-68,75,136,22)
 }
 export function call() {
-  return group('straight',rail('M-228 0H-113','out')+rail('M115 0H234','out second')+
-    chevron(-155,0)+chevron(155,0)+text(-274,193,'Prompt','name'))+
+  return group('straight',rail('M-417 0H-113','out')+rail('M115 0H417','out second')+
+    chevron(-265,0)+chevron(265,0)+text(-438,193,'Instruction','name'))+
     group('diagonal',rail('M-205 -192L-88 -82','out')+rail('M88 82L199 186','out second')+
       chevron(-114,-107,44)+chevron(122,114,44)+text(-259,-33,'Prompt','name'))+
     group('proof',
@@ -58,12 +58,16 @@ export function workbench() {
     box(-370,-265,740,520,26,'paper')+box(-350,-187,700,304,12,'well')+
     ruler(-331,138,662)+[-1,1].map(d=>screw(d*334,-226)+screw(d*334,218)).join('')
 }
-export function casing() {
-  return box(-375,-256,750,552,77,'shadow')+box(-375,-263,750,548,76,'ink')+
+export function casing(expandable=false) {
+  const shell = box(-375,-256,750,552,77,'shadow')+box(-375,-263,750,548,76,'ink')+
     box(-375,-276,750,548,76,'bevel')+box(-360,-261,720,518,63,'stone')+
-    box(-345,-246,690,488,50,'paper fine')+
-    repeat(4,i=>screw(i%2?318:-318,i<2?-217:213,14))+
-    repeat(2,i=>at(i?353:-353,0,box(-13,-78,26,156,11,'ink')+repeat(7,j=>path(`M-7 ${j*19-57}h14`,'rim'))))
+    box(-345,-246,690,488,50,'paper fine')
+  const grip = box(-13,-78,26,156,11,'ink')+repeat(7,j=>path(`M-7 ${j*19-57}h14`,'rim'))
+  // The shell can telescope without stretching the fasteners or grips.
+  const piece = (name,x,y,drawing) => expandable
+    ? `<g id="${name}" class="layer">${drawing}</g>` : at(x,y,drawing)
+  return piece('shell',0,0,shell)+repeat(4,i=>piece(`bolt${i}`,i%2?318:-318,i<2?-217:213,screw(0,0,14)))+
+    repeat(2,i=>piece(`grip${i}`,i?353:-353,0,grip))
 }
 
 // At a distance keep the moving hub and token slots, not scaled-down type.

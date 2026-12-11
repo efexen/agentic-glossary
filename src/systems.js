@@ -16,9 +16,10 @@ export function loop() {
 }
 
 export function fork() {
-  return rail('M-138 0C-77 0 -131 -151 -43 -151H-8','out')+
-    rail('M-138 0C-77 0 -131 151 -43 151H-8','out')+
-    chevron(-91,-83,-76)+chevron(-91,83,76)+text(-248,158,'Agent run','name')
+  const branch = (x,elbow) => rail(`M-${x-110} 0H${elbow-47}c61 0 7 -151 95 -151H-8`,'out')+
+    rail(`M-${x-110} 0H${elbow-47}c61 0 7 151 95 151H-8`,'out')+
+    chevron(elbow,-83,-76)+chevron(elbow,83,76)+text(-x,158,'Agent run','name')
+  return group('regular',branch(248,-91))+group('extended',branch(403,-153))
 }
 export function checks() {
   return text(47,-248,'Assertion','name')+at(47,143,gauge())+text(47,278,'Model judge','name')+
@@ -34,14 +35,15 @@ export function graph() {
   // lower bolt; the completed test stays in place.
   const latch = box(-39,-12,78,24,6,'wash')+path('M-25 0H25','cool')
   return text(47,-248,'Retry test','name')+text(47,278,'Data scan','name')+
-    text(47,10,'Parallel','script')+rail('M128 -151H231Q300 -151 300 -86V-51','second')+
-    rail('M128 151H231Q300 151 300 86V51','second lower')+
+    text(47,10,'Parallel','script')+group('regular',rail('M128 -151H231Q300 -151 300 -86V-51','second')+
+    rail('M128 151H231Q300 151 300 86V51','second lower'))+
+    group('extended',rail('M128 -151H348Q417 -151 417 -86V-51','second')+
+    rail('M128 151H348Q417 151 417 86V51','second lower'))+
     chevron(208,-151)+chevron(208,151)+at(47,151,scanner())+
-    at(300,0,box(-81,-84,162,179,22,'shadow')+box(-81,-89,162,178,22,'bevel')+
+    group('join',box(-81,-84,162,179,22,'shadow')+box(-81,-89,162,178,22,'bevel')+
       box(-68,-77,136,154,16,'well')+at(0,-58,group('top-bolt',latch))+at(0,58,group('bolt',latch))+
       group('initial',box(-65,-33,130,66,8,'teal')+text(0,12,'2 / 2','reverse')+text(-9,-211,'Join','name cool'))+
-      group('changed',box(-65,-33,130,66,8,'paper')+text(0,12,'1 / 2')+text(-9,-211,'Waiting','name')))+
-    group('changed',text(291,224,'Held','warm'))
+      group('changed',box(-65,-33,130,66,8,'paper')+text(0,12,'1 / 2')+text(-9,-211,'Waiting','name')+text(-85,185,'Held','warm')))
 }
 
 // A conveyor under all six stations. The straight sections are exposed while

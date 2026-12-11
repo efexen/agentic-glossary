@@ -1,5 +1,6 @@
 import './plate.css'
-import { call, casing, cassette, instrument, receipt, spindle, workbench } from './ink.js'
+import { call, casing, cassette, gate, instrument, receipt, spindle, workbench } from './ink.js'
+import { compose } from './composition.js'
 import { details } from './details.js'
 import { bench } from './bench.js'
 import * as systems from './systems.js'
@@ -12,13 +13,12 @@ const stops = {
   loops:[-208,0,.36], verification:[-248,0,.34], graph:[-248,0,.34]
 }
 const lenses = { upstream:[234,0,1], downstream:[-285,0,1], factories:[234,-140,1] }
-const portrait = matchMedia('(max-aspect-ratio: 9/10)')
+
 // Direct manipulation and the keyboard-accessible caption share one action.
 // Bounds are in plate space, outside the nested camera transforms.
 const handles = {
   context:[115,-169,208,275], caching:[-332,-2,377,115],
-  tools:[111,-120,205,209], compaction:[-226,-7,522,106],
-  permissions:[105,55,195,176], delegates:[47,-126,333,254],
+  compaction:[-226,-7,522,106], permissions:[105,55,195,176],
   loops:[80,-105,256,207], graph:[-52,58,198,188], factories:[-318,-50,636,100]
 }
 const captions = {
@@ -42,7 +42,7 @@ export function createStage(svg, caption) {
     </filter>
     <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="var(--cream)" stroke="none"/><path d="M0 0V8" class="fine"/></pattern>
     </defs>
-    <g id="world" class="layer">
+    <g id="camera" class="layer"><g id="world" class="layer">
       ${layer('circuit',systems.circuit())+layer('upstream',systems.upstream())+layer('downstream',systems.downstream())}
       ${layer('signal',systems.signal())+layer('spec',systems.spec())+layer('execution',systems.execution())}
       ${layer('verify',systems.verify())+layer('deploy',systems.deploy())+layer('observe',systems.observe())}
@@ -50,13 +50,15 @@ export function createStage(svg, caption) {
       <g id="network" class="layer">
         ${layer('fork',systems.fork())}
         <g id="machine" class="layer">
-          ${layer('casework',casing())+layer('desk',workbench())+layer('dial',instrument())+layer('call',call())}
+          ${layer('casework',casing(true))+layer('desk',workbench())+layer('dial',instrument())+layer('call',call())}
           ${layer('receipt',`<g>${receipt()}</g>`)+layer('slots',cassette())+layer('glyph',spindle())}
         </g>
         <g id="inserts">${Object.entries(extras).map(([name,draw])=>layer(`plate-${name}`,draw())).join('')}</g>
+        ${layer('lever',gate(0,0,'approval'))}
         ${layer('counter',systems.counter())}
       </g>
-    </g><rect id="handle" rx="16" aria-hidden="true"/>`
+    </g><rect id="handle" rx="16" aria-hidden="true"/></g>`
+  const spread = svg.closest('.spread')
   const find = name => svg.querySelector('#'+name)
   const handle = find('handle')
   handle.onclick = () => caption.querySelector('button')?.click()
@@ -90,35 +92,52 @@ export function createStage(svg, caption) {
   function compare(labels,descriptions) {
     switcher(labels,active => svg.setAttribute('aria-label',descriptions[Number(active)]))
   }
-  return (id, story) => {
+  function arrange(id) {
+    const {camera,w,h,portrait} = compose(spread,id)
     const final = id === 'factories'
-    const fold = portrait.matches && final
-    const tall = portrait.matches && id === 'prompt'
-    // Curve the two outer carriages past one another, in either direction.
-    const previous = svg.dataset.view
-    svg.classList.toggle('folding',previous === 'downstream' && final || previous === 'factories' && id === 'downstream')
-    if (svg.classList.contains('folding')) foldLine()
-    svg.setAttribute('viewBox',tall ? '-400 -425 800 850' : fold ? '-400 -390 800 780' : '-400 -310 800 620')
-    svg.dataset.view = id
-    svg.classList.remove('active')
+    const fold = portrait && final
+    const tall = portrait && id === 'prompt'
+    svg.classList.toggle('tall',portrait)
     const factory = id in lenses
     const view = factory ? 'graph' : id
     const first = id === 'prompt'
     const desk = ['context','caching','compaction'].includes(id)
-    const bare = first || desk
+    const bare = first || desk || id === 'tools'
     const mini = view in stops
     const half = fold ? 183 : 140
-    set('world',1,fold ? [234,-half,1] : lenses[id])
+    const wing = portrait ? 214 : 414
+    const tool = portrait ? 216 : 398
+    const map = !portrait && id === 'graph'
+    set('camera',1,camera)
+    const [cx,cy,s] = camera
+    const reach = portrait || final ? 1 : Math.min(2.35,Math.max(1,(w/s-233)/(id==='upstream'?468:570)))
+    set('world',1,final ? [234,-half,1] : factory ? [lenses[id][0]*reach,0,1] : undefined)
     set('network',1,factory ? [0,0,.214] : undefined)
     set('fork',view === 'verification' || view === 'graph')
     set('counter',['loops','verification','graph'].includes(view),view === 'loops' ? [208,0,1.36] : [47,-151,1])
-    set('machine',1,stops[view])
-    set('casework',!bare,bare ? [0,0,1.32] : undefined)
+    const positions = { ...stops, delegates:[-wing,0,.41] }
+    if (map) positions.graph = [-403,0,.34]
+    if (!portrait) positions.mcp = [-382,0,.43]
+    set('machine',1,positions[view])
+    set('partner',1,[wing,0,1])
+    set('lever',id === 'permissions' || id === 'sandbox',id === 'sandbox' ? [114,-53,1] : [153,130,1])
+    const wide = id === 'harness'
+    const sx = wide ? w/(750*s) : 1, sy = wide ? (portrait?.96:.90)*h/(572*s) : 1
+    const hardware = Math.min(sx,sy)
+    set('casework',!bare,wide ? [(w/2-cx)/s,(.49*h-cy)/s,1] : undefined)
+    const extra = 286*(sy/hardware-1)
+    set('shell',1,[0,0,sx,hardware])
+    for (const rect of find('shell').children) {
+      rect.style.y = `${Number(rect.getAttribute('y'))-extra}px`
+      rect.style.height = `${Number(rect.getAttribute('height'))+2*extra}px`
+    }
+    for (let i=0;i<4;i++) set(`bolt${i}`,1,[(i%2?318:-318)*sx,(i<2?-217-extra:213+extra)*hardware,hardware])
+    for (let i=0;i<2;i++) set(`grip${i}`,1,[(i?353:-353)*sx,0,hardware])
     set('desk',desk || mini || ['harness','definitions'].includes(id),bare ? undefined : [0,0,.76,mini ? .76 : .65])
     set('dial',first)
     set('call',first,first ? undefined : [0,0,.68])
-    set('receipt',first || id==='context',tall ? [-259,-232,1.04] : first ? [-274,0,1] : [0,-16,.76])
-    const rotors = { prompt:[0,0,1], harness:[-176,-38,.57], tools:[-216,0,.61] }
+    set('receipt',first || id==='context',tall ? [-259,-232,1.04] : first ? [-438,0,1] : [0,-16,.76])
+    const rotors = { prompt:[0,0,1], harness:[-176,-38,.57], tools:[-tool,0,.61] }
     set('slots',mini)
     set('glyph',mini || id in rotors,mini ? [0,-28,.84] : rotors[id] || [0,-15,.24])
     for (const name in extras) set(`plate-${name}`,view === name,view === name ? undefined : [0,14,.94])
@@ -127,22 +146,43 @@ export function createStage(svg, caption) {
     const left = id === 'upstream' || final
     const right = id === 'downstream' || final
     set('execution',factory)
-    set('upstream',id === 'upstream')
-    set('downstream',id === 'downstream')
-    set('signal',left,[-468,0,1])
-    set('spec',left,[-234,0,1])
-    set('verify',right,final ? [0,half*2,1] : [190,0,1])
-    set('deploy',right,final ? [-234,half*2,1] : [380,0,1])
-    set('observe',right,final ? [-468,half*2,1] : [570,0,1])
+    for (const name of ['upstream','downstream']) {
+      set(name,id === name,[0,0,reach,1])
+      find(name).style.setProperty('--unfold',1/reach)
+    }
+    set('signal',left,[-468*reach,0,1])
+    set('spec',left,[-234*reach,0,1])
+    set('verify',right,final ? [0,half*2,1] : [190*reach,0,1])
+    set('deploy',right,final ? [-234,half*2,1] : [380*reach,0,1])
+    set('observe',right,final ? [-468,half*2,1] : [570*reach,0,1])
     set('circuit',final,[-234,half,1,half/140])
     set('control',final,[-234,half,1])
-    if (!final) for (const name of ['review','audit','release']) set(name,false)
+    if (final) operators(half,svg.classList.contains('active'))
+    else for (const name of ['review','audit','release']) set(name,false)
+    const targets = { ...handles, tools:[tool-105,-120,205,209], delegates:[wing-167,-126,333,254] }
+    const bounds = caption.firstElementChild && targets[id]
+    handle.style.display = bounds ? 'inline' : 'none'
+    if (bounds) ['x','y','width','height'].forEach((key,i)=>handle.setAttribute(key,bounds[i]))
+  }
+  function operators(half,dark) {
+    set('review',true,dark ? [-500,half,1] : [-117,0,1])
+    set('audit',true,dark ? [-460,half,1] : [131,half,1])
+    set('release',true,dark ? [-420,half,1] : [-117,half*2,1])
+  }
+  const refit = () => arrange(svg.dataset.view)
+  new ResizeObserver(refit).observe(spread)
+  document.fonts.ready.then(refit)
+  return (id, story) => {
+    const final = id === 'factories'
+    const previous = svg.dataset.view
+    svg.classList.toggle('folding',previous === 'downstream' && final || previous === 'factories' && id === 'downstream')
+    if (svg.classList.contains('folding')) foldLine()
+    svg.dataset.view = id
+    svg.classList.remove('active')
     svg.setAttribute('aria-label',`${captions[id] || 'Approval on the line or supervision of the system'}. ${story}`)
     if (final) {
       switcher(['Light factory · switch to dark','Dark factory · switch to light'],dark => {
-        set('review',true,dark ? [-500,half,1] : [-117,0,1])
-        set('audit',true,dark ? [-460,half,1] : [131,half,1])
-        set('release',true,dark ? [-420,half,1] : [-117,half*2,1])
+        operators(svg.classList.contains('tall')?183:140,dark)
         svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the specification, review the diff and authorize release.')
       })
     } else if (id === 'context') {
@@ -183,8 +223,6 @@ export function createStage(svg, caption) {
         'The patch branches into two parallel checks. Both results have arrived for review.',
         'Only the retry result has arrived. The join waits for the scan.'])
     } else caption.textContent = captions[id]
-    const bounds = caption.firstElementChild && handles[id]
-    handle.style.display = bounds ? 'inline' : 'none'
-    if (bounds) ['x','y','width','height'].forEach((key,i)=>handle.setAttribute(key,bounds[i]))
+    arrange(id)
   }
 }

@@ -22,20 +22,22 @@ function disclosure() {
 function mcp() {
   const socket = (y,label,live) => at(222,y,box(-82,-43,224,95,14,'shadow')+box(-82,-48,224,95,14,live?'wash':'paper')+
     box(-99,-31,39,62,7,'ink')+path('M-89 -10h14M-89 10h14','rim')+text(34,10,label))
-  return text(235,-242,'Servers','name')+text(-209,190,'Host','name')+
-    text(-209,-161,'Client inside')+path('M-107 -151L-64 -109V-53','fine')+
+  return group('host',text(-209,190,'Host','name')+
+    text(-209,-161,'Client inside')+path('M-107 -151L-64 -109V-53','fine'))+
+    group('sockets',text(235,-242,'Servers','name')+
     path('M32 -74Q32 -155 110 -155M32 74Q32 155 110 155','fine dashed')+
-    socket(-155,'Tools')+socket(155,'Data')+socket(0,'Docs',true)+
-    rail('M124 0H-44')+group('plug',box(-62,-49,30,98,6,'bevel')+box(-34,-23,32,46,5,'ink')+
-      box(58,-25,51,50,7,'bevel')+path('M108 -11H124M108 11H124','cool')+
-      repeat(4,i=>path(`M${68+9*i} -15v30`,'fine')))+text(41,68,'MCP','cool')
+    socket(-155,'Tools')+socket(155,'Data')+socket(0,'Docs',true))+
+    group('straight',rail('M304 0H-216'))+group('diagonal',rail('M124 0H-44'))+
+    group('host',box(-62,-49,30,98,6,'bevel')+box(-34,-23,32,46,5,'ink'))+
+    group('sockets',group('plug',box(58,-25,51,50,7,'bevel')+path('M108 -11H124M108 11H124','cool')+
+      repeat(4,i=>path(`M${68+9*i} -15v30`,'fine'))))+text(41,68,'MCP','cool')
 }
 function permissions() {
   return text(0,-196,'Code rules','name')+
     text(-216,-122,'Read tests')+rail('M-102 -131H157')+chevron(138,-131)+gate(0,-131,'open')+text(244,-122,'Allow','cool')+
     text(-216,-24,'Send mail')+rail('M-102 -33H-22')+gate(0,-33)+text(244,-24,'Deny')+
     path('M-308 37H308','fine')+text(-220,138,'Edit fixture')+rail('M-106 130H119','out')+
-    at(0,130,gauge(),.65)+gate(153,130,'approval')+group('changed',rail('M119 130H288')+chevron(302,130))+
+    at(0,130,gauge(),.65)+group('changed',rail('M119 130H288')+chevron(302,130))+
     text(0,220,'Risk estimate','warm')+text(235,85,'Human')+
     group('initial',text(245,143,'Ask','cool'))+group('changed',text(220,215,'Approved','cool'))
 }
@@ -43,19 +45,19 @@ function sandbox() {
   return box(-366,-266,480,526,60,'boundary')+box(-349,-249,446,492,46,'cool dashed')+
     text(-135,-198,'Sandbox','name cool')+path('M-135 71v33','cool')+
     at(-245,157,wheels('01'),.74)+text(-78,163,'Fake inbox')+path('M-135 104H-245v8','cool')+
-    rail('M33 -53H92','out')+gate(114,-53)+path('M169 -53H213','fine dashed')+
+    rail('M33 -53H92','out')+path('M169 -53H213','fine dashed')+
     at(289,-53,wheels('00'),.93)+text(289,67,'Live mail','name')+text(289,115,'Blocked','cool')
 }
 function delegates() {
   const other = casing()+at(0,0,workbench(),.76)+cassette()+at(0,-28,spindle(.84))
-  return rail('M-214 -121V-134Q-214 -195 -153 -195H153Q214 -195 214 -134V-111','out')+
+  const fork = x => rail(`M-${x} -121V-134q0 -61 61 -61H${x-61}q61 0 61 61V-111`,'out')+
     chevron(90,-195)+text(0,-241,'Find senders','warm')+
-    at(214,0,group('place',other),.41)+
-    // Forty local marks stay in the right-hand window when the finding leaves.
-    at(214,-73,box(-106,-19,212,38,4,'sheet')+repeat(40,i=>box(-99+5*i,-12,3,24,0,i===11||i===28?'teal':'solid')))+
-    text(-214,169,'Parent','name')+text(214,169,'Delegate','name')+
-    group('initial',text(214,222,'40 files','cool'))+
-    group('changed',rail('M214 187V196Q214 237 163 237H-160Q-214 237 -214 196V187')+chevron(-214,195,-90))+
+    text(-x,169,'Parent','name')+text(x,169,'Delegate','name')+
+    group('initial',text(x,222,'40 files','cool'))+
+    group('changed',rail(`M${x} 187V196q0 41 -51 41H-${x-54}q-54 0 -54 -41V187`)+chevron(-x,195,-90))
+  return group('straight',fork(414))+group('diagonal',fork(214))+
+    `<g id="partner" class="layer">${at(0,0,other,.41)+
+      at(0,-73,box(-106,-19,212,38,4,'sheet')+repeat(40,i=>box(-99+5*i,-12,3,24,0,i===11||i===28?'teal':'solid')))}</g>`+
     group('finding',box(-97,204,194,65,4,'teal')+text(0,245,'2 senders','reverse'))
 }
 function hooks() {

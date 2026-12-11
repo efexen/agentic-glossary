@@ -65,13 +65,23 @@
 #receipt>g{transition:transform .65s}
 #stage[data-view=prompt] #receipt>g{transform:rotate(-5deg)}
 #stage .diagonal{display:none}
-#stage .proof{transform:translateX(274px)}
-@media(max-aspect-ratio:9/10){
-  #stage .straight{display:none}
-  #stage .diagonal{display:inline}
-  #stage .proof{transform:translate(255px,195px) scale(1.04)}
-  #stage .diagonal text{stroke:var(--paper);stroke-width:9;paint-order:stroke}
-}
+#stage .proof{transform:translateX(438px)}
+#stage.tall .straight{display:none}
+#stage.tall .diagonal{display:inline}
+#stage.tall .proof{transform:translate(255px,195px) scale(1.04)}
+#stage.tall #call .diagonal text{stroke:var(--paper);stroke-width:9;paint-order:stroke}
+#stage .extended{display:none}
+#stage .join{transform:translateX(300px);transition:transform .9s ease}
+#stage[data-view=graph]:not(.tall) .join{transform:translateX(417px)}
+#stage[data-view=graph]:not(.tall) .extended{display:inline}
+#stage[data-view=graph]:not(.tall) .regular{display:none}
+#stage:not(.tall) .host{transform:translateX(-172px)}
+#stage:not(.tall) .sockets{transform:translateX(180px)}
+#stage:not(.tall) .host path.fine{display:none}
+#stage:not(.tall) .host text:not(.name){transform:translateY(377px)}
+#stage:not(.tall) .host text.name{transform:translateY(-14px)}
+#stage :is(#upstream,#downstream) :is(text,circle){transform-box:fill-box;transform-origin:center;transform:scaleX(var(--unfold))}
+#stage #shell rect{transition:y .9s ease,height .9s ease}
 
 /* Each turn has an end. The same timeline is seekable from the caption. */
 #stage[data-view=tools] :is(.spindle,.shuttle){animation-iteration-count:1;animation-fill-mode:both}
@@ -154,8 +164,10 @@
 #stage .lift{animation:lift 1.35s cubic-bezier(.25,.7,.22,1) both}
 #stage .press{animation:press 4s ease-in-out infinite}
 #stage .press.later{animation-delay:.55s}
-.finding{opacity:0;transform:translate(210px,-115px) scale(.7);transition:transform 1.18s cubic-bezier(.3,0,.18,1),opacity .25s}
-.active .finding{opacity:1;transform:translateX(-63px)}
+.finding{opacity:0;transform:translate(410px,-115px) scale(.7);transition:transform 1.18s cubic-bezier(.3,0,.18,1),opacity .25s}
+.tall .finding{transform:translate(210px,-115px) scale(.7)}
+.active .finding{opacity:1;transform:translateX(-190px)}
+.tall.active .finding{transform:translateX(-63px)}
 @keyframes swing{0%,32%{transform:rotate(-107deg)}80%{transform:rotate(9deg)}}
 @keyframes dock{0%,30%{transform:translateX(-16px)}75%{transform:translateX(6px)}}
 @keyframes sift{0%,15%{transform:translateY(-139px)}60%,100%{transform:none}}
