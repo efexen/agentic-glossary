@@ -1,65 +1,117 @@
-import { at, box, circle, flow, letter, page, path, person, repeat, text, ticks } from './ink.js'
+import { at, bars, box, chevron, circle, gauge, group, path, rail, repeat, ruler, screw, text, wheels } from './ink.js'
+import { lines } from './bench.js'
 
+// The counter travels with the model from a retry to one leg of the fork.
+export function counter() {
+  return group('duplicate',wheels('02'))+group('single',wheels('01'))
+}
 export function loop() {
-  return flow('M-178 -112V-138Q-178 -201 -105 -201H108Q194 -201 194 -111','hot')+
-    text(0,-236,'Drop first acknowledgement','warm')+text(-178,143,'Agent run')+text(0,41,'of 3','small')+
-    `<g class="failure">${flow('M194 103V135Q194 204 124 204H-107Q-178 204 -178 115','cool')+
-      text(0,249,'Two deliveries · retry','warm')+circle(194,0,98,'sheet')+letter(180,-12)+letter(204,11)+text(0,4,'1','name')}</g>`+
-    `<g class="pass">${circle(194,0,98,'wash')+letter(194,0)+text(0,4,'2','name')+
-      text(0,249,'One delivery · stop','cool')+path('M163 157l18 18 39 -41','cool')}</g>`
+  return rail('M-208 -119Q-208 -204 -123 -204H126Q208 -204 208 -119V-65','out')+
+    chevron(100,-204)+text(0,-250,'Lose the first acknowledgement')+
+    text(-208,166,'Agent run','name')+text(208,137,'Delivered','name')+
+    group('initial',text(16,4,'1 / 3')+rail('M320 0Q367 0 367 57V119Q367 223 264 223H-118Q-208 223 -208 184','second')+
+      chevron(-66,223,180)+text(0,278,'Two receipts · retry','warm'))+
+    group('changed',text(16,4,'2 / 3')+path('M199 178h18v30h-18Z','teal')+text(0,278,'One receipt · stop','cool'))
+}
+
+export function fork() {
+  return rail('M-138 0C-77 0 -131 -151 -43 -151H-8','out')+
+    rail('M-138 0C-77 0 -131 151 -43 151H-8','out')+
+    chevron(-91,-83,-76)+chevron(-91,83,76)+text(-248,158,'Agent run','name')
 }
 export function checks() {
-  return flow('M-138 0H-35Q0 0 0 -35V-133H124','cool')+flow('M-35 0Q0 0 0 35V133H124','cool')+
-    at(210,-133,circle(0,0,84,'wash')+letter(0,-21,.84)+text(0,43,'1 / 1'))+
-    at(210,133,circle(0,0,84,'sheet')+ticks(72,40)+path('M0 0L33 -36','hot')+circle(0,0,7,'sun')+text(0,38,'Likely','warm'))+
-    text(210,-249,'Assertion','name')+text(210,260,'Model judge','name')+text(-236,132,'One patch')+
-    text(0,-181,'Count')+text(0,197,'Realism?')
+  return text(47,-248,'Assertion','name')+at(47,143,gauge())+text(47,278,'Model judge','name')+
+    text(264,-169,'Delivered')+text(264,-124,'1 of 1','cool')+text(264,128,'Realistic?')+text(264,173,'Likely','warm')
+}
+function scanner() {
+  return box(-79,-58,158,132,10,'shadow')+box(-80,-65,160,130,10,'bevel')+
+    box(-61,-75,122,150,4,'sheet')+lines(-45,-53,90,8)+
+    group('scan',box(-82,-10,164,20,8,'teal')+path('M-66 0H66','rim'))
 }
 export function graph() {
-  const fork = y => flow(`M-130 0H-115Q-65 0 -65 ${y/2}T-15 ${y}H18`,'cool')+
-    flow(`M160 ${y}H178Q220 ${y} 220 ${y/2}T262 0H276`,'cool')
-  return fork(-135)+fork(135)+text(-240,129,'Agent run')+
-    at(90,-135,circle(0,0,69,'wash')+letter(0,0)+text(0,-99,'Retry test'))+
-    at(90,135,circle(0,0,69,'wash')+path('M-25 -29H25V29H-25ZM-43 0H43M-15 -14H11M-15 14H7','cool')+text(0,111,'Data scan'))+
-    path('M272 0l49 -49 49 49 -49 49Z','ink')+text(321,7,'&amp;','reverse')+text(321,94,'Join')+
-    text(90,5,'Parallel','small')
+  // The router waits on both inputs. A held scan mechanically withdraws the
+  // lower bolt; the completed test stays in place.
+  const latch = box(-39,-12,78,24,6,'wash')+path('M-25 0H25','cool')
+  return text(47,-248,'Retry test','name')+text(47,278,'Data scan','name')+
+    text(47,10,'Parallel','script')+rail('M128 -151H231Q300 -151 300 -86V-51','second')+
+    rail('M128 151H231Q300 151 300 86V51','second lower')+
+    chevron(208,-151)+chevron(208,151)+at(47,151,scanner())+
+    at(300,0,box(-81,-84,162,179,22,'shadow')+box(-81,-89,162,178,22,'bevel')+
+      box(-68,-77,136,154,16,'well')+at(0,-58,latch)+at(0,58,group('bolt',latch))+
+      group('initial',box(-65,-33,130,66,8,'teal')+text(0,12,'2 / 2','reverse')+text(-9,-211,'Join','name cool'))+
+      group('changed',box(-65,-33,130,66,8,'paper')+text(0,12,'1 / 2')+text(-9,-211,'Waiting','name')))+
+    group('changed',text(291,224,'Held','warm'))
 }
 
-const wave = path('M-71 0H-43L-30 -27L-8 38L5 -14L19 0H71','cool')
-const largeLabel = (label,sub) => text(0,153,label,'system')+text(0,198,sub,'sub')
+// A conveyor under all six stations. The straight sections are exposed while
+// panning. In the wide shot both ends are joined and the upper line feeds back.
+function belt(d,kind='') {
+  return group(`belt ${kind}`,at(0,5,path(d,'keel'))+path(d,'track')+path(d,'teeth')+path(d,'bed')+
+    `<path d="${d}" pathLength="1000" class="carrier"/>`)
+}
+export function circuit() {
+  return belt('M-234 -140H235Q365 -140 365 -10V10Q365 140 235 140H-235Q-365 140 -365 10V-10Q-365 -140 -234 -140Z','round')+
+    chevron(-117,-140)+chevron(-117,140,180)+chevron(365,0,90)+chevron(-365,0,-90)
+}
 export function upstream() {
-  return flow('M-481 0H-384','cool')+flow('M-208 0H-119','cool')+
-    at(-564,0,circle(0,0,85,'wash')+letter(-12,-12)+letter(12,12)+largeLabel('Signal','Two receipts'))+
-    at(-295,0,page(0,0,['Retry once','Send once'])+largeLabel('Spec','One delivery'))
+  return belt('M-468 0H0')+chevron(-351,0)+chevron(-117,0)+
+    text(-468,182,'2 receipts','cool')+text(-234,182,'1 on retry')+text(0,182,'Acts I–V','warm')+
+    path('M-468 -101V-182H-234V-101','fine')+circle(-468,-183,6,'teal')+circle(-234,-183,6,'teal')+
+    text(-351,-217,'Report → requirement','script')
+}
+export function downstream() {
+  return belt('M0 0H570')+chevron(97,0)+chevron(285,0)+chevron(475,0)+
+    text(0,182,'Patch','warm')+text(190,182,'CI + evals')+text(380,182,'Canary','cool')+text(570,182,'Live','cool')+
+    path('M380 -87V-182H570V-87','fine')+circle(380,-182,6,'teal')+circle(570,-182,6,'teal')+
+    text(475,-217,'Watch deliveries','script cool')
+}
+const label = name => text(0,132,name,'name station')
+function ticket() {
+  const edge = repeat(6,()=> 'l8 -7 8 7')
+  return path(`M-48 68${edge}V-68H-48Z`,'sheet')+bars(-34,29,68,16)+
+    path('M-33 -20H33M-33 16H33','fine dashed')+path('M-33 -41h26','cool')+path('M-33 -4H7M-33 3H29','fine')
+}
+export function signal() {
+  return at(-29,-6,ticket(),1,-13)+at(23,1,group('issue',ticket()),1,8)+label('Signal')
+}
+export function spec() {
+  // The acceptance criterion is a gauge set to a single receipt.
+  return box(-75,-50,150,118,13,'shadow')+box(-76,-57,152,117,13,'bevel')+
+    box(-50,-64,100,122,2,'sheet')+text(0,28,'1','digit')+
+    box(-83,-66,166,22,4,'wash')+ruler(-73,-63,146,20)+
+    repeat(2,i=>at(i?52:-52,0,box(-10,-76,20,148,4,'paper')+screw(0,-56,7)+screw(0,52,7)))+label('Spec')
 }
 export function execution() {
-  return box(-119,-91,238,182,35,'stone')+text(0,153,'Execution','system')+text(0,198,'Acts I – V','sub')
+  return box(-91,-59,182,134,22,'shadow')+box(-91,-70,182,137,22,'ink')+
+    box(-86,-65,172,126,18,'paper')+label('Execution')
 }
-export function downstream(folded=false) {
-  const [verify,deploy,observe] = folded ? [0,-295,-564] : [295,546,798]
-  const links = folded ? flow('M120 0Q184 0 184 69V354Q184 420 86 420','cool')+
-    flow('M-85 420H-207','cool')+flow('M-382 420H-476','cool') :
-    flow('M119 0H213','cool')+flow('M378 0H463','cool')+flow('M631 0H712','cool')
-  const y = folded ? 420 : 0
-  return links+at(verify,y,circle(0,0,81,'wash')+path('M-36 0L-11 25L34 -27','cool')+largeLabel('Verify','CI + evals'))+
-    at(deploy,y,circle(0,0,80,'sheet')+repeat(25,i=>circle(-42+(i%5)*21,-42+Math.floor(i/5)*21,7,i<3?'teal':'ghost'))+largeLabel('Deploy','Canary'))+
-    at(observe,y,circle(0,0,84,'wash')+wave+largeLabel('Observe','Deliveries'))
+export function verify() {
+  return at(0,-16,wheels('01'),.84)+box(-61,34,122,31,5,'wash')+
+    repeat(6,i=>box(-51+18*i,42,12,15,2,'teal'))+label('Verify')
 }
-export function feedback() {
-  return flow('M858 63Q907 116 907 197V263Q907 352 818 352H-594Q-683 352 -683 263V197Q-683 116 -626 65','cool')+
-    text(117,421,'Production evidence returns to triage','system')
+export function deploy() {
+  // A small sector, not a fleet-wide release.
+  return circle(0,5,76,'shadow')+circle(0,0,75,'bevel')+circle(0,0,68,'paper')+
+    repeat(24,i=>at(0,0,group(i<3?'cohort':'',path('M-6 -62H6L2 -20H-2Z',i<3?'teal':'hatched')),1,i*15))+
+    circle(0,0,13,'ink')+screw(0,0,8)+label('Deploy')
 }
-export function foldedFeedback() {
-  return flow('M-650 420Q-752 420 -752 331V96Q-752 0 -652 0','cool')+
-    text(-285,715,'Observation feeds the next signal','system')
+export function observe() {
+  return box(-78,-56,156,124,10,'shadow')+box(-78,-62,156,124,10,'bevel')+
+    box(-66,-78,132,154,2,'sheet')+ruler(-56,-65,112,20)+
+    repeat(5,i=>path(`M-55 ${i*21-34}h110`,'ghost'))+
+    path('M-55 -29H-31V-9H-12V-29H2V25H52','cool')+circle(52,25,5,'teal')+
+    box(-74,51,148,15,7,'wash')+group('stylus',path('M51 25L64 -18H70L55 25Z','ink'))+label('Observe')
 }
-export function foldedOversight(dark) {
-  if (dark) return at(-283,-159,person(0,0)+text(0,-68,'People own policy &amp; incidents','system')+path('M-330 49V33H330V49','cool'))
-  return at(-295,-163,person(0,0)+text(0,-63,'Approve spec','system'))+
-    at(0,-163,person(0,0)+text(0,-63,'Review','system'))+at(-295,304,person(0,0)+text(0,-58,'Release','system'))
+
+// Profile dies sit on the approval line. Changing mode physically moves the
+// same dies to the policy bar; the next carrier no longer pauses at each one.
+export function operator() {
+  return circle(1,4,32,'shadow')+circle(0,0,32,'ink')+circle(0,0,28,'rim')+
+    path('M-19 15Q-16 11 -10 10Q-5 9 -10 1Q-18 -18 -2 -20Q10 -21 10 -10L16 -2L11 0Q12 8 7 7L3 7Q2 12 16 16Q2 27 -19 15Z','ivory')+
+    path('M-10 -4Q-4 -5 -1 -14Q5 -10 10 -10','fine')
 }
-export function oversight(dark) {
-  const gate = (x,label) => at(x,-245,person(0,0)+path('M0 40V139','dashed')+text(0,-75,label,'system'))
-  return dark ? at(117,-294,person(0,0)+text(0,-77,'People own policy &amp; incidents','system')+path('M-633 105V65H633V105M0 65V35','cool')) :
-    gate(-295,'Approve spec')+gate(0,'Review diff')+gate(546,'Release')
+export function control() {
+  return group('initial',at(365,0,operator())+text(0,13,'People approve changes','name')+
+    path('M-297 0H-212M212 0H299','fine'))+
+    group('changed',box(-310,-43,620,86,43,'wash')+text(49,11,'People own policy &amp; incidents','script'))
 }

@@ -9,9 +9,9 @@ const stops = {
   skills:[0,136,.51], disclosure:[222,28,.41], mcp:[-210,0,.43],
   sandbox:[-135,-53,.43], delegates:[-214,0,.41], engineering:[0,0,.55],
   curation:[0,151,.47], plans:[-175,0,.52], memory:[-175,0,.52],
-  loops:[-178,0,.35], verification:[-236,0,.30], graph:[-240,0,.29]
+  loops:[-208,0,.4], verification:[-248,0,.34], graph:[-248,0,.34]
 }
-const lenses = { upstream:[249,-46,.91], downstream:[-293,-36,.72], factories:[-54,0,.475] }
+const lenses = { upstream:[234,0,1], downstream:[-285,0,1], factories:[234,-140,1] }
 const portrait = matchMedia('(max-aspect-ratio: 9/10)')
 const captions = {
   prompt:'Instruction → model → text', context:'Finite token budget', caching:'Same beginning · different endings',
@@ -30,19 +30,20 @@ export function createStage(svg, caption) {
     <linearGradient id="bevel" x2="0" y2="1"><stop stop-color="var(--sheet)"/><stop offset=".52" stop-color="var(--cream)"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".42"/></linearGradient>
     <linearGradient id="recess" x2="0" y2="1"><stop stop-color="var(--ink)" stop-opacity=".15"/><stop offset=".055" stop-color="var(--cream)"/><stop offset="1" stop-color="var(--paper)"/></linearGradient>
     <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="var(--cream)" stroke="none"/><path d="M0 0V8" class="fine"/></pattern>
-    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" class="ink"/></marker>
     </defs>
     <g id="world" class="layer">
-      ${layer('left',systems.upstream())+layer('right',systems.downstream())+layer('execution',systems.execution())}
-      ${layer('feedback',systems.feedback())+layer('light',systems.oversight(false))+layer('dark',systems.oversight(true))}
-      ${layer('folded',systems.downstream(true))+layer('return',systems.foldedFeedback())}
-      ${layer('review',systems.foldedOversight(false))+layer('policy',systems.foldedOversight(true))}
+      ${layer('circuit',systems.circuit())+layer('upstream',systems.upstream())+layer('downstream',systems.downstream())}
+      ${layer('signal',systems.signal())+layer('spec',systems.spec())+layer('execution',systems.execution())}
+      ${layer('verify',systems.verify())+layer('deploy',systems.deploy())+layer('observe',systems.observe())}
+      ${layer('control',systems.control())+layer('review',systems.operator())+layer('release',systems.operator())}
       <g id="network" class="layer">
+        ${layer('fork',systems.fork())}
         <g id="machine" class="layer">
           ${layer('casework',casing())+layer('desk',workbench())+layer('dial',instrument())+layer('call',call())}
           ${layer('receipt',`<g>${receipt()}</g>`)+layer('slots',cassette())+layer('glyph',spindle())}
         </g>
         <g id="inserts">${Object.entries(extras).map(([name,draw])=>layer(`plate-${name}`,draw())).join('')}</g>
+        ${layer('counter',systems.counter())}
       </g>
     </g>`
   const find = name => svg.querySelector('#'+name)
@@ -66,17 +67,20 @@ export function createStage(svg, caption) {
   return (id, story) => {
     const final = id === 'factories'
     const fold = portrait.matches && final
-    svg.setAttribute('viewBox',fold ? '-400 -425 800 850' : '-400 -310 800 620')
+    svg.setAttribute('viewBox',fold ? '-400 -390 800 780' : '-400 -310 800 620')
     svg.dataset.view = id
-    svg.classList.remove('edited','passed','active')
+    svg.classList.remove('active')
     const factory = id in lenses
     const view = factory ? 'graph' : id
     const first = id === 'prompt'
     const desk = ['context','caching','compaction'].includes(id)
     const bare = first || desk
     const mini = view in stops
-    set('world',1,fold ? [224,-182,.79] : lenses[id])
-    set('network',1,factory ? [0,0,.278] : undefined)
+    const half = fold ? 183 : 140
+    set('world',1,fold ? [234,-half,1] : lenses[id])
+    set('network',1,factory ? [0,0,.214] : undefined)
+    set('fork',view === 'verification' || view === 'graph')
+    set('counter',['loops','verification','graph'].includes(view),view === 'loops' ? [208,0,1.36] : [47,-151,1])
     set('machine',1,stops[view])
     set('casework',!bare,bare ? [0,0,1.32] : undefined)
     set('desk',desk || mini || ['harness','definitions'].includes(id),bare ? undefined : [0,0,.76,mini ? .76 : .65])
@@ -87,18 +91,28 @@ export function createStage(svg, caption) {
     set('slots',mini)
     set('glyph',mini || id in rotors,mini ? [0,-28,.84] : rotors[id] || [0,-15,.24])
     for (const name in extras) set(`plate-${name}`,view === name,view === name ? undefined : [0,14,.94])
+    // The execution assembly is the origin. The production rail folds back
+    // underneath it, reusing each station rather than swapping in an overview.
+    const left = id === 'upstream' || final
+    const right = id === 'downstream' || final
     set('execution',factory)
-    set('left',factory && id !== 'downstream')
-    set('right',!fold && (id === 'downstream' || final))
-    set('feedback',final && !fold)
-    set('folded',fold)
-    set('return',fold)
-    for (const name of ['light','dark','review','policy']) set(name,false)
+    set('upstream',id === 'upstream')
+    set('downstream',id === 'downstream')
+    set('signal',left,[-468,0,1])
+    set('spec',left,[-234,0,1])
+    set('verify',right,final ? [0,half*2,1] : [190,0,1])
+    set('deploy',right,final ? [-234,half*2,1] : [380,0,1])
+    set('observe',right,final ? [-468,half*2,1] : [570,0,1])
+    set('circuit',final,[-234,half,1,half/140])
+    set('control',final,[-234,half,1])
+    set('review',final,[-117,0,1])
+    set('release',final,[-117,half*2,1])
     svg.setAttribute('aria-label',`${captions[id] || 'Approval on the line or supervision of the system'}. ${story}`)
     if (final) {
       switcher(['Light factory · switch to dark','Dark factory · switch to light'],dark => {
-        set(fold ? 'review' : 'light',!dark)
-        set(fold ? 'policy' : 'dark',dark)
+        svg.classList.toggle('active',dark)
+        set('review',true,dark ? [-496,half,1] : [-117,0,1])
+        set('release',true,dark ? [-453,half,1] : [-117,half*2,1])
         svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the specification, review the diff and authorize release.')
       })
     } else if (id === 'caching') {
@@ -123,8 +137,13 @@ export function createStage(svg, caption) {
       })
     } else if (id === 'loops') {
       switcher(['Retry with a stable key','Show failed attempt'],passed => {
-        svg.classList.toggle('passed',passed)
+        svg.classList.toggle('active',passed)
         svg.setAttribute('aria-label',passed ? 'Attempt two: one delivery. The test passes and the loop stops.' : 'Attempt one of three: two deliveries. The test fails.')
+      })
+    } else if (id === 'graph') {
+      switcher(['Hold the data scan','Finish the scan'],held => {
+        svg.classList.toggle('active',held)
+        svg.setAttribute('aria-label',held ? 'Only the retry result has arrived. The join waits for the scan.' : 'The patch branches into two parallel checks. Both results have arrived for review.')
       })
     } else caption.textContent = captions[id]
   }

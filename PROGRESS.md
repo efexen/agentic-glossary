@@ -8,6 +8,8 @@ First checkpoint: reduced editorial footprint, engraved inference rotor, receipt
 
 Second checkpoint: the harness reduces to a text-free cassette. A permission lever can release only the reviewed edit, and a delegate returns a short finding without returning its file marks. Added presses, plugs, clamps and an external session archive. Build passed (113 modules). Walked the middle chapters, toggled the scoped gate and summary, checked the memory note at 390×844. Next: open the graph around the cassette and return production evidence upstream.
 
+Third checkpoint: a delivery counter travels from outer retry to assertion to one branch of the graph. Holding the scan withdraws the second latch. The complete graph scales into the execution station; the release stations fold back onto one continuous conveyor. Operator dies move to the policy bar. Exercised retry, held join, upstream/downstream and both factory modes on the running production preview. Next: tune the motion and mobile spacing, then record the review pass.
+
 ## First edition
 
 Node 24.20.0 / npm 11.19.0. Installed Vite, YAML and local Fontsource families. Captured live fxndev.com CSS in the canonical theme. Six acts and 24 linked Markdown concepts follow a duplicate receipt on retry.

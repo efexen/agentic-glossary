@@ -5,18 +5,7 @@ export const path = (d,kind='') => `<path class="${kind}" d="${d}"/>`
 export const circle = (x,y,r,kind='') => `<circle cx="${x}" cy="${y}" r="${r}" class="${kind}"/>`
 export const box = (x,y,w,h,r=0,kind='paper') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${kind}"/>`
 export const text = (x,y,value,kind='') => `<text x="${x}" y="${y}" class="${kind}">${value}</text>`
-export const flow = (d,kind='') => path(d,`route ${kind}`)+path(d,`train ${kind}`)
 export const ticks = (r,n) => repeat(n,i => at(0,0,path(`M0 -${r}v${i%5?5:13}`,'fine'),1,360*i/n))
-export function person(x,y) {
-  return at(x,y,circle(0,0,35,'sheet')+circle(0,-8,8)+path('M-17 16a17 17 0 0 1 34 0'))
-}
-export function letter(x,y,s=1) {
-  return at(x,y,box(-40,-27,80,54,3,'sheet')+path('M-40 -26L0 4L40 -26M-40 27L-9 -3M40 27L9 -3'),s)
-}
-export function page(x,y,lines,angle=0) {
-  return at(x,y,path('M-71 -79H43L71 -51V79H-71Z','sheet')+path('M43 -79V-51H71')+
-    path('M-49 -51h24','hot')+lines.map((line,i)=>text(0,-12+i*28,line,'small')).join(''),1,angle)
-}
 export const group = (kind, body) => `<g class="${kind}">${body}</g>`
 export const screw = (x,y,r=9) => at(x,y,circle(0,1,10,'shadow')+circle(0,0,9,'paper')+path('M-4 4L4 -4'),r/9)
 export const ruler = (x,y,width,n=40) => at(x,y,path(`M0 0h${width}`,'fine')+

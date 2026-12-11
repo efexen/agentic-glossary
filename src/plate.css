@@ -1,12 +1,9 @@
 #stage{stroke:var(--ink);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
 #stage text{font:500 26px var(--mono);stroke:none;fill:var(--ink);text-anchor:middle}
-#stage .small{font-size:22px}
 #stage .digit{font-size:68px;font-weight:400}
-#stage .wide{letter-spacing:.24em}
-#stage .name,#stage .system,#stage .script{font:400 44px var(--serif)}
+#stage .name,#stage .script{font:400 44px var(--serif)}
 #stage .script{font:italic 36px var(--serif)}
-#stage .system{font-size:44px}
-#stage .sub{font-size:23px;fill:var(--muted)}
+
 #stage .warm{fill:var(--orange-ink)}
 #stage text.cool{fill:var(--mineral);stroke:none}
 #stage .reverse{fill:var(--paper)}
@@ -22,7 +19,7 @@
 #stage .sun{fill:var(--orange);stroke:var(--orange-ink)}
 #stage .ink{fill:var(--ink)}
 #stage .teal{fill:var(--mineral);stroke:none}
-#stage .light{stroke:var(--sheet)}
+
 #stage .wash{fill:var(--wash);stroke:var(--mineral)}
 #stage .hatch,#stage .hatched{fill:url(#hatch);stroke:var(--muted)}
 #stage .empty{fill:var(--sheet);stroke:var(--mineral);stroke-width:1.4}
@@ -39,16 +36,15 @@
 #stage .shuttle{stroke:var(--mineral);stroke-width:9;stroke-dasharray:70 1100;stroke-dashoffset:85;animation:carry var(--lap,4s) ease-in-out infinite;animation-delay:var(--delay,.65s)}
 #stage .out .shuttle{stroke:var(--orange)}
 #stage .second{--delay:2.1s}
-#stage .third{--delay:3.45s}
+
 @keyframes carry{0%{stroke-dashoffset:85}32%,100%{stroke-dashoffset:-1025}}
-#stage .route{opacity:.45;stroke-width:2.4;marker-end:url(#head)}
-#stage .train{stroke-dasharray:4 33;stroke-width:5;animation:transmit 2s linear infinite}
+
 .layer{transition:transform .95s cubic-bezier(.65,0,.15,1),opacity .56s ease .23s,visibility 0s;transform-origin:0 0}
 .layer.off{opacity:0;visibility:hidden;pointer-events:none;transition:transform .95s ease,opacity .29s ease,visibility 0s .3s}
 #stage .off *{animation:none!important}
-.changed,.initial,.pass,.failure{transition:opacity .35s}
-.changed,.active .initial,.pass,.passed .failure{opacity:0}
-.active .changed,.passed .pass{opacity:1}
+.changed,.initial{transition:opacity .35s}
+.changed,.active .initial{opacity:0}
+.active .changed{opacity:1}
 .fold,.fold-meter{opacity:0}
 .active .fold,.active .fold-meter{opacity:1}
 .active .summary{opacity:0}
@@ -57,15 +53,39 @@
 #stage:not(.active) .summary{animation:result 2.25s ease both}
 #receipt>g{transition:transform .65s}
 #stage[data-view=prompt] #receipt>g{transform:rotate(-5deg)}
-#stage[data-view=factories] .system{font-size:49px}
+#stage .duplicate,#stage[data-view=loops]:not(.active) .single{display:none}
+#stage[data-view=loops]:not(.active) .duplicate{display:inline}
+#stage[data-view=loops].active .single{animation:turn .62s ease-out both}
+#stage[data-view=loops].active :is(.shuttle,.spindle){animation:none}
+#stage .scan{animation:scan 4s ease-in-out infinite}
+#stage[data-view=graph].active .lower{opacity:.3}
+#stage[data-view=graph].active .lower .shuttle{animation:none}
+#stage .bolt{transition:transform .6s}
+#stage[data-view=graph].active .bolt{transform:translateY(40px)}
 #stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) #network text{opacity:0}
-#stage[data-view=factories] .sub{font-size:22px}
-#stage[data-view=factories] #left .small{opacity:0}
+#stage .station{transition:transform .8s cubic-bezier(.65,0,.15,1)}
+#stage[data-view=factories] :is(#signal,#spec,#execution) .station{transform:translateY(-236px)}
+#stage .keel{stroke:var(--ink2);stroke-width:51}
+#stage .track{stroke:var(--mineral);stroke-width:50}
+#stage .teeth{stroke:var(--wash);stroke-width:47;stroke-linecap:butt;stroke-dasharray:2 12}
+#stage .bed{stroke:var(--paper);stroke-width:27}
+#stage .carrier{stroke:var(--orange);stroke-width:17;stroke-dasharray:24 976;animation:run 3.8s ease-in-out infinite}
+#stage .round .carrier{animation:signoff 9s ease-in-out infinite}
+#stage.active .round .carrier{animation:run 5.6s linear infinite}
+#stage .cohort{animation:deploy 1.5s ease-out both;transform-origin:0 -20px}
+#stage .issue{animation:issue 1.3s cubic-bezier(.13,.6,.1,1) both}
+#stage .stylus{animation:record 3s ease-in-out infinite;transform-origin:67px -18px}
+@keyframes scan{0%,25%,65%,100%{transform:translateY(-45px)}49%{transform:translateY(45px)}}
+@keyframes turn{from{transform:scaleY(.2)}}
+@keyframes deploy{0%,45%{transform:scaleY(.1)}}
+@keyframes issue{from{transform:translate(-51px,8px) rotate(-18deg)}}
+@keyframes record{50%{transform:rotate(10deg)}}
+@keyframes run{to{stroke-dashoffset:-1000}}
+@keyframes signoff{0%{stroke-dashoffset:0}16%,23%{stroke-dashoffset:-173}35%,42%{stroke-dashoffset:-357}54%,61%{stroke-dashoffset:-544}100%{stroke-dashoffset:-1000}}
 @keyframes compress{0%,45%{opacity:1;transform:scaleX(1)}80%{opacity:1;transform:scaleX(.38)}90%,100%{opacity:0;transform:scaleX(.38)}}
 @keyframes result{0%,76%{opacity:0}100%{opacity:1}}
 @keyframes clear{0%,76%{opacity:1}90%,100%{opacity:0}}
-#inserts>g:not(.off) .rise{animation:place .95s cubic-bezier(.15,.65,.22,1) both}
-#inserts>g:not(.off) .route{animation:trace 1s ease both}
+
 #stage .place{animation:place 1s cubic-bezier(.15,.65,.22,1) .25s both}
 #stage .advance{animation:load .42s ease-out 1s both}
 #stage .token4{animation-delay:1.22s}
@@ -93,7 +113,6 @@
 @keyframes press{0%,21%,32%,100%{transform:none}26%{transform:translateY(54px)}}
 @keyframes feed{0%,40%,66%,100%{transform:none}50%{transform:translateY(12px)}}
 @keyframes load{from{opacity:0;transform:translateX(-20px)}}
-@keyframes transmit{to{stroke-dashoffset:-74}}
+
 @keyframes unwind{0%,17%{transform:rotate(0)}51%,100%{transform:rotate(360deg)}}
 @keyframes place{from{opacity:0;transform:translateY(-74px)}}
-@keyframes trace{from{stroke-dasharray:0 1500}to{stroke-dasharray:1500 1500}}
