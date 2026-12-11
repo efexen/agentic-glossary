@@ -1,0 +1,40 @@
+#stage{stroke:var(--ink);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#stage text{font:500 21px var(--mono);stroke:none;fill:var(--ink);text-anchor:middle}
+#stage .small{font-size:17px}
+#stage .wide{letter-spacing:.24em}
+#stage .name,#stage .system,#stage .script{font:400 38px var(--serif)}
+#stage .script{font:italic 28px var(--serif)}
+#stage .system{font-size:44px}
+#stage .sub{font-size:23px;fill:var(--muted)}
+#stage .warm{fill:var(--orange-ink)}
+#stage text.cool{fill:var(--mineral);stroke:none}
+#stage .reverse{fill:var(--paper)}
+#stage .cool{stroke:var(--mineral);stroke-width:3}
+#stage .hot{stroke:var(--orange-ink);stroke-width:3}
+#stage .fine{stroke-width:1;opacity:.68}
+#stage .ghost{stroke:var(--line);stroke-width:1.3}
+#stage .dashed{stroke-dasharray:5 7}
+#stage .paper{fill:var(--paper)}
+#stage .stone{fill:var(--cream)}
+#stage .shadow{fill:var(--ink);opacity:.13}
+#stage .sheet{fill:var(--sheet)}
+#stage .sun{fill:var(--orange);stroke:var(--orange-ink)}
+#stage .ink{fill:var(--ink)}
+#stage .teal{fill:var(--mineral);stroke:none}
+#stage .light{stroke:var(--sheet)}
+#stage .wash{fill:var(--wash);stroke:var(--mineral)}
+#stage .hatch{fill:url(#hatch);stroke:var(--muted)}
+#stage .boundary{stroke:var(--mineral);stroke-width:5}
+.spindle{stroke:var(--orange-ink);fill:var(--orange);fill-opacity:.055;stroke-width:1.55}
+#stage .route{opacity:.45;stroke-width:2.4;marker-end:url(#head)}
+#stage .train{stroke-dasharray:4 33;stroke-width:5;animation:transmit 2s linear infinite}
+.layer{transition:transform .95s cubic-bezier(.65,0,.15,1),opacity .58s ease;transform-origin:0 0}
+.layer.off{opacity:0;pointer-events:none}
+.off *{animation-play-state:paused!important}
+#inserts>g:not(.off) .rise{animation:place .95s cubic-bezier(.15,.65,.22,1) both}
+#inserts>g:not(.off) .route{animation:trace 1s ease both}
+#call:not(.off) .spindle{animation:unwind 2.2s cubic-bezier(.1,.7,.23,1)}
+@keyframes transmit{to{stroke-dashoffset:-74}}
+@keyframes unwind{from{transform:scale(.7) rotate(-85deg)}}
+@keyframes place{from{opacity:0;transform:translateY(-74px)}}
+@keyframes trace{from{stroke-dasharray:0 1500}to{stroke-dasharray:1500 1500}}

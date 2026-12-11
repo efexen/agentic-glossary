@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece4d0">
+  <title>Agentic Visual Glossary · Ville Hellman</title>
+  <link rel="icon" href="/mark.svg">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <button id="home"><img src="/mark.svg" width="36" height="36" alt="">Agentic Visual Glossary</button>
+      <span class="byline">Ville Hellman</span>
+      <button id="index" aria-haspopup="dialog">Index <span class="bars"></span></button>
+    </header>
+    <section class="spread">
+      <article aria-live="polite" aria-atomic="true">
+        <div id="chapter"></div>
+        <h1></h1>
+        <p id="gloss"></p>
+        <button id="note" aria-haspopup="dialog">Field note <span>+</span></button>
+      </article>
+      <figure>
+        <svg id="stage" role="img" viewBox="-400 -310 800 620" xmlns="http://www.w3.org/2000/svg"></svg>
+        <figcaption></figcaption>
+      </figure>
+      <aside><div id="case"></div><p id="story"></p></aside>
+      <nav id="altitude" aria-label="Acts"></nav>
+    </section>
+    <footer>
+      <button id="prev" aria-label="Previous concept">←</button>
+      <div id="count"></div>
+      <nav id="ticks" aria-label="Jump to concept"></nav>
+      <span id="hint">Scroll or use ← →</span>
+      <button id="next"><span>Next</span> →</button>
+    </footer>
+  </main>
+  <dialog aria-labelledby="heading"><button id="close" aria-label="Close">×</button><div id="panel"></div></dialog>
+  <noscript>This illustrated glossary requires JavaScript.</noscript>
+</body>
+</html>
