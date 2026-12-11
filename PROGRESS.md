@@ -2,6 +2,25 @@
 
 ## Second edition · art direction
 
+### Resume / preview
+
+    cd /Users/bettylh/.hermes/workspace/agentic-glossary
+    git switch astra/demo
+    git status -sb
+    open http://127.0.0.1:4173/#prompt
+
+The existing loopback preview served the second edition. If not running, from that directory run `npm ci && npm run build && npm run preview` and open the same URL. If already running, `npm run build` then reload the tab. For the short tour open `http://127.0.0.1:4173/#loops`, retry, advance twice, hold and release the scan, advance three more times and change the factory mode.
+
+### Review build · b8c16b0
+
+`npm run build`: Vite 8.4.2, 113 modules, 78 ms; JS 144.64 kB (49.56 kB gzip), CSS 18.83 kB (5.81 kB gzip). Both `/` and `/assets/index-B-Inje9u.js` returned HTTP 200. The browser opened `01 / 24` with fonts loaded. The index contains six acts and 24 entries. No changes to the source handover, concept Markdown, narrative, font dependencies or theme tokens. All examples are local illustrations, not live calls.
+
+Local only: `.local/art-direction-before/` contains six byte-identical copies of the original PNGs. `.local/art-direction-after/` has 25 desktop and 16 mobile PNGs plus `walkthrough.mp4` (91 s, 1280×800, H.264). Recorded from Chromium at a slowed animation clock and restored the pace in the video. The connection closed during the first take, so the film cuts between takes on Memory. FFmpeg decoded all 2,184 frames. The tab capture samples fewer unique frames than the encoded 24 fps; judge motion in the live preview.
+
+Chromium touch emulation exercised the trace, summary, scan and policy targets at 390×844. Desktop and phone composition decisions used browser geometry and local pixel maps, not a native visual review: `vision_analyze` was unavailable and images were not returned inline. No physical device or projector review. Next: have Betty try the join and folded circuit on a phone without first reading the captions. Prioritize the clarity of the stopped branch and the moving review stamps; check small strokes and Safari scroll pacing in person.
+
+### Working notes
+
 Build one working instrument: a receipt, an inference rotor and a finite composing bed. Follow their contents through the gates, reduce the harness to an unmistakable moving part, then open the entire line around it. Reserve terracotta for inference and the current change, mineral for evidence and constraints. Trade redundant labels and oversized headings for operational detail, especially on phones. Check the journey in Chromium, keep local before/after plates, build and checkpoint on astra/demo.
 
 First checkpoint: reduced editorial footprint, engraved inference rotor, receipt and proof printer, a measured bed for context, matching-prefix experiment and reversible history fold. Chromium exercised Next/arrow, prefix edit, tool channel and phone compaction. Before images copied to `.local/art-direction-before/`. This session has no native `vision_analyze` tool or inline screenshots; using local pixel-density/color maps from the PNGs plus live browser inspection. No external image service. Next: build out the fixtures, graph and factory at the new scale.
