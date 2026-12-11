@@ -21,7 +21,7 @@ header{border-bottom:1px solid var(--line)}
 article{display:contents}
 .heading,.gloss,aside,figcaption{position:absolute;z-index:1}
 .chapter{color:var(--forest);margin-bottom:1.1em;letter-spacing:.09em}
-h1,h2{font:400 calc(var(--size,5.7)*var(--unit))/.98 var(--serif);letter-spacing:-.035em;text-wrap:balance}
+h1,h2{font:400 calc(var(--size,5.7)*var(--unit,1vw))/.98 var(--serif);letter-spacing:-.035em;text-wrap:balance}
 h1.long{font-size:calc(var(--long,4.6)*var(--unit))}
 h1 em{font-weight:400}
 .gloss{font:clamp(20px,calc(2.05*var(--unit)),36px)/1.19 var(--serif);text-wrap:pretty;color:var(--ink2)}
