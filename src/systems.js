@@ -12,7 +12,10 @@ export function loop() {
     text(-208,166,'Agent run','name')+text(208,137,'Delivered','name')+
     group('initial',text(16,4,'1 / 3')+rail('M320 0Q367 0 367 57V119Q367 223 264 223H-118Q-208 223 -208 184','second')+
       chevron(-66,223,180)+text(0,278,'Two receipts · retry','warm'))+
-    group('changed',text(16,4,'2 / 3')+path('M199 178h18v30h-18Z','teal')+text(0,278,'One receipt · stop','cool'))
+    group('changed',text(16,4,'2 / 3')+path('M199 178h18v30h-18Z','teal')+text(0,278,'One receipt · stop','cool')+
+      at(263,-83,group('shoot',path('M0 0Q12 -30 -11 -57','hot')+
+        path('M1 -25Q5 -62 50 -62Q48 -26 1 -25Z','sun')+path('M-4 -40Q-36 -35 -43 -73Q-3 -72 -4 -40Z','sun')+
+        path('M4 -28L38 -53M-6 -43L-33 -65','rim'))))
 }
 
 export function fork() {
@@ -22,8 +25,14 @@ export function fork() {
   return group('regular',branch(248,-91))+group('extended',branch(403,-153))
 }
 export function checks() {
-  return text(47,-248,'Assertion','name')+at(47,143,gauge())+text(47,278,'Model judge','name')+
+  const narrow = text(47,-248,'Assertion','name')+at(47,143,gauge())+text(47,278,'Model judge','name')+
     text(264,-169,'Delivered')+text(264,-124,'1 of 1','cool')+text(264,128,'Realistic?')+text(264,173,'Likely','warm')
+  const branches = rail('M-297 0C-208 0 -302 -176 -176 -176H200','out')+
+    rail('M-297 0C-208 0 -302 176 -176 176H200','out')+
+    chevron(-80,-176)+chevron(-80,176)+text(-424,170,'Agent run','name')+
+    at(274,176,gauge())+text(274,310,'Model judge','name')+text(274,-278,'Assertion','name')+
+    text(463,-187,'Delivered')+text(463,-146,'1 of 1','cool')+text(463,160,'Realistic?')+text(463,202,'Likely','warm')
+  return group('diagonal',narrow)+group('straight',branches)
 }
 function scanner() {
   return box(-79,-58,158,132,10,'shadow')+box(-80,-65,160,130,10,'bevel')+
@@ -43,7 +52,7 @@ export function graph() {
     group('join',box(-81,-84,162,179,22,'shadow')+box(-81,-89,162,178,22,'bevel')+
       box(-68,-77,136,154,16,'well')+at(0,-58,group('top-bolt',latch))+at(0,58,group('bolt',latch))+
       group('initial',box(-65,-33,130,66,8,'teal')+text(0,12,'2 / 2','reverse')+text(-9,-211,'Join','name cool'))+
-      group('changed',box(-65,-33,130,66,8,'paper')+text(0,12,'1 / 2')+text(-9,-211,'Waiting','name')+text(-85,185,'Held','warm')))
+      group('changed',box(-65,-33,130,66,8,'paper')+text(0,12,'1 / 2')+text(-9,-211,'Waiting','name')+text(-85,131,'Held','warm')))
 }
 
 // A conveyor under all six stations. The straight sections are exposed while

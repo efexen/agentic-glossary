@@ -24,7 +24,7 @@ export function chevron(x,y,angle=0) {
 }
 export function spindle(r=1) {
   // Enamel bezel, lathe cuts, overlapping vanes and a small off-centre index.
-  const vanes = repeat(36,i=>at(0,0,path('M-23 -18Q-39 -72 0 -107Q50 -79 33 -4L26 -5Q36 -68 0 -107Q-26 -75 -17 -22Z',i%3?'blade':'blade amber'),1,i*10))
+  const vanes = repeat(36,i=>at(0,0,path('M-23 -18Q-39 -72 0 -107Q50 -79 33 -4L26 -5Q36 -68 0 -107Q-26 -75 -17 -22Z',i%3?'blade':'blade leaf'),1,i*10))
   return at(0,0,circle(1,7,131,'shadow')+circle(0,0,131,'ink')+circle(0,0,126,'rim')+
     group('knurl',ticks(122,72))+circle(0,0,110,'sun')+circle(0,0,101,'rim')+
     group('spindle',vanes+repeat(4,i=>at(0,0,circle(0,-111,5,'sheet'),1,i*90)))+

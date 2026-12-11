@@ -1,6 +1,6 @@
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
-import '../themes/canonical-japandi/tokens.css'
+import '../themes/canonical-japandi/exploration.css'
 import './style.css'
 import { steps, acts, roman, number, title } from './score.js'
 import { createStage } from './stage.js'

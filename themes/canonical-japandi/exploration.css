@@ -1,0 +1,10 @@
+@import './tokens.css';
+
+/* Project inks, separate from the fxndev.com transcription. The rotor and
+   active marks use leaf greens. Evidence has its own blue printing plate. */
+:root {
+  --leaf:#508947;
+  --forest:#225c3c;
+  --mineral:#325c86;
+  --wash:#cbd9e1;
+}

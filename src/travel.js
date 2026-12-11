@@ -76,7 +76,7 @@ export function director(spread,svg) {
         const clone = node.cloneNode(true)
         clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
         clone.removeAttribute('id')
-        if (clone.firstElementChild) clone.style.fontSize = getComputedStyle(node).fontSize
+        clone.style.font = getComputedStyle(node).font
         if (clone.querySelector('h1')) clone.querySelector('h1').style.fontSize = getComputedStyle(node.querySelector('h1')).fontSize
         page.append(clone)
       }
@@ -88,7 +88,7 @@ export function director(spread,svg) {
     }
     flight = {edge,back,duration,w,h,old}
     svg.style.setProperty('--flight',`${duration}ms`)
-    svg.style.setProperty('--reveal',`${duration*(edge==='cut'?.1:.34)}ms`)
+    svg.style.setProperty('--reveal',`${duration*.34}ms`)
   }
 
   function move(node,pose=[0,0,1]) {
@@ -114,7 +114,7 @@ export function director(spread,svg) {
         frames = [[0,a],[.17,a],[.48,between(-w*.035,0,.74)],[1,b]]
       } else if (edge==='downstream' || edge==='factories') {
         // At the midpoint the line extends in *both* directions from Execution.
-        frames = [[0,a],[.47,between(0,-.033*h,edge==='downstream'?.78:.67)],[1,b]]
+        frames = [[0,a],[.47,between(0,-.033*h,edge==='downstream' ? .78 : .67)],[1,b]]
       } else if (edge==='compaction') {
         frames = [[0,a],[.41,between(-.12*w,.025*h,1.32)],[1,b]]
       } else if (edge==='curation' || edge==='skills') {
@@ -177,9 +177,10 @@ export function director(spread,svg) {
       const r = Math.max(1,Math.hypot(dx,dy))
       const step = Math.min(r*.19,w*.06,h*.09)
       const x = dx/r*step || 0, y = dy/r*step || dir*12
-      const shift = ['downstream','mcp'].includes(edge) ? `${dir*w*.095}px 0` : `${x}px ${y}px`
+      const filing = edge==='memory' && !back && !svg.classList.contains('tall') && el.closest('article')
+      const shift = filing ? `0 ${h*.15}px` : ['downstream','mcp'].includes(edge) ? `${dir*w*.095}px 0` : `${x}px ${y}px`
       const lead = edge==='cut' ? .02 : ['downstream','delegates','factories'].includes(edge) ? .55 : .44
-      const delay = duration*(lead+[.1,0,.065,.12][i])
+      const delay = duration*((filing ? .62 : lead)+[.1,0,.065,.12][i])
       play(el,[{opacity:0,translate:shift},{opacity:1,translate:'0 0'}],
         {duration:Math.min(510,duration*.46),delay,easing:glide,fill:'backwards'})
     })

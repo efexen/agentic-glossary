@@ -2,7 +2,13 @@
 
 Source: live https://fxndev.com/ → https://fxndev.com/assets/site.css (HTTP read, 2026-12-11). `tokens.css` transcribes the complete default :root through --pad, including both fallback stacks. The site serves Instrument Serif regular and italic and JetBrains Mono variable (100–800). Bundle Latin subsets locally via Fontsource rather than hotlinking. The sea, gradients and HUD are not part of this interpretation.
 
-Think a succession of plates in one field guide. Cream ground, paper mechanisms, ink hairlines and measured mono annotations. Use large unforced serif names with italic emphasis. Keep one burnt-orange inference spindle in view as the scale changes. Pale hatching is history, never a promise of immutability. Glossary extensions: dark mineral and its wash distinguish external signals and boundaries; translucent ink for rules and a light sheet for raised paper. Give every color a second cue: a shape, position or verb.
+Think a succession of plates in one field guide. Cream ground, paper mechanisms, ink hairlines and measured mono annotations. Use large unforced serif names with italic emphasis. Keep one inference spindle in view as the scale changes. Pale hatching is history, never a promise of immutability. Give every color a second cue: a shape, position or verb.
+
+## Third edition · a botanical printing plate
+
+Keep `tokens.css` as the source record. To distinguish the field guide from vendor branding, `exploration.css` substitutes leaf and forest green for the site's burnt orange in inference, active marks and the traveller. Move the mineral ink toward blue so that boundaries, incoming evidence and the field observation still read apart from reasoning. Paper and ink, including the typography, stay put. No changes to the source website.
+
+The viewport is one engraving, not a series of framed illustrations. Compose the term and gloss in the spaces left by the machines. Give the receipt, shell, lever, counter and Execution their own paths. Let captions follow a short distance behind the camera, never shrink with it. On a narrow page use the order of the text and illustration to control where the eye enters. Allow a folded scrap to hitch a lift; stop the motion once it lands.
 
 ## The receipt line
 

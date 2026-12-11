@@ -3,6 +3,15 @@ import { file, lines } from './bench.js'
 
 // The local machine stays on stage. Each fitting either touches a port or
 // remains physically outside the case (the saved plan and longer-term record).
+// A folded scrap, perched by its two staples. It stows away on the finding.
+function wren() {
+  return path('M-9 -15L-6 0h6M6 -13L8 0h6')+
+    path('M-19 -21L-45 -43L-31 -19L-12 -13Z','ink')+
+    path('M-35 -25L7 -33L23 -22L10 -8H-9Z','sheet')+
+    path('M-35 -25L-3 -12L9 -32Z','sun')+path('M-20 -23L-2 -19L4 -26','rim')+
+    group('peek',path('M2 -28L10 -46L24 -47L33 -36L17 -19Z','sheet')+
+      path('M33 -36L44 -31L29 -30Z','ink')+path('M10 -46L24 -47L12 -33Z','sun')+circle(23,-37,2.6,'solid'))
+}
 function skills() {
   const guide = (title,detail) => box(-116,-69,232,151,3,'shadow')+box(-116,-77,232,151,3,'sheet')+
     text(0,-14,title,'name')+path('M-92 2H92','fine')+text(0,48,detail)
@@ -10,6 +19,7 @@ function skills() {
     rail('M195 -62Q195 -42 164 -42H95Q67 -42 67 -12','out')+
     at(-195,-149,guide('Repo guide','Test layout')+box(-116,-77,16,151,2,'ink')+screw(0,-68,11))+
     at(195,-149,group('place',guide('Skill','Fake timeout')+path('M67 -78v34l12 -9 12 9v-34Z','sun')))+
+    at(-105,-226,group('perch',wren()),.78)+
     text(-195,-259,'Pinned')+text(195,-259,'On demand','warm')
 }
 function disclosure() {
@@ -58,7 +68,8 @@ function delegates() {
   return group('straight',fork(414))+group('diagonal',fork(214))+
     `<g id="partner" class="layer">${at(0,0,other,.41)+
       at(0,-73,box(-106,-19,212,38,4,'sheet')+repeat(40,i=>box(-99+5*i,-12,3,24,0,i===11||i===28?'teal':'solid')))}</g>`+
-    group('finding',box(-97,204,194,65,4,'teal')+text(0,245,'2 senders','reverse'))
+    group('finding',box(-97,204,194,65,4,'teal')+text(0,245,'2 senders','reverse')+
+      at(58,204,`<g transform="scale(-1 1)">${group('passenger',wren())}</g>`,.86))
 }
 function hooks() {
   const press = (x,name,label,phase) => at(x,0,text(0,-185,name)+
@@ -92,10 +103,18 @@ function plans() {
 }
 function memory() {
   const leaves = repeat(4,i=>at(0,55+i*34,box(-139,-95,278,136,4,'paper')+path('M-108 -76h46M-43 -76h135','fine')))
-  return text(-175,211,'Today','name')+rail('M155 -126Q72 -126 72 -55Q72 0 42 0')+chevron(55,-3,155)+
+  const small = text(-175,211,'Today','name')+rail('M155 -126Q72 -126 72 -55Q72 0 42 0')+chevron(55,-3,155)+
     at(222,0,leaves+group('lift',box(-118,-243,236,252,3,'sheet')+ruler(-98,-224,196,20)+
       text(0,-143,'One key','name')+text(0,-97,'per receipt','script')+lines(-92,-62,181,3))+
       box(-144,7,288,195,10,'bevel')+box(-94,48,188,63,4,'sheet')+text(0,89,'Decisions')+
       box(-52,142,104,16,6,'ink'))+text(222,267,'Past sessions','cool')
+  // On the broad sheet the live HTML definition rises on the retrieved slip.
+  const drawer = at(248,0,repeat(4,i=>box(-265,-26+i*23,530,191,6,'paper'))+
+    group('lift',box(-245,-314,490,397,7,'sheet')+ruler(-216,-284,432)+path('M-213 17H213','fine dashed'))+
+    box(-276,56,552,186,14,'shadow')+box(-276,45,552,185,14,'bevel')+
+    screw(-248,74)+screw(248,74)+box(-180,73,360,80,5,'sheet')+text(0,125,'One key per receipt','script')+
+    box(-76,182,152,17,7,'ink')+text(0,289,'Past decisions','cool'))
+  return group('diagonal',small)+group('straight',text(-317,246,'Today','name')+
+    rail('M12 113H-37Q-86 113 -86 64V49H-136')+chevron(-106,49,180)+drawer)
 }
 export const details = { skills, disclosure, mcp, permissions, sandbox, delegates, hooks, engineering, curation, plans, memory }

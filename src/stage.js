@@ -13,7 +13,7 @@ const stops = {
   curation:[0,151,.47], plans:[-175,0,.56], memory:[-175,0,.56],
   loops:[-208,0,.36], verification:[-248,0,.34], graph:[-248,0,.34]
 }
-const lenses = { upstream:[234,0,1], downstream:[-285,0,1], factories:[234,-140,1] }
+const offsets = { upstream:234, downstream:-285, factories:234 }
 
 // Direct manipulation and the keyboard-accessible caption share one action.
 // Bounds are in plate space, outside the nested camera transforms.
@@ -91,7 +91,7 @@ export function createStage(svg, caption) {
     const fold = portrait && final
     const tall = portrait && id === 'prompt'
     svg.classList.toggle('tall',portrait)
-    const factory = id in lenses
+    const factory = id in offsets
     const view = factory ? 'graph' : id
     const first = id === 'prompt'
     const desk = ['context','caching','compaction'].includes(id)
@@ -102,22 +102,25 @@ export function createStage(svg, caption) {
     const tool = portrait ? 216 : 398
     const map = !portrait && view === 'graph'
     svg.classList.toggle('map',map)
-    svg.classList.toggle('crossing',id === 'upstream' && previous === 'downstream' || id === 'downstream' && previous === 'upstream')
+
     set('camera',1,camera)
     const [cx,cy,s] = camera
     const reach = portrait || final || !factory ? 1 : Math.min(2.35,Math.max(1,(w/s-233)/(id==='upstream'?468:570)))
-    set('world',1,final ? [234,-half,1] : factory ? [lenses[id][0]*reach,0,1] : undefined)
-    set('network',1,factory ? [0,0,map?.153:.214] : undefined)
-    set('fork',view === 'verification' || view === 'graph')
-    set('counter',['loops','verification','graph'].includes(view),view === 'loops' ? [208,0,1.36] : [47,-151,1])
+    set('world',1,factory ? [offsets[id]*reach,final ? -half : 0,1] : undefined)
+    set('network',1,factory ? [0,0,map ? .153 : .214] : undefined)
+    const checks = !portrait && id === 'verification'
+    set('fork',portrait && view === 'verification' || view === 'graph')
+    set('counter',['loops','verification','graph'].includes(view),view === 'loops' ? [208,0,1.36] : checks ? [274,-176,1] : [47,-151,1])
     const positions = { ...stops, delegates:[-wing,0,.41] }
     if (map) positions.graph = [-403,0,.34]
+    if (checks) positions.verification = [-424,0,.36]
+    if (!portrait) positions.memory = [-317,49,.49]
     if (!portrait) positions.mcp = [-382,0,.43]
     set('machine',1,positions[view])
     set('partner',1,[wing,0,1])
     set('lever',id === 'permissions' || id === 'sandbox',id === 'sandbox' ? [114,-53,1] : [153,130,1])
     const wide = id === 'harness'
-    const sx = wide ? w/(750*s) : 1, sy = wide ? (portrait?.96:.90)*h/(572*s) : 1
+    const sx = wide ? w/(750*s) : 1, sy = wide ? (portrait ? .96 : .90)*h/(572*s) : 1
     const hardware = Math.min(sx,sy)
     set('casework',!bare,wide ? [(w/2-cx)/s,(.49*h-cy)/s,1] : undefined)
     const extra = 286*(sy/hardware-1)
@@ -174,18 +177,22 @@ export function createStage(svg, caption) {
     }
     svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the specification, review the diff and authorize release.')
   }
-  const refit = () => { travel.stop(); arrange(svg.dataset.view) }
-  let size
+  let width = spread.clientWidth, height = spread.clientHeight
   new ResizeObserver(()=>{
-    if (size) refit()
-    size = true
+    if (width===spread.clientWidth && height===spread.clientHeight) return
+    width = spread.clientWidth
+    height = spread.clientHeight
+    travel.stop()
+    svg.classList.add('skip')
+    arrange(svg.dataset.view)
   }).observe(spread)
   document.fonts.ready.then(()=>arrange(svg.dataset.view))
-  let currentStory,previous
+  let currentStory
   function render(id, story) {
     currentStory = story
     const final = id === 'factories'
-    previous = svg.dataset.view
+    const previous = svg.dataset.view
+    svg.classList.toggle('crossing',id === 'upstream' && previous === 'downstream' || id === 'downstream' && previous === 'upstream')
     svg.classList.toggle('folding',previous === 'downstream' && final || previous === 'factories' && id === 'downstream')
 
     svg.dataset.view = id

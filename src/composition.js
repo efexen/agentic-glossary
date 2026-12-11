@@ -7,7 +7,7 @@ const shots = {
   compaction:'edge', permissions:'insert', sandbox:'boundary',
   delegates:'split', hooks:'bench', engineering:'still',
   curation:'fan', plans:'bench', memory:'archive',
-  loops:'orbit', verification:'index', graph:'map',
+  loops:'orbit', verification:'fork', graph:'map',
   upstream:'panorama', downstream:'panorama', factories:'circuit'
 }
 
@@ -48,7 +48,7 @@ export function compose(spread, id) {
   if (portrait) {
     // Set the mobile edition like a vertical scroll of paper. Sometimes enter
     // through the illustration, sometimes through the incident or the title.
-    const bottom = ['edge','fan','archive','split','map'].includes(form) || id === 'downstream'
+    const bottom = ['edge','fan','archive','split','map','fork'].includes(form) || id === 'downstream'
     const centred = ['opening','enclosure','split','still','orbit','circuit'].includes(form)
     const inset = form === 'enclosure' ? .105 : centred ? .025 : 0
     const margin = h*.028
@@ -78,9 +78,9 @@ export function compose(spread, id) {
     case 'opening':
       place(head,.02,h*.053,.31)
       place(gloss,.713,h*.067,.285)
-      place(story,.71,h*.952,.29,'left',1)
-      place(key,.005,h*.885,.275,'center',.5)
-      return frame(.5,h*.5,.98,h*.88,1140,595)
+      place(story,shallow?.655:.71,h*.952,shallow?.345:.29,'left',1)
+      place(key,.005,h*.885,.30,'center',.5)
+      return frame(.5,h*.5,.98,h*(shallow?.76:.88),1140,595)
     case 'enclosure':
       copy(.086,h*.386,.293)
       place(story,.086,h*.791,.293,'left',1)
@@ -112,6 +112,18 @@ export function compose(spread, id) {
       place(story,.748,h*.597,.252,'left',.5)
       place(key,.27,h*.925,.46,'center',.5)
       return frame(.505,h*.462,.46,h*.82)
+    case 'archive':
+    case 'fork': {
+      // Register type to the actual paper or the gap between parallel rails.
+      const shelf = form==='archive'
+      const shot = frame(.5,h*.5,1,h*.93,1160,684)
+      const s = shot.camera[2]
+      spread.style.setProperty('--point',`${s}px`)
+      copy(.5+(shelf?42:-202)*s/w,h*.5-(shelf?128:0)*s,412*s/w,'center')
+      place(story,.01,h*.065,.32)
+      place(key,.005,h*.90,.35,'center',.5)
+      return shot
+    }
     case 'map':
       copy(.005,h*.036,.356,'left',0)
       place(story,.715,h*.946,.285,'left',1)
@@ -133,8 +145,8 @@ export function compose(spread, id) {
     default: {
       // At the workbench follow a detail to its edge. The field note can sit
       // above the term instead of always travelling below it.
-      const right = ['edge','archive','insert','circuit'].includes(form)
-      const low = ['edge','archive','boundary'].includes(form)
+      const right = ['edge','insert','circuit'].includes(form)
+      const low = ['edge','boundary'].includes(form)
       const inset = form === 'insert'
       const x = right ? .674 : .015
       const centre = right ? .31 : .69

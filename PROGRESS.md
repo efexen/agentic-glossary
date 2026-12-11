@@ -17,6 +17,8 @@ First checkpoint — replaced the columns with a full-spread camera and independ
 
 Second checkpoint — `src/travel.js` gives adjacent stops shared paths in either direction. The enclosure opens around the bed, the tool lens rides a single read, a gate moves with the boundary, the delegate separates, and the counter branches. Execution stays in the middle while the two halves of the line pass it. Long jumps cut instead of flying through intervening acts. Sampled the live browser animations between stops (including the landing, enclosure, tool turn, delegate, pullback and fold); kept the wider fork in the miniature and cleared competing station labels mid-pan. The new in-repo colour/whimsy direction calls for distinguishing the glossary from vendor branding; keep the original site tokens as the reference.
 
+Third checkpoint — differentiated this guide from vendor branding using forest/leaf for active reasoning and mineral blue for boundaries and evidence, layered over the intact source tokens. A folded-paper wren lands on the pinned guide and rides the returning summary; the successful retry grows a shoot. A single read, press and sift now settle instead of running on repeat. In the wide edition Memory is printed on the sheet in the drawer, and Verification is set between the two branches. Inspected these in inline Chromium captures as well as phone and tablet views. The handover and score remain untouched.
+
 ## Second edition · art direction
 
 ### Resume / preview

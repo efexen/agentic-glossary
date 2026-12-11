@@ -21,7 +21,7 @@ Open http://127.0.0.1:4173/ in the same machine’s browser. The preview command
 
 Scroll, use the arrows or Space, or press Next. Home and End jump to the first and last plates. Index works at any size. Desktop also has act and step navigation. Field note opens caveats and linked terms; Escape closes it. Copy the current URL to revisit a concept. The reader respects the OS reduced-motion setting.
 
-Use the control under a plate or tap the part it operates. Add a trace at `#context`, edit the matching prefix at `#caching`, or replay one tool turn at `#tools`. Try unfolding the checkpoint at `#compaction`, approving only the fixture at `#permissions` and returning a finding at `#delegates`.
+Use the outlined control or tap the part it operates. Add a trace at `#context`, edit the matching prefix at `#caching`, or replay one tool turn at `#tools`. Try unfolding the checkpoint at `#compaction`, approving only the fixture at `#permissions` and returning a finding at `#delegates`.
 
 For a short tour start at http://127.0.0.1:4173/#loops. Retry with the stable key. Follow the counter into `#verification`, then hold the scan at `#graph`. Finish it and advance three times. Change the factory mode to move the people from individual approvals to policy and incidents.
 
@@ -30,6 +30,6 @@ For a short tour start at http://127.0.0.1:4173/#loops. Retry with the stable ke
 - `concepts/` — 24 independent Markdown entries with YAML metadata, typed relations and visual intent.
 - `narrative/` — running scenario and ordered act boundaries. `src/score.js` joins these IDs to the content; the spine wins for ordering and act labels.
 - `themes/canonical-japandi/` — style guide, source attribution and tokens. Font files come from Fontsource npm dependencies.
-- `src/main.js` — reader and navigation. `src/stage.js` — persistent SVG layers, controls and camera stops. `ink.js`, `bench.js`, `details.js`, `systems.js` — drawing vocabulary, call and token bed, harness fittings and orchestration. `style.css` and `plate.css` style the reader and artwork respectively.
+- `src/main.js` — reader and navigation. `src/composition.js` frames the viewport and typesets each stop. `src/travel.js` directs the intervening journeys. `src/stage.js` places the persistent SVG layers and connects the controls. `ink.js`, `bench.js`, `details.js`, `systems.js` supply the drawings. `style.css` and `plate.css` style the reader and artwork respectively.
 
 Read `RENDER_BRIEF.md` to make a different rendering, `CONTRIBUTING.md` to edit the score, and `PROGRESS.md` for review status. Private for review; not deployed.
