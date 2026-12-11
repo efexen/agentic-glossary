@@ -68,10 +68,11 @@ small{font:11px var(--mono);color:var(--muted)}
 @media(max-width:760px),(max-aspect-ratio: 9/10){
   main{grid-template-rows:58px minmax(0,1fr) 64px}
   .spread{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:0}
-  .byline,#ticks,#altitude,.contents h3:first-child:empty{display:none}
+  .byline,#ticks,#altitude{display:none}
   #home img{width:28px;height:28px}
   article{align-self:start;padding-top:2.3dvh;position:relative}
-  #chapter{font-size:9px;letter-spacing:.05em;margin-bottom:1.3vh}
+  #chapter{font-size:0;letter-spacing:.05em;margin-bottom:1.3vh}
+  #chapter::before{content:attr(data-short);font-size:10px;letter-spacing:.08em}
   h1,h1.long{font-size:clamp(32px,min(10.8vw,6.2dvh),64px);text-wrap:pretty}
   h1.long{font-size:clamp(29px,min(8.6vw,5dvh),56px)}
   #gloss{font-size:clamp(18px,2.6dvh,28px);margin:1.2dvh 0 0;max-width:40ch}
@@ -91,5 +92,5 @@ small{font:11px var(--mono);color:var(--muted)}
   figure{grid-row:1/3;grid-column:2;grid-template-rows:minmax(0,1fr) 36px;padding:0}
   aside{padding-bottom:10px}#altitude{display:none}#story{font-size:11px}#note{position:static}
 }
-@media(max-height:490px){main{min-height:490px;overflow:auto;max-height:100dvh;min-height:0}.spread{overflow:auto}}
+@media(max-height:490px){.spread{overflow:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

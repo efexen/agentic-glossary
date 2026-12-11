@@ -31,6 +31,23 @@
 .layer{transition:transform .95s cubic-bezier(.65,0,.15,1),opacity .58s ease;transform-origin:0 0}
 .layer.off{opacity:0;pointer-events:none}
 .off *{animation-play-state:paused!important}
+.revision,.match{transition:opacity .4s}
+.revision,.edited .match{opacity:0}
+.edited .revision{opacity:1}
+#stage.edited #plate-caching .prefix text{fill:var(--muted)}
+#stage[data-view=compaction] .budget rect:nth-child(n+13){fill:none}
+#stage[data-view=compaction] .budget rect:nth-child(n+13):nth-child(-n+30){animation:reclaim 1.65s ease}
+.fold{opacity:0;transform-origin:-218px 0}
+#stage[data-view=compaction] .fold{animation:compress 1.75s ease both}
+#stage[data-view=compaction] .summary{animation:result 1.75s ease both}
+#stage[data-view=prompt] #receipt{transform-origin:0 0;rotate:-5deg}
+#stage[data-view=factories] .system{font-size:49px}
+#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) #network text{opacity:0}
+#stage[data-view=factories] .sub{font-size:22px}
+#stage[data-view=factories] #left .small{opacity:0}
+@keyframes compress{0%,45%{opacity:1;transform:scaleX(1)}85%,100%{opacity:0;transform:scaleX(.3)}}
+@keyframes result{0%,68%{opacity:0}100%{opacity:1}}
+@keyframes reclaim{0%,60%{fill:var(--orange)}100%{fill:transparent}}
 #inserts>g:not(.off) .rise{animation:place .95s cubic-bezier(.15,.65,.22,1) both}
 #inserts>g:not(.off) .route{animation:trace 1s ease both}
 #call:not(.off) .spindle{animation:unwind 2.2s cubic-bezier(.1,.7,.23,1)}

@@ -1,5 +1,5 @@
 import './plate.css'
-import { call, casing, instrument, workbench } from './ink.js'
+import { call, casing, instrument, receipt, spindle, workbench } from './ink.js'
 import { details } from './details.js'
 import * as systems from './systems.js'
 
@@ -10,7 +10,8 @@ const stops = {
   curation:[0,150,.49], plans:[-185,0,.49], memory:[-192,0,.48],
   loops:[-178,0,.35], verification:[-236,0,.30], graph:[-240,0,.29]
 }
-const lenses = { upstream:[249,0,.92], downstream:[-312,0,.76], factories:[-62,0,.525] }
+const lenses = { upstream:[249,-46,.91], downstream:[-293,-36,.72], factories:[-54,0,.475] }
+const portrait = matchMedia('(max-aspect-ratio: 9/10)')
 const captions = {
   prompt:'Instruction → model → text', context:'Finite token budget', caching:'Same beginning · different endings',
   harness:'One call inside a runtime', definitions:'Rules ≠ enforcement', tools:'Request → run → append → repeat',
@@ -31,9 +32,12 @@ export function createStage(svg, caption) {
     <g id="world" class="layer">
       ${layer('left',systems.upstream())+layer('right',systems.downstream())+layer('execution',systems.execution())}
       ${layer('feedback',systems.feedback())+layer('light',systems.oversight(false))+layer('dark',systems.oversight(true))}
+      ${layer('folded',systems.downstream(true))+layer('return',systems.foldedFeedback())}
+      ${layer('review',systems.foldedOversight(false))+layer('policy',systems.foldedOversight(true))}
       <g id="network" class="layer">
         <g id="machine" class="layer">
           ${layer('casework',casing())+layer('desk',workbench())+layer('dial',instrument())+layer('call',call())}
+          ${layer('receipt',receipt())+layer('glyph',spindle(1.15))}
         </g>
         <g id="inserts">${Object.entries(extras).map(([name,draw])=>layer(`plate-${name}`,draw())).join('')}</g>
       </g>
@@ -45,14 +49,23 @@ export function createStage(svg, caption) {
     node.style.opacity = Number(alpha)
     node.style.transform = `translate(${x}px,${y}px) scale(${s})`
   }
-  function mode(dark) {
-    set('light',!dark)
-    set('dark',dark)
-    caption.innerHTML = `<button class="switch" aria-pressed="${dark}">${dark?'Dark':'Light'} factory · switch to ${dark?'light':'dark'}</button>`
+  function switcher(labels,change) {
+    caption.innerHTML = '<button class="switch"></button>'
     const toggle = caption.firstElementChild
-    toggle.onclick = () => { mode(!dark); caption.firstElementChild.focus({preventScroll:true}) }
+    function render(active) {
+      toggle.textContent = labels[Number(active)]
+      toggle.setAttribute('aria-pressed',String(active))
+      toggle.onclick = () => render(!active)
+      change(active)
+    }
+    render(false)
   }
   return (id, story) => {
+    const final = id === 'factories'
+    const fold = portrait.matches && final
+    svg.setAttribute('viewBox',fold ? '-400 -425 800 850' : '-400 -310 800 620')
+    svg.dataset.view = id
+    svg.classList.remove('edited')
     const factory = id in lenses
     const view = factory ? 'graph' : id
     const first = id === 'prompt'
@@ -60,22 +73,32 @@ export function createStage(svg, caption) {
     const bare = first || desk
     const dim = ['tools','permissions','hooks'].includes(id)
     const hidden = ['context','caching','definitions','compaction'].includes(id) || dim
-    set('world',1,lenses[id])
+    const mini = view in stops
+    set('world',1,fold ? [224,-182,.79] : lenses[id])
     set('network',1,factory ? [0,0,.278] : undefined)
     set('machine',dim ? .12 : 1,stops[view])
     set('casework',!bare,bare ? [0,0,1.32] : undefined)
-    set('desk',!first, bare ? [0,0,1] : [0,0,.76])
+    set('desk',first ? 0 : mini ? .47 : 1, bare ? [0,0,1] : [0,0,.76])
     set('dial',first)
-    set('call',!hidden,first ? [0,0,1] : bare ? [0,0,.78] : [0,0,.535])
+    set('call',!hidden && !mini,first ? [0,0,1] : bare ? [0,0,.78] : [0,0,.535])
+    set('receipt',(!hidden && !mini) || id==='context',first ? [-277,0,1] : bare ? [0,6,.70] : [-148,0,.535])
+    set('glyph',mini)
     for (const name in extras) set(`plate-${name}`,view === name,view === name ? undefined : [0,14,.94])
     set('execution',factory)
-    set('left',factory)
-    set('right',factory && id !== 'upstream')
-    set('feedback',id==='factories')
-    set('light',false)
-    set('dark',false)
+    set('left',factory && id !== 'downstream')
+    set('right',!fold && (id === 'downstream' || final))
+    set('feedback',final && !fold)
+    set('folded',fold)
+    set('return',fold)
+    for (const name of ['light','dark','review','policy']) set(name,false)
     svg.setAttribute('aria-label',`${captions[id] || 'Approval on the line or supervision of the system'}. ${story}`)
-    if (id === 'factories') mode(false)
-    else caption.textContent = captions[id]
+    if (final) {
+      switcher(['Light factory · switch to dark','Dark factory · switch to light'],dark => {
+        set(fold ? 'review' : 'light',!dark)
+        set(fold ? 'policy' : 'dark',dark)
+      })
+    } else if (id === 'caching') {
+      switcher(['Edit the prefix','Restore matching prefix'],edited => svg.classList.toggle('edited',edited))
+    } else caption.textContent = captions[id]
   }
 }

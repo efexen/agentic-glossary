@@ -10,14 +10,14 @@ const stage = createStage($('#stage'), $('figcaption'))
 const dialog = $('dialog')
 const locate = id => steps.findIndex(step => step.id === id)
 const linked = () => Math.max(0, locate(location.hash.slice(1)))
-const unit = () => Math.round(innerHeight * .77)
+let stride = Math.round(innerHeight * .77)
 let index = -1
 history.scrollRestoration = 'manual'
 
 function jump(i) {
   if (dialog.open) dialog.close()
   i = Math.min(steps.length - 1, Math.max(0, i))
-  scrollTo(0, unit() * i)
+  scrollTo(0, stride * i)
   display(i)
 }
 function buttons(parent, list, label, target) {
@@ -39,6 +39,7 @@ function display(i) {
   const step = steps[i]
   history.replaceState(null, '', `#${step.id}`)
   $('#chapter').textContent = `Act ${roman[step.act-1]}  —  ${step.chapter}`
+  $('#chapter').dataset.short = `${number(i+1)} / ${step.altitude}`
   $('h1').textContent = step.term
   $('h1').classList.toggle('long', step.term.length > 19)
   $('#gloss').textContent = step.gloss
@@ -55,19 +56,23 @@ function display(i) {
   }
 }
 function resize() {
-  document.body.style.height = `${unit() * (steps.length - 1) + innerHeight}px`
-  jump(index < 0 ? linked() : index)
+  document.body.style.height = `${stride * (steps.length - 1) + innerHeight}px`
 }
 resize()
+jump(linked())
 let width = innerWidth
 window.addEventListener('resize', () => {
-  // Leave dialogs open when the mobile address bar collapses.
-  if (width === innerWidth && dialog.open) return
+  // Keep scroll progress as the mobile browser chrome hides and reappears.
+  const previous = stride
+  if (width !== innerWidth || !matchMedia('(pointer: coarse)').matches) stride = Math.round(innerHeight * .77)
   width = innerWidth
+  const progress = scrollY / previous
   resize()
+  if (stride !== previous) scrollTo(0,progress * stride)
 })
+matchMedia('(max-aspect-ratio: 9/10)').addEventListener('change', () => stage(steps[index].id, steps[index].story))
 window.addEventListener('hashchange', () => jump(linked()))
-window.addEventListener('scroll', () => display(Math.max(0, Math.min(steps.length-1, Math.round(scrollY/unit())))))
+window.addEventListener('scroll', () => display(Math.max(0, Math.min(steps.length-1, Math.round(scrollY/stride)))))
 $('#home').onclick = () => jump(0)
 $('#prev').onclick = () => jump(index-1)
 $('#next').onclick = () => jump((index+1) % steps.length)

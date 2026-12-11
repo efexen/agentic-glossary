@@ -34,15 +34,28 @@ export function upstream() {
 export function execution() {
   return box(-119,-91,238,182,35,'stone')+text(0,153,'Execution','system')+text(0,198,'Acts I – V','sub')
 }
-export function downstream() {
-  return flow('M119 0H213','cool')+flow('M378 0H463','cool')+flow('M631 0H712','cool')+
-    at(295,0,circle(0,0,81,'wash')+path('M-36 0L-11 25L34 -27','cool')+largeLabel('Verify','CI + evals'))+
-    at(546,0,circle(0,0,80,'sheet')+repeat(25,i=>circle(-42+(i%5)*21,-42+Math.floor(i/5)*21,7,i<3?'teal':'ghost'))+largeLabel('Deploy','Canary'))+
-    at(798,0,circle(0,0,84,'wash')+wave+largeLabel('Observe','Deliveries'))
+export function downstream(folded=false) {
+  const [verify,deploy,observe] = folded ? [0,-295,-564] : [295,546,798]
+  const links = folded ? flow('M120 0Q184 0 184 69V354Q184 420 86 420','cool')+
+    flow('M-85 420H-207','cool')+flow('M-382 420H-476','cool') :
+    flow('M119 0H213','cool')+flow('M378 0H463','cool')+flow('M631 0H712','cool')
+  const y = folded ? 420 : 0
+  return links+at(verify,y,circle(0,0,81,'wash')+path('M-36 0L-11 25L34 -27','cool')+largeLabel('Verify','CI + evals'))+
+    at(deploy,y,circle(0,0,80,'sheet')+repeat(25,i=>circle(-42+(i%5)*21,-42+Math.floor(i/5)*21,7,i<3?'teal':'ghost'))+largeLabel('Deploy','Canary'))+
+    at(observe,y,circle(0,0,84,'wash')+wave+largeLabel('Observe','Deliveries'))
 }
 export function feedback() {
-  return flow('M798 89V263Q798 352 709 352H-475Q-564 352 -564 263V91','cool')+
+  return flow('M858 63Q907 116 907 197V263Q907 352 818 352H-594Q-683 352 -683 263V197Q-683 116 -626 65','cool')+
     text(117,421,'Production evidence returns to triage','system')
+}
+export function foldedFeedback() {
+  return flow('M-650 420Q-752 420 -752 331V96Q-752 0 -652 0','cool')+
+    text(-285,715,'Observation feeds the next signal','system')
+}
+export function foldedOversight(dark) {
+  if (dark) return at(-283,-159,person(0,0)+text(0,-68,'People own policy &amp; incidents','system')+path('M-330 49V33H330V49','cool'))
+  return at(-295,-163,person(0,0)+text(0,-63,'Approve spec','system'))+
+    at(0,-163,person(0,0)+text(0,-63,'Review','system'))+at(-295,304,person(0,0)+text(0,-58,'Release','system'))
 }
 export function oversight(dark) {
   const gate = (x,label) => at(x,-245,person(0,0)+path('M0 40V139','dashed')+text(0,-75,label,'system'))

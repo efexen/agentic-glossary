@@ -26,18 +26,20 @@ export function instrument() {
     path('M-332 0H332M0 -267V267','ghost')+circle(0,-249,5,'ink')+circle(0,249,5,'ink')+
     text(0,-173,'01  /  INFERENCE','small')+text(0,185,'Model','name')
 }
-export function call() {
+export function receipt() {
   const edge = repeat(10,()=> 'l8 -7 8 7')
+  return path(`M-80 94${edge}V-94H-80Z`,'sheet')+path('M-62 -66H62M-62 54H62','dashed fine')+
+    text(0,-37,'#1042','warm')+text(0,-3,'Recreate','script')+text(0,26,'the retry.','script')+repeat(21,i=>path(`M${-53+i*5} 65v11`,i%3?'fine':''))
+}
+export function call() {
   return flow('M-199 0H-109','hot')+flow('M107 0H190','hot')+spindle()+
-    at(-277,0,path(`M-80 94${edge}V-94H-80Z`,'sheet')+path('M-62 -66H62M-62 54H62','dashed fine')+
-      text(0,-37,'#1042','warm')+text(0,-3,'Recreate','script')+text(0,26,'the retry.','script')+repeat(21,i=>path(`M${-53+i*5} 65v11`,i%3?'fine':'')),1,-5)+
     at(277,0,page(0,0,[],5)+at(0,0,text(0,-10,'+ test','cool')+text(0,19,'+ retry()','cool')+path('M-46 43H37','fine'),1,5))+
     text(-275,145,'Prompt','name')+text(276,145,'Reply','name')
 }
 export function workbench() {
   return box(-365,-226,730,468,21,'shadow')+box(-365,-237,730,468,21)+
     path('M-364 -166H364M-364 142H364','fine')+text(0,-193,'CONTEXT WINDOW')+
-    repeat(32,i=>box(-331+i*20.8,169,16,32,2,i<7?'ink':i<17?'sun':i<23?'hatch':'blank'))
+    `<g class="budget">${repeat(32,i=>box(-331+i*20.8,169,16,32,2,i<7?'ink':i<17?'sun':i<23?'hatch':'blank'))}</g>`
 }
 export function casing() {
   return box(-374,-269,748,558,80,'shadow')+box(-374,-279,748,558,80,'stone')+
