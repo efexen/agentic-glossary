@@ -1,70 +1,99 @@
-import { at, box, circle, flow, letter, page, path, person, repeat, spindle, text, ticks } from './ink.js'
+import { at, bars, box, casing, cassette, chevron, circle, gate, gauge, group, path, rail, repeat, ruler, screw, spindle, text, wheels, workbench } from './ink.js'
+import { file, lines } from './bench.js'
 
-// The call, desk and casing persist underneath these moving parts.
-const badge = (x,y,label,kind='paper',w=172) => at(x,y,box(-w/2,-28,w,56,28,kind)+text(0,6,label))
-const strip = (y,count) => at(0,y,box(-325,-39,650,78,6,'sheet')+
-  `<g class="prefix">${box(-315,-29,343,58,3,'hatch')+text(-143,6,'Rules + worker')}</g>`+
-  repeat(count,i=>box(40+i*47,-29,38,58,3,'sun')))
-const slips = (x,y,n) => at(x,y,repeat(n,i=>at(0,0,box(-47,-67,94,134,3,'sheet')+
-  path('M-28 -40H10M-28 -24H28M-28 -8H14M-28 8H28M-28 24H7','fine'),1,(i-(n-1)/2)*9)))
-const rise = body => `<g class="rise">${body}</g>`
-const spotlight = (x,y,body) => at(x,y,circle(0,0,87,'paper')+circle(0,0,79,'cool dashed')+body)
-const trace = (x,y,n) => at(x,y,repeat(n,i=>box(i*21,0,17,49,2,i<4?'hatch':'stone')))
-
-export const details = {
-  context: () => text(-201,-79,'Worker code')+text(0,-79,'Prompt','warm')+text(205,-79,'Trace')+
-    at(-201,5,slips(0,0,3),.81)+
-    at(205,5,path('M-61 0H-35L-22 -36L-5 29L13 -18L27 0H61','cool'))+
-    text(-166,279,'Input used')+text(190,279,'Room for reply','cool')+path('M-325 242v8h448v-8M150 242v8h176v-8','fine'),
-  caching: () => strip(-92,2)+rise(strip(60,5))+path('M28 -155V121','cool dashed')+
-    `<g class="revision">${box(-315,31,343,58,3,'stone')+text(-143,66,'Edited rules + worker','warm')}</g>`+
-    text(-143,-145,'Input prefix','cool')+text(175,-145,'New work','warm')+
-    `<g class="match">${text(-137,-8,'Reuse if eligible','small')}</g><g class="revision">${text(-137,-8,'No match from edit','small')}</g>`+text(172,-8,'Next turn ↓','small'),
-  definitions: () => box(-267,-122,534,218,12,'sheet')+text(0,-84,'STABLE INPUT','small')+
-    path('M0 -60V67','fine')+rise(text(-133,-23,'System','name')+text(-133,26,'No real data')+
-    text(133,-23,'Tools','name')+text(133,26,'read(path)')),
-  tools: () => flow('M-164 -72Q0 -235 164 -72','hot')+flow('M164 72Q0 235 -164 72','cool')+
-    spotlight(-211,0,spindle(.58))+spotlight(211,0,text(0,7,'read()'))+
-    text(0,-186,'01   Request file','warm')+text(0,205,'03   Append result','cool')+
-    text(-211,123,'Next call')+text(211,123,'02  Execute'),
-  skills: () => path('M-172 -103L-65 23','fine')+flow('M170 -104L65 23','hot')+
-    page(-194,-163,['Test','layout'],-4)+rise(page(194,-163,['Fake a','timeout'],4))+
-    text(-194,-266,'Always in scope')+text(194,-266,'On demand','warm')+
-    circle(-196,-221,7,'ink')+text(0,-141,'+','name'),
-  disclosure: () => slips(-239,0,7)+text(-239,144,'Index')+flow('M-158 0H-86','hot')+
-    rise(page(0,0,['Timeout','recipe']))+flow('M80 0H154','hot')+text(0,144,'One skill','warm')+text(245,144,'In use'),
-  mcp: () => flow('M-83 0H-21V-157H159','cool')+flow('M-83 0H159','cool')+flow('M-21 0V157H159','cool')+
-    box(-100,-32,35,64,4,'wash')+path('M-64 -12h19M-64 12h19','cool')+text(-31,-206,'Client')+
-    ['Docs','Tools','Data'].map((l,i)=>at(226,157*(i-1),circle(0,0,64,i?'paper':'wash')+text(0,6,l)+box(-85,-22,20,44,3,'stone'))).join('')+
-    text(226,264,'Servers','cool')+text(-215,180,'Host')+text(47,49,'MCP','cool'),
-  compaction: () => box(-343,-158,686,286,14,'sheet')+trace(-302,-114,29)+text(0,-130,'Near the limit · before the next call','small')+
-    path('M-210 -51L-192 19H-63L296 -51','cool dashed')+trace(-302,42,4)+
-    `<g class="fold">${trace(-218,42,25)}</g><g class="summary">${box(-218,42,160,49,4,'wash')+text(-138,73,'Summary')+text(127,73,'Space reclaimed','cool')}</g>`+
-    text(0,278,'Same start · rewritten history','small'),
-  permissions: () => path('M-252 -105V65M0 -105V65M252 -105V65','dashed')+
-    text(0,-206,'Proposed actions','name')+['Code rule','Classifier','Person'].map((label,i)=>at((i-1)*250,0,
-      text(0,-131,['Send mail','Edit fixture','Review edit'][i])+circle(0,0,76,'sheet')+
-      [path('M-31 -31H31V31H-31ZM-31 31L31 -31','cool'),ticks(56,30)+path('M-3 0L30 -26','hot')+circle(0,0,7,'sun'),person(0,0)][i]+
-      text(0,124,label,'name')+text(0,166,['Deny','May be risky','Approve?'][i],i===1?'warm':'cool'))).join('')+
-    flow('M82 0H170','cool'),
-  sandbox: () => box(-348,-245,504,490,88,'boundary')+box(-330,-227,468,454,72,'dashed blank')+
-    text(-96,-166,'Sandbox','cool')+text(-96,187,'Fake inbox')+letter(-96,129,.82)+path('M132 0H231','dashed')+
-    path('M188 -12l24 24m-24 0l24 -24','cool')+letter(299,0)+text(299,73,'Live mail'),
-  delegates: () => flow('M-72 -63Q30 -179 151 -86','hot')+flow('M151 92Q20 211 -92 64','cool')+
-    text(11,-178,'Find senders')+text(22,215,'2 entry points','cool')+slips(228,-148,5)+
-    spotlight(228,0,spindle(.52))+text(228,129,'Delegate')+text(-218,164,'Parent')+text(228,-261,'40 files'),
-  hooks: () => flow('M-322 0H322','cool')+[-84,211].map((x,i)=>at(x,0,
-    path('M0 -107V107','cool')+circle(0,0,32,'wash')+path('M-12 0l9 10 16 -22','cool')+
-    text(0,-139,i?'Before commit':'After edit')+text(0,152,i?'Scan':'Format','name'))).join('')+badge(-235,0,'Edit file'),
-  engineering: () => repeat(4,i=>at(0,0,path('M-35 -215V-178H35V-215','cool')+circle(0,-178,8,'wash'),1,90*i))+
-    badge(0,-235,'Fake inbox','wash')+badge(0,235,'Fixed clock','wash')+badge(-265,0,'Hooks')+badge(265,0,'Policy'),
-  curation: () => slips(-243,-157,5)+page(0,-157,['Contract'])+slips(243,-157,3)+
-    path('M-331 -63L-81 9H81L331 -63','cool')+text(-243,-273,'Files')+text(243,-273,'Traces')+
-    flow('M0 -75V38','hot')+text(207,45,'One excerpt','cool'),
-  plans: () => flow('M112 0H-30','cool')+at(229,0,box(-127,-205,254,410,6,'sheet')+text(0,-141,'Goal: one send')+
-    repeat(3,i=>at(0,-51+i*75,box(-100,-17,29,29,2,i?'blank':'wash')+text(23,5,['Reproduce','Reuse key','Verify'][i],i===1?'warm':'')))+
-    path('M-95 -5l10 10 18 -26','cool')+path('M-103 -103H103','fine'))+text(229,251,'Saved plan','cool')+text(-186,179,'New session'),
-  memory: () => repeat(4,i=>at(227,8-i*28,box(-109,-33,218,206,5,'paper')+text(0,6,'Decision 0'+(4-i),'small')))+
-    rise(page(190,-113,['One key','per receipt'],-8))+flow('M95 -89Q12 -89 -37 -24','cool')+
-    text(225,231,'Past sessions')+text(-192,182,'Recall','cool')
+// The local machine stays on stage. Each fitting either touches a port or
+// remains physically outside the case (the saved plan and longer-term record).
+function skills() {
+  const guide = (title,detail) => box(-116,-69,232,151,3,'shadow')+box(-116,-77,232,151,3,'sheet')+
+    text(0,-14,title,'name')+path('M-92 2H92','fine')+text(0,48,detail)
+  return rail('M-195 -62Q-195 -42 -164 -42H-95Q-67 -42 -67 -12')+
+    rail('M195 -62Q195 -42 164 -42H95Q67 -42 67 -12','out')+
+    at(-195,-149,guide('Repo guide','Test layout')+box(-116,-77,16,151,2,'ink')+screw(0,-68,11))+
+    at(195,-149,group('place',guide('Skill','Fake timeout')+path('M67 -78v34l12 -9 12 9v-34Z','sun')))+
+    text(-195,-259,'Pinned')+text(195,-259,'On demand','warm')
 }
+function disclosure() {
+  const tab = (y,label,active) => at(-236,y,box(-131,-44,262,89,5,active?'ink':'paper')+text(0,10,label,active?'reverse':''))
+  return text(-236,-191,'Skill index','name')+tab(-100,'Seed data')+tab(100,'Clean up')+tab(0,'Timeout',true)+
+    rail('M-105 0Q-45 0 -45 -56V-121Q-45 -156 3 -156H137Q224 -156 224 -91','out')+chevron(224,-118,90)+
+    at(43,-156,group('place',box(-75,-92,150,186,3,'shadow')+file(0,0)))+
+    text(-236,217,'3 names')+text(222,217,'1 recipe','warm')
+}
+function mcp() {
+  const socket = (y,label,live) => at(222,y,box(-82,-43,224,95,14,'shadow')+box(-82,-48,224,95,14,live?'wash':'paper')+
+    box(-99,-31,39,62,7,'ink')+path('M-89 -10h14M-89 10h14','rim')+text(34,10,label))
+  return text(235,-242,'Servers','name')+text(-209,190,'Host','name')+
+    text(-209,-161,'Client inside')+path('M-107 -151L-64 -109V-53','fine')+
+    path('M32 -74Q32 -155 110 -155M32 74Q32 155 110 155','fine dashed')+
+    socket(-155,'Tools')+socket(155,'Data')+socket(0,'Docs',true)+
+    rail('M124 0H-44')+group('plug',box(-62,-49,30,98,6,'bevel')+box(-34,-23,32,46,5,'ink')+
+      box(58,-25,51,50,7,'bevel')+path('M108 -11H124M108 11H124','cool')+
+      repeat(4,i=>path(`M${68+9*i} -15v30`,'fine')))+text(41,68,'MCP','cool')
+}
+function permissions() {
+  return text(0,-196,'Code rules','name')+
+    text(-216,-122,'Read tests')+rail('M-102 -131H157')+chevron(138,-131)+gate(0,-131,'open')+text(244,-122,'Allow','cool')+
+    text(-216,-24,'Send mail')+rail('M-102 -33H-22')+gate(0,-33)+text(244,-24,'Deny')+
+    path('M-308 37H308','fine')+text(-220,138,'Edit fixture')+rail('M-106 130H119','out')+
+    at(0,130,gauge(),.65)+gate(153,130,'approval')+group('changed',rail('M119 130H288')+chevron(302,130))+
+    text(0,220,'Risk estimate','warm')+text(235,85,'Human')+
+    group('initial',text(245,143,'Ask','cool'))+group('changed',text(220,215,'Approved','cool'))
+}
+function sandbox() {
+  return box(-366,-266,480,526,60,'boundary')+box(-349,-249,446,492,46,'cool dashed')+
+    text(-135,-198,'Sandbox','name cool')+path('M-135 71v33','cool')+
+    at(-245,157,wheels('01'),.74)+text(-78,163,'Fake inbox')+path('M-135 104H-245v8','cool')+
+    rail('M33 -53H92','out')+gate(114,-53)+path('M169 -53H213','fine dashed')+
+    at(289,-53,wheels('00'),.93)+text(289,67,'Live mail','name')+text(289,115,'Blocked','cool')
+}
+function delegates() {
+  const other = casing()+at(0,0,workbench(),.76)+cassette()+at(0,-28,spindle(.84))
+  return rail('M-214 -121V-134Q-214 -195 -153 -195H153Q214 -195 214 -134V-111','out')+
+    chevron(90,-195)+text(0,-241,'Find senders','warm')+
+    at(214,0,group('place',other),.41)+
+    // Forty local marks stay in the right-hand window when the finding leaves.
+    at(214,-73,box(-106,-19,212,38,4,'sheet')+repeat(40,i=>box(-99+5*i,-12,3,24,0,i===11||i===28?'teal':'solid')))+
+    text(-214,169,'Parent','name')+text(214,169,'Delegate','name')+
+    group('initial',text(214,222,'40 files','cool'))+
+    group('changed',rail('M214 187V196Q214 237 163 237H-160Q-214 237 -214 196V187')+chevron(-214,195,-90))+
+    group('finding',box(-97,204,194,65,4,'teal')+text(0,245,'2 senders','reverse'))
+}
+function hooks() {
+  const press = (x,name,label,phase) => at(x,0,text(0,-185,name)+
+    box(-66,-152,132,34,6,'ink')+path('M-47 -118v102M47 -118v102','cool')+
+    group(`press ${phase}`,box(-23,-116,46,95,7,'bevel')+box(-74,-51,148,39,6,'wash')+screw(0,-32))+
+    box(-77,53,154,23,6,'bevel')+text(0,166,label,'name'))
+  return rail('M-314 21H314')+chevron(-270,21)+chevron(0,21)+chevron(270,21)+
+    press(-161,'After edit','Format','')+press(161,'Before commit','Scan','later')
+}
+function engineering() {
+  const clamp = (x,y,angle) => at(x,y,group('place',box(-66,-53,132,30,5,'wash')+
+    box(-28,-23,56,24,3,'bevel')+screw(-48,-38)+screw(48,-38)),1,angle)
+  return clamp(0,-155,0)+clamp(0,165,180)+clamp(-209,0,-90)+clamp(209,0,90)+
+    text(0,-244,'Fake inbox','name')+text(0,275,'Fixed clock','name')+
+    text(-317,8,'Hooks','cool')+text(322,8,'Policy','cool')
+}
+function curation() {
+  return text(-262,-250,'Files')+text(0,-250,'Contract','cool')+text(262,-250,'Traces')+
+    at(-255,-146,file(-14,0,-12)+file(10,0,4),.73)+at(255,-146,file(15,0,12)+file(-10,0,-4),.73)+
+    at(0,-149,file(0,0),.8)+path('M-340 -42H-110L-60 0H60L110 -42H340','cool')+
+    group('sift',box(-79,-13,158,27,4,'wash')+bars(-61,-8,122,17))+text(236,3,'Excerpt','cool')
+}
+function plans() {
+  return rail('M145 0H30')+chevron(48,0,180)+text(-175,211,'New session','name')+
+    at(224,0,box(-144,-196,288,412,9,'shadow')+box(-144,-205,288,412,9,'sheet')+
+      repeat(8,i=>box(-116+i*32,-221,9,39,4,'ink'))+text(0,-125,'One delivery','name')+
+      path('M-117 -92H117','fine')+repeat(3,i=>at(0,-36+i*77,box(-118,-17,30,30,2,i?'paper':'wash')+
+        text(21,7,['Reproduce','Reuse key','Verify'][i],i===1?'warm':'')))+
+      path('M-112 -38l8 8 19 -26','cool')+group('place',path('M144 19H124L104 41L124 62H144Z','sun')))+
+    text(224,268,'Saved plan','cool')
+}
+function memory() {
+  const leaves = repeat(4,i=>at(0,55+i*34,box(-139,-95,278,136,4,'paper')+path('M-108 -76h46M-43 -76h135','fine')))
+  return text(-175,211,'Today','name')+rail('M155 -126Q60 -126 60 -55Q60 0 27 0')+chevron(43,-4,160)+
+    at(222,0,leaves+group('lift',box(-118,-243,236,252,3,'sheet')+ruler(-98,-224,196,20)+
+      text(0,-143,'One key','name')+text(0,-97,'per receipt','script')+lines(-92,-62,181,3))+
+      box(-144,7,288,195,10,'bevel')+box(-94,48,188,63,4,'sheet')+text(0,89,'Decisions')+
+      box(-52,142,104,16,6,'ink'))+text(222,267,'Past sessions','cool')
+}
+export const details = { skills, disclosure, mcp, permissions, sandbox, delegates, hooks, engineering, curation, plans, memory }

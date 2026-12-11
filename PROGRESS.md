@@ -6,6 +6,8 @@ Build one working instrument: a receipt, an inference rotor and a finite composi
 
 First checkpoint: reduced editorial footprint, engraved inference rotor, receipt and proof printer, a measured bed for context, matching-prefix experiment and reversible history fold. Chromium exercised Next/arrow, prefix edit, tool channel and phone compaction. Before images copied to `.local/art-direction-before/`. This session has no native `vision_analyze` tool or inline screenshots; using local pixel-density/color maps from the PNGs plus live browser inspection. No external image service. Next: build out the fixtures, graph and factory at the new scale.
 
+Second checkpoint: the harness reduces to a text-free cassette. A permission lever can release only the reviewed edit, and a delegate returns a short finding without returning its file marks. Added presses, plugs, clamps and an external session archive. Build passed (113 modules). Walked the middle chapters, toggled the scoped gate and summary, checked the memory note at 390×844. Next: open the graph around the cassette and return production evidence upstream.
+
 ## First edition
 
 Node 24.20.0 / npm 11.19.0. Installed Vite, YAML and local Fontsource families. Captured live fxndev.com CSS in the canonical theme. Six acts and 24 linked Markdown concepts follow a duplicate receipt on retry.

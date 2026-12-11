@@ -1,14 +1,14 @@
 import './plate.css'
-import { call, casing, instrument, receipt, spindle, workbench } from './ink.js'
+import { call, casing, cassette, instrument, receipt, spindle, workbench } from './ink.js'
 import { details } from './details.js'
 import { bench } from './bench.js'
 import * as systems from './systems.js'
 
 // Camera stops in plate space: x, y, scale. A smaller scale reveals more machinery.
 const stops = {
-  skills:[0,106,.58], disclosure:[245,0,.36], mcp:[-221,0,.37],
-  sandbox:[-96,-29,.47], delegates:[-218,0,.39], engineering:[0,0,.56],
-  curation:[0,150,.49], plans:[-185,0,.49], memory:[-192,0,.48],
+  skills:[0,136,.51], disclosure:[222,28,.41], mcp:[-210,0,.43],
+  sandbox:[-135,-53,.43], delegates:[-214,0,.41], engineering:[0,0,.55],
+  curation:[0,151,.47], plans:[-175,0,.52], memory:[-175,0,.52],
   loops:[-178,0,.35], verification:[-236,0,.30], graph:[-240,0,.29]
 }
 const lenses = { upstream:[249,-46,.91], downstream:[-293,-36,.72], factories:[-54,0,.475] }
@@ -40,7 +40,7 @@ export function createStage(svg, caption) {
       <g id="network" class="layer">
         <g id="machine" class="layer">
           ${layer('casework',casing())+layer('desk',workbench())+layer('dial',instrument())+layer('call',call())}
-          ${layer('receipt',`<g>${receipt()}</g>`)+layer('glyph',spindle())}
+          ${layer('receipt',`<g>${receipt()}</g>`)+layer('slots',cassette())+layer('glyph',spindle())}
         </g>
         <g id="inserts">${Object.entries(extras).map(([name,draw])=>layer(`plate-${name}`,draw())).join('')}</g>
       </g>
@@ -74,18 +74,18 @@ export function createStage(svg, caption) {
     const first = id === 'prompt'
     const desk = ['context','caching','compaction'].includes(id)
     const bare = first || desk
-    const dim = ['permissions','hooks'].includes(id)
     const mini = view in stops
     set('world',1,fold ? [224,-182,.79] : lenses[id])
     set('network',1,factory ? [0,0,.278] : undefined)
-    set('machine',dim ? .12 : 1,stops[view])
+    set('machine',1,stops[view])
     set('casework',!bare,bare ? [0,0,1.32] : undefined)
     set('desk',desk || mini || ['harness','definitions'].includes(id),bare ? undefined : [0,0,.76,mini ? .76 : .65])
     set('dial',first)
     set('call',first,first ? undefined : [0,0,.68])
     set('receipt',first || id==='context',first ? [-274,0,1] : [0,-16,.76])
     const rotors = { prompt:[0,0,1], harness:[-176,-38,.57], tools:[-216,0,.61] }
-    set('glyph',mini || id in rotors,mini ? [0,-17,1.12] : rotors[id] || [0,-15,.24])
+    set('slots',mini)
+    set('glyph',mini || id in rotors,mini ? [0,-28,.84] : rotors[id] || [0,-15,.24])
     for (const name in extras) set(`plate-${name}`,view === name,view === name ? undefined : [0,14,.94])
     set('execution',factory)
     set('left',factory && id !== 'downstream')
@@ -110,6 +110,16 @@ export function createStage(svg, caption) {
       switcher(['Unfold full trace','Compact history'],full => {
         svg.classList.toggle('active',full)
         svg.setAttribute('aria-label',full ? 'Repeated traces nearly fill the window.' : 'A shorter summary replaces the trace, losing some detail.')
+      })
+    } else if (id === 'permissions') {
+      switcher(['Approve fixture edit','Reset approval'],approved => {
+        svg.classList.toggle('active',approved)
+        svg.setAttribute('aria-label',approved ? 'A person approved the fixture edit only. Live mail is still denied.' : 'Code permits reading tests but denies sending mail. A risk estimate sends the fixture edit to a person.')
+      })
+    } else if (id === 'delegates') {
+      switcher(['Return summary','Repeat search'],returned => {
+        svg.classList.toggle('active',returned)
+        svg.setAttribute('aria-label',returned ? 'Only the two sender locations reach the parent. Files remain with the delegate.' : 'A delegate searches forty files in a separate context.')
       })
     } else if (id === 'loops') {
       switcher(['Retry with a stable key','Show failed attempt'],passed => {

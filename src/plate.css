@@ -1,6 +1,7 @@
 #stage{stroke:var(--ink);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
 #stage text{font:500 26px var(--mono);stroke:none;fill:var(--ink);text-anchor:middle}
 #stage .small{font-size:22px}
+#stage .digit{font-size:68px;font-weight:400}
 #stage .wide{letter-spacing:.24em}
 #stage .name,#stage .system,#stage .script{font:400 44px var(--serif)}
 #stage .script{font:italic 36px var(--serif)}
@@ -75,6 +76,21 @@
 #stage .print text:nth-child(3){animation-delay:1.21s}
 #stage .feed{animation:feed 4s ease-in-out infinite}
 #stage .return-slip{animation:feed 4s ease-in-out .68s infinite}
+.arm{transition:transform .56s cubic-bezier(.35,0,.2,1)}
+.arm.open,.active .arm.approval{transform:rotate(88deg)}
+#stage .needle{animation:swing 1.6s ease both}
+#stage .plug{animation:dock 1.3s ease both}
+#stage .sift{animation:sift 3.6s ease infinite}
+#stage .lift{animation:lift 1.35s cubic-bezier(.25,.7,.22,1) both}
+#stage .press{animation:press 4s ease-in-out infinite}
+#stage .press.later{animation-delay:.55s}
+.finding{opacity:0;transform:translate(210px,-115px) scale(.7);transition:transform 1.18s cubic-bezier(.3,0,.18,1),opacity .25s}
+.active .finding{opacity:1;transform:translateX(-63px)}
+@keyframes swing{0%,32%{transform:rotate(-107deg)}80%{transform:rotate(9deg)}}
+@keyframes dock{0%,30%{transform:translateX(-16px)}75%{transform:translateX(6px)}}
+@keyframes sift{0%,15%{transform:translateY(-139px)}60%,100%{transform:none}}
+@keyframes lift{0%,25%{transform:translateY(170px)}}
+@keyframes press{0%,21%,32%,100%{transform:none}26%{transform:translateY(54px)}}
 @keyframes feed{0%,40%,66%,100%{transform:none}50%{transform:translateY(12px)}}
 @keyframes load{from{opacity:0;transform:translateX(-20px)}}
 @keyframes transmit{to{stroke-dashoffset:-74}}

@@ -74,3 +74,32 @@ export function casing() {
     repeat(4,i=>screw(i%2?318:-318,i<2?-217:213,14))+
     repeat(2,i=>at(i?353:-353,0,box(-13,-78,26,156,11,'ink')+repeat(7,j=>path(`M-7 ${j*19-57}h14`,'rim'))))
 }
+
+// At a distance keep the moving hub and token slots, not scaled-down type.
+export function cassette() {
+  return repeat(2,i=>at(i?191:-191,-28,box(-40,-89,80,178,9,'ink')+
+    repeat(6,j=>box(-31,j*27-76,62,17,4,j<3?'bevel':'paper'))))+
+    repeat(14,i=>box(-249+i*36,121,29,42,3,i<5?'hatched':i<9?'ink':'empty'))
+}
+
+export function gauge() {
+  return circle(0,5,78,'shadow')+circle(0,0,77,'bevel')+circle(0,0,68,'sheet')+
+    path('M-54 14A56 56 0 0 1 0 -56','cool')+path('M0 -56A56 56 0 0 1 54 14','hot')+
+    repeat(17,i=>at(0,0,path(`M0 -50v${i%4?5:11}`),1,i*13-104))+
+    path('M-25 37H25M-16 45H16','fine')+group('needle',path('M-4 0L34 -39L4 5Z','ink'))+circle(0,0,9,'sun')
+}
+
+// A hinged rail stop; keyed approval has its own movement, not a green tick.
+export function gate(x,y,kind='') {
+  return at(x,y,box(-17,-47,34,18,6,'ink')+box(-17,26,34,29,6,'bevel')+
+    at(0,39,group(`arm ${kind}`,box(-10,-86,20,96,9,'wash')+
+      repeat(4,i=>path(`M-9 ${-67+i*15}l18 -10`,'cool')))+screw(0,0,11)))
+}
+
+// Number wheels are reused at test, join and production scales.
+export function wheels(value) {
+  return box(-83,-57,166,121,14,'shadow')+box(-83,-61,166,116,14,'bevel')+
+    box(-74,-51,148,96,9,'ink')+repeat(2,i=>at(i?34:-34,0,
+      text(0,22,value[i],'digit reverse')+path('M-26 -43h52M-26 37h52','rim fine')))+
+    path('M0 -51V45','rim fine')
+}
