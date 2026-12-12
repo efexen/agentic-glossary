@@ -6,6 +6,12 @@ Replaced the bolted housing with a sewn forest-green book. A two-layer rosette o
 
 Checkpoint: built with Vite (115 modules); walked Prompt through Graph in the production tab, replayed a read, approved the fixture, returned the finding and retried. Saw desktop and emulated 375×667 captures inline. Moved the bookmark off the Hooks label. Prior plates and takes in `.local/exploration-after/` are untouched. Next: replace the remaining industrial conveyor in Act VI; on a phone the four downstream stops crowd each other. Resume here: `npm run build && npm run preview` (if already serving, just rebuild and reload http://127.0.0.1:4173/#graph).
 
+### Refinement · the last three stops
+
+The weakest remaining sequence was the factory: a toothed belt, tiny cramped phone labels and an abrupt reversal of reading direction. Execution now anchors a shared paper landscape. A ridge and near bank move at different speeds as the camera crosses the valley. One folded canary lifts out of its flock. Downstream winds between two levels on portrait screens. Verify, Deploy and Observe take separate tracks around the bend into a top-down map. The green mark waits at the three portraits, or runs one uninterrupted circuit once the people regroup on policy. Both modes settle. The labels clear on each crossing, including immediate backtracking.
+
+Reviewed intermediate Chromium frames forward and backward; corrected the overlapping labels on reversal. Long phone: tapped the delegate, held and released the scan and regrouped the portraits at 390×844. Short phone: inspected the diagram, index (six groups, 24 buttons), linked note and reduced motion at 375×667. Motion reduction exposed the summary and returned tool result immediately; Chromium reported no active animations on the sampled plates. Capture refresh and film follow this checkpoint.
+
 ## Third edition · exploration
 
 Starting point: `6badd91921ce5202d7a32cdf32e280b3f9fc3b6e` on `astra/demo`. Keep the second edition and its local film intact.

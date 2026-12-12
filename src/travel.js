@@ -132,10 +132,22 @@ export function director(spread,svg) {
     if (edge==='upstream') {
       if (name==='network') frames = [[0,a],[.08,a],[.6,b],[1,b]]
       if (name==='world') frames = [[0,a],[.37,a],[1,b]]
+      if (name==='ridge' || name==='bank') {
+        const rise = name==='ridge' ? 155 : 85
+        frames = [[0,[b[0],rise,1,1]],[.37,[b[0],rise,1,1]],[1,b]]
+      }
     }
-    if (edge==='factories' && ['verify','observe'].includes(name)) {
-      const up = name==='verify'
-      frames = [[0,a],[.49,between(up?102:-102,up?-170:140)],[1,b]]
+    if (edge==='downstream' && ['world','bank','ridge'].includes(name)) easing = coast
+    if (edge==='factories') {
+      // Fan the three leaves around Execution in separate lanes. The last
+      // moves furthest, past the others on the outside of the bend.
+      const lane = ['verify','deploy','observe'].indexOf(name)
+      if (lane>=0) {
+        const turn = [214+lane*94,48+lane*162,.88,.88]
+        const land = [99-lane*213,b[1]-88+lane*90,.95,.95]
+        frames = [[0,a],[.42,turn],[.71,land],[1,b]]
+      }
+      if (name==='world') frames = [[0,a],[.42,between(-65,-56)],[1,b]]
     }
     if (frames.length===2 && transform(a)===transform(b)) return
     if (frames.length>2) easing = 'cubic-bezier(.46,0,.4,1)'
@@ -160,6 +172,13 @@ export function director(spread,svg) {
       if (edge==='caching') reveal('#plate-caching','inset(-10% 99% -10% -10%)')
       if (edge==='mcp') reveal('#plate-mcp','inset(-10% -10% -10% 99%)')
       if (edge==='graph') reveal('#plate-graph','inset(-10% 89% -10% -10%)')
+      if (edge==='downstream' || edge==='factories') {
+        // Start afresh even on immediate reversal. A shared CSS animation
+        // would already be finished when the same edge is traversed twice.
+        for (const label of svg.querySelectorAll('.station,#upstream text,#downstream text')) {
+          play(label,[{opacity:1},{offset:.19,opacity:0},{offset:.77,opacity:0},{opacity:1}],{duration})
+        }
+      }
       if (edge==='delegates' || edge==='hooks') {
         const out = edge==='delegates'
         const wing = svg.classList.contains('tall') ? 214 : 414

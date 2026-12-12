@@ -44,10 +44,11 @@ export function createStage(svg, caption) {
     <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="var(--cream)" stroke="none"/><path d="M0 0V8" class="fine"/></pattern>
     </defs>
     <g id="camera" class="layer"><g id="lens"><g id="world" class="layer">
+      ${layer('ridge',systems.ridge())+layer('bank',systems.bank())}
       ${layer('circuit',systems.circuit())+layer('upstream',systems.upstream())+layer('downstream',systems.downstream())}
       ${layer('signal',systems.signal())+layer('spec',systems.spec())+layer('execution',systems.execution())}
       ${layer('verify',systems.verify())+layer('deploy',systems.deploy())+layer('observe',systems.observe())}
-      ${layer('control',systems.control())+layer('review',systems.operator())+layer('audit',systems.operator())+layer('release',systems.operator())}
+      ${layer('control',systems.control())+layer('review',systems.operator(0))+layer('audit',systems.operator(1))+layer('release',systems.operator(2))}
       <g id="network" class="layer">
         ${layer('fork',systems.fork())}
         <g id="machine" class="layer">
@@ -107,7 +108,8 @@ export function createStage(svg, caption) {
     const [cx,cy,s] = camera
     const reach = portrait || final || !factory ? 1 : Math.min(2.35,Math.max(1,(w/s-233)/(id==='upstream'?468:570)))
     set('world',1,factory ? [offsets[id]*reach,final ? -half : 0,1] : undefined)
-    set('network',1,factory ? [0,0,map ? .153 : .214] : undefined)
+    const bend = portrait && id==='downstream' ? 87 : 0
+    set('network',1,factory ? [0,bend,map ? .153 : .214] : undefined)
     const checks = !portrait && id === 'verification'
     set('fork',portrait && view === 'verification' || view === 'graph')
     set('counter',['loops','verification','graph'].includes(view),view === 'loops' ? [208,0,1.36] : checks ? [274,-176,1] : [47,-151,1])
@@ -139,20 +141,25 @@ export function createStage(svg, caption) {
     set('slots',mini)
     set('glyph',mini || id in blooms,mini ? [0,-28,.84] : blooms[id] || [0,-15,.24])
     for (const name in extras) set(`plate-${name}`,view === name)
-    // The execution assembly is the origin. The production rail folds back
-    // underneath it, reusing each station rather than swapping in an overview.
+    // Keep Execution at the origin of the route. Move the distant ridge less
+    // than the near bank, then look down on the same stops in the last fold.
     const left = id === 'upstream' || final
     const right = id === 'downstream' || final
-    set('execution',factory)
+    const span = factory && !final
+    const offset = span ? offsets[id]*reach : 0
+    set('ridge',span,[-offset*.55,0,1])
+    set('bank',span,[-offset*.16,0,1])
+    set('execution',factory,[0,bend,1])
+
     for (const name of ['upstream','downstream']) {
       set(name,id === name,[0,0,reach,1])
       find(name).style.setProperty('--unfold',1/reach)
     }
     set('signal',left,[-468*reach,0,1])
     set('spec',left,[-234*reach,0,1])
-    set('verify',right,final ? [0,half*2,1] : [190*reach,0,1])
-    set('deploy',right,final ? [-234,half*2,1] : [380*reach,0,1])
-    set('observe',right,final ? [-468,half*2,1] : [570*reach,0,1])
+    set('verify',right,final ? [0,half*2,1] : [190*reach,-bend,1])
+    set('deploy',right,final ? [-234,half*2,1] : [380*reach,bend,1])
+    set('observe',right,final ? [-468,half*2,1] : [570*reach,-bend,1])
     set('circuit',final,[-234,half,1,half/140])
     set('control',final,[-234,half,1])
     if (final) operators(half,svg.classList.contains('active'))
@@ -163,9 +170,9 @@ export function createStage(svg, caption) {
     if (bounds) ['x','y','width','height'].forEach((key,i)=>handle.setAttribute(key,bounds[i]))
   }
   function operators(half,dark) {
-    set('review',true,dark ? [-500,half,1] : [-117,0,1])
-    set('audit',true,dark ? [-460,half,1] : [131,half,1])
-    set('release',true,dark ? [-420,half,1] : [-117,half*2,1])
+    set('review',true,dark ? [-490,half,1] : [-117,7,1])
+    set('audit',true,dark ? [-438,half,1] : [131,half,1])
+    set('release',true,dark ? [-386,half,1] : [-117,half*2+6,1])
   }
   function policy(dark,interacted) {
     if (interacted) {
@@ -192,7 +199,6 @@ export function createStage(svg, caption) {
     currentStory = story
     const final = id === 'factories'
     const previous = svg.dataset.view
-    svg.classList.toggle('crossing',id === 'upstream' && previous === 'downstream' || id === 'downstream' && previous === 'upstream')
     svg.classList.toggle('folding',previous === 'downstream' && final || previous === 'factories' && id === 'downstream')
 
     svg.dataset.view = id

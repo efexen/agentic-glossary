@@ -16,4 +16,6 @@ Set the finite budget on one taped sheet. Bind the runtime around it in sewn clo
 
 At a change of scale, remove detail before reducing the type. The harness keeps its rosette, binding and budget, not a tiny copy of its caption. The verification tally, branch and join stay inside Execution. Three profiles stand for sign-offs; bring them together under policy, never erase the people.
 
+Open one landscape at the end. Cut the hills and the far ridge from quieter stocks than the route. On a phone let the downstream river wind around the four labels. In the overhead view follow the same river around the island, with the people still visible in either mode.
+
 The button below a plate and the part it operates are the same control. A cursor or keyboard focus can pick out the part, but the captions must also work without hover. With motion reduced, show the returned value and the end of the fold immediately.

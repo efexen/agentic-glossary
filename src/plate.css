@@ -61,7 +61,8 @@
 .layer.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .23s ease,visibility 0s .24s}
 #stage #plate-delegates{transition-delay:calc(var(--flight,0s)*.17),0s}
 #stage #plate-delegates.off{transition-delay:calc(var(--flight,0s)*.39),calc(var(--flight,0s)*.63)}
-#stage[data-view=upstream] :is(#signal,#spec,#upstream),#stage[data-view=downstream] :is(#verify,#deploy,#observe,#downstream){transition-delay:.40s,0s}
+#stage[data-view=upstream] :is(#signal,#spec,#upstream){transition-delay:.76s,0s}
+#stage[data-view=downstream] :is(#verify,#deploy,#observe,#downstream){transition-delay:.40s,0s}
 #stage[data-view=upstream] :is(#verify,#deploy,#observe,#downstream).off,#stage[data-view=downstream]:not(.folding) :is(#signal,#spec,#upstream).off{transition-delay:.78s,1.05s}
 #stage[data-view=loops] :is(#plate-loops,#counter){transition-delay:.66s,0s}
 #stage[data-view=harness] #casework,#stage[data-view=context] #desk{transition-delay:.14s,0s}
@@ -111,8 +112,8 @@
 @keyframes feed{54%{transform:translate(-10px,-28px) rotate(-11deg)}}
 
 /* At factory scale the same graph still runs, but type yields to marks. */
-#stage .micro{display:none}
-#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) .micro{display:inline}
+#stage .micro{opacity:0;transition:opacity .2s}
+#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) .micro{opacity:1;transition-delay:.5s}
 #stage .micro .cool{stroke-width:10}
 #stage .duplicate,#stage[data-view=loops]:not(.active) .single{display:none}
 #stage[data-view=loops]:not(.active) .duplicate{display:inline}
@@ -129,35 +130,47 @@
 @keyframes latch{0%,65%{transform:translateY(var(--travel))}79%,100%{transform:none}}
 #stage .bolt{transition:transform .6s}
 #stage[data-view=graph].active .bolt{transform:translateY(40px)}
-#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) #network{--weight:13}
-
-#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) #network text{opacity:0}
+#stage:not(.skip) :is(#fork,#plate-graph) .thread{transition:stroke-width .48s}
+#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) :is(#fork,#plate-graph) .thread{--weight:13;transition-delay:.45s}
+#stage:not(.skip) :is(#fork,#plate-graph,#counter) text{transition:opacity .3s}
+#stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) :is(#fork,#plate-graph,#counter) text{opacity:0}
 #stage .station{transition:transform .8s cubic-bezier(.65,0,.15,1)}
-#stage[data-view=factories] :is(#signal,#spec,#execution) .station{transform:translateY(-236px)}
-#stage.folding .station{animation:clearance 1.48s ease both}
-#stage.crossing :is(#upstream,#downstream) text{animation:clearance 1.55s ease both}
-#stage.folding[data-view=factories] :is(#control,#review,#release,#audit,#circuit){transition-delay:.92s,0s}
-@keyframes clearance{0%,100%{opacity:1}24%,72%{opacity:0}}
-#stage .keel{stroke:var(--ink2);stroke-width:51}
-#stage .track{stroke:var(--mineral);stroke-width:50}
-#stage .teeth{stroke:var(--wash);stroke-width:47;stroke-linecap:butt;stroke-dasharray:2 12}
-#stage .bed{stroke:var(--paper);stroke-width:27}
-#stage .carrier{stroke:var(--leaf);stroke-width:17;stroke-dasharray:24 976;animation:run 3.8s ease-in-out infinite}
-#stage .round .carrier{animation:signoff 9s ease-in-out infinite}
-#stage.active .round .carrier{animation:run 5.6s linear infinite}
-#stage[data-view=factories]:not(.active) :is(#review,#release,#audit) circle:first-child{animation:stamp 9s ease infinite}
-#stage[data-view=factories]:not(.active) #audit circle:first-child{animation-delay:1.7s}
-#stage[data-view=factories]:not(.active) #release circle:first-child{animation-delay:3.4s}
-#stage .cohort{animation:deploy 1.5s ease-out both;transform-origin:0 -20px}
+#stage[data-view=factories] :is(#signal,#spec,#execution) .station,
+#stage.tall[data-view=downstream] :is(#verify,#observe) .station{transform:translateY(-236px)}
+#stage.folding[data-view=factories] :is(#control,#review,#release,#audit){transition-delay:.92s,0s}
+#stage.folding[data-view=factories] #circuit{transition-delay:.64s,0s}
+#stage.folding[data-view=downstream] :is(#ridge,#bank,#downstream){transition-delay:.67s,0s}
+#stage .distant{fill:var(--wash);stroke:none}
+#stage .hills{fill:var(--bud);stroke:none}
+#stage .meadow{fill:var(--fern);stroke:none}
+#stage :is(#ridge,#bank){transition:opacity .6s,visibility 0s}
+#stage[data-view=upstream] #ridge{transition-delay:.42s,0s}
+#stage[data-view=upstream] #bank{transition-delay:.56s,0s}
+#stage :is(#ridge,#bank).off{transition:opacity .42s,visibility 0s .43s}
+#stage .water{stroke:var(--wash);stroke-width:36}
+#stage .flow{stroke:var(--mineral);stroke-width:2.5}
+#stage .island{fill:var(--bud);fill-opacity:.48;stroke:none}
+#stage .contour{stroke:var(--fern);stroke-opacity:.65;stroke-width:1.25}
+#stage .check{stroke:var(--sheet);stroke-width:5}
+#stage.tall[data-view=downstream] :is(#ridge,#bank){opacity:.38!important}
+#stage.tall #circuit .contour{transform:scaleX(.96)}
+#stage .carrier{stroke:var(--forest);stroke-width:13;stroke-dasharray:24 976;animation:run 3.8s .82s ease-in-out both}
+#stage .round .carrier{animation:signoff 9s 1s ease-in-out both}
+#stage.active .round .carrier{animation:run 5.6s .88s linear both}
+#stage[data-view=factories]:not(.active) :is(#review,#release,#audit) circle:first-child{animation:stamp 9s 1s ease both}
+#stage[data-view=factories]:not(.active) #audit circle:first-child{animation-delay:2.7s}
+#stage[data-view=factories]:not(.active) #release circle:first-child{animation-delay:4.4s}
+#stage .cohort{animation:deploy 1.85s .92s ease both}
 #stage .issue{animation:issue 1.3s cubic-bezier(.13,.6,.1,1) both}
-#stage .stylus{animation:record 3s ease-in-out infinite;transform-origin:67px -18px}
+
 @keyframes scan{0%,25%,65%,100%{transform:translateY(-45px)}49%{transform:translateY(45px)}}
 @keyframes turn{from{transform:scaleY(.2)}}
-@keyframes deploy{0%,45%{transform:scaleY(.1)}}
+@keyframes deploy{0%,14%{transform:translateY(12px) scale(.42)}54%{transform:translate(-8px,-35px) rotate(-13deg)}82%{transform:translateY(4px) rotate(5deg)}}
 @keyframes issue{from{transform:translate(-51px,8px) rotate(-18deg)}}
-@keyframes record{50%{transform:rotate(10deg)}}
+
 @keyframes run{to{stroke-dashoffset:-1000}}
-@keyframes signoff{0%{stroke-dashoffset:0}16%,23%{stroke-dashoffset:-173}35%,42%{stroke-dashoffset:-357}54%,61%{stroke-dashoffset:-544}100%{stroke-dashoffset:-1000}}
+/* The dash centre (12 units ahead) pauses beneath each portrait. */
+@keyframes signoff{0%{stroke-dashoffset:0}16%,23%{stroke-dashoffset:-184}35%,42%{stroke-dashoffset:-370}54%,61%{stroke-dashoffset:-555}100%{stroke-dashoffset:-1000}}
 @keyframes stamp{0%,15%,25%,100%{opacity:.16}18%,22%{opacity:1;fill:var(--leaf);transform:scale(1.24)}}
 @keyframes compress{0%,45%{opacity:1;transform:scaleX(1)}80%{opacity:1;transform:scaleX(.38)}90%,100%{opacity:0;transform:scaleX(.38)}}
 @keyframes result{0%,76%{opacity:0}100%{opacity:1}}
@@ -200,8 +213,7 @@
 @keyframes curious{35%,66%{transform:rotate(22deg)}}
 @keyframes hop{0%,15%{opacity:0}28%{opacity:1}55%{transform:translateY(-14px) rotate(-11deg)}76%{transform:rotate(12deg) scaleY(.78)}90%{transform:translateY(-8px)}}
 @keyframes sprout{0%{transform:scale(0)}57%{transform:scale(1.09) rotate(9deg)}80%{transform:rotate(-6deg)}}
-/* Give a finished illustration back to the reader. The retry and live
-   conveyor retain their cycles; a loaded file or an assembled call rests. */
+/* Only the failed retry keeps looping. A loaded file or assembled call rests. */
 #stage:not([data-view=loops]) :is(.shuttle,.sift,.press,.scan){animation-iteration-count:1;animation-fill-mode:both}
 #stage[data-view=graph]:not(.active) :is(.top-bolt,.bolt){animation-iteration-count:1;animation-fill-mode:both}
 @keyframes swing{0%,32%{transform:rotate(-107deg)}80%{transform:rotate(9deg)}}
