@@ -89,7 +89,7 @@
 #stage.map .extended{display:inline}
 #stage.map .regular{display:none}
 
-#stage :is(#upstream,#downstream) :is(text,circle){transform-box:fill-box;transform-origin:center;transform:scaleX(var(--unfold))}
+#stage :is(#upstream,#downstream) :is(text,circle){transform-box:fill-box;transform-origin:center;transform:scaleX(var(--unfold));transition:transform var(--flight,0ms) cubic-bezier(.38,0,.32,1)}
 #stage #shell rect{transition-property:y,height;transition-duration:var(--flight,0ms);transition-timing-function:cubic-bezier(.38,0,.32,1)}
 
 /* Each turn has an end. The same timeline is seekable from the caption. */
@@ -112,16 +112,16 @@
 #counter.failed .duplicate{opacity:1}
 #counter :is(.duplicate,.single){transition:opacity .36s}
 #stage .scan{animation:scan 4s ease-in-out both}
-#stage[data-view=graph].active .lower{opacity:.3}
-#stage[data-view=graph].active .lower .shuttle{animation:none}
-#stage[data-view=graph].active .scan{animation-play-state:paused}
-#stage[data-view=graph] .second{--delay:2.15s}
-#stage[data-view=graph] .lower{--delay:2.48s}
-#stage[data-view=graph]:not(.active) .top-bolt{animation:latch 4s ease infinite;--travel:-30px}
-#stage[data-view=graph]:not(.active) .bolt{animation:latch 4s ease .32s infinite;--travel:30px}
+#plate-graph.engaged .lower{opacity:.3}
+#plate-graph.engaged .lower .shuttle{animation:none}
+#plate-graph.engaged .scan{animation-play-state:paused}
+#plate-graph .second{--delay:2.15s}
+#plate-graph .lower{--delay:2.48s}
+#plate-graph:not(.engaged) .top-bolt{animation:latch 4s ease both;--travel:-30px}
+#plate-graph:not(.engaged) .bolt{animation:latch 4s ease .32s both;--travel:30px}
 @keyframes latch{0%,65%{transform:translateY(var(--travel))}79%,100%{transform:none}}
 #stage .bolt{transition:transform .6s}
-#stage[data-view=graph].active .bolt{transform:translateY(40px)}
+#plate-graph.engaged .bolt{transform:translateY(40px)}
 #stage :is(#fork,#plate-graph) .thread{transition:stroke-width .48s}
 #stage:is([data-view=upstream],[data-view=downstream],[data-view=factories]) :is(#fork,#plate-graph) .thread{--weight:13;transition-delay:.45s}
 #stage :is(#fork,#plate-graph,#counter) text{transition:opacity .3s}
@@ -143,10 +143,10 @@
 #stage.tall #circuit .contour{transform:scaleX(.96)}
 #stage .carrier{stroke:var(--forest);stroke-width:13;stroke-dasharray:24 976;animation:run 3.8s .82s ease-in-out both}
 #stage .round .carrier{animation:signoff 9s 1s ease-in-out both}
-#stage.active .round .carrier{animation:run 5.6s .88s linear both}
-#stage[data-view=factories]:not(.active) :is(#review,#release,#audit) circle:first-child{animation:stamp 9s 1s ease both}
-#stage[data-view=factories]:not(.active) #audit circle:first-child{animation-delay:2.7s}
-#stage[data-view=factories]:not(.active) #release circle:first-child{animation-delay:4.4s}
+#circuit.engaged .round .carrier{animation:run 5.6s .88s linear both}
+#stage :is(#review,#release,#audit):not(.engaged) circle:first-child{animation:stamp 9s var(--beat,1s) ease both}
+#audit{--beat:2.7s}
+#release{--beat:4.4s}
 #stage .cohort{animation:deploy 1.85s .92s ease both}
 #stage .issue{animation:issue 1.3s cubic-bezier(.13,.6,.1,1) both}
 
@@ -198,7 +198,7 @@
 #stage .perch{animation:alight 1.28s .74s ease-in-out both}
 #stage .peek{transform-origin:9px -23px;animation:curious .78s 2.2s ease both}
 #stage .engaged .passenger{animation:hop 1.54s ease both}
-#stage[data-view=loops].active .shoot{animation:sprout .93s .25s ease both}
+#plate-loops.engaged .shoot{animation:sprout .93s .25s ease both}
 @keyframes alight{
   0%{opacity:0;transform:translate(140px,-90px) rotate(-12deg)}
   45%{opacity:1;transform:translate(12px,0)}
@@ -210,7 +210,7 @@
 @keyframes hop{0%,15%{opacity:0}28%{opacity:1}55%{transform:translateY(-14px) rotate(-11deg)}76%{transform:rotate(12deg) scaleY(.78)}90%{transform:translateY(-8px)}}
 @keyframes sprout{0%{transform:scale(0)}57%{transform:scale(1.09) rotate(9deg)}80%{transform:rotate(-6deg)}}
 
-#stage[data-view=graph]:not(.active) :is(.top-bolt,.bolt){animation-iteration-count:1;animation-fill-mode:both}
+
 @keyframes swing{0%,32%{transform:rotate(-107deg)}80%{transform:rotate(9deg)}}
 
 @keyframes sift{0%,15%{transform:translateY(-154px)}60%,100%{transform:none}}

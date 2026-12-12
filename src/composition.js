@@ -94,7 +94,7 @@ export function compose(spread, id) {
       place(gloss,.635,h*.06,.36)
       place(story,.65,h*.96,.35,'left',1)
       place(key,.04,h*.895,.30,'center',.5)
-      return frame(.5,h*.515,1,h*.56,1070,455)
+      return frame(.5,h*.515,1,h*.525,1070,455)
     case 'split':
       copy(.335,h*.452,.33,'center')
       place(story,0,h*.974,.29,'left',1)

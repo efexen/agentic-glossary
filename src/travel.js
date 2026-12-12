@@ -34,15 +34,31 @@ export function director(spread,svg) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const poses = new Map()
   const moving = new Set()
+  const machine = svg.querySelector('#machine')
+  const stations = [...svg.querySelectorAll('.station,#upstream text,#downstream text')]
   let flight
-  function play(node,frames) {
-    const animation = node.animate(frames,{duration:flight.duration,easing:ease})
+  function play(node,frames,options={duration:flight.duration,easing:ease}) {
+    const animation = node.animate(frames,options)
     moving.add(animation)
     animation.onfinish = () => {
       moving.delete(animation)
       if (node.classList.contains('impression-copy')) node.remove()
       if (node.style.opacity==='0') node.classList.add('off')
     }
+  }
+  // The policy switch can be touched while the valley is still folding.
+  // Retarget just the portraits, leaving their visibility and camera intact.
+  function regroup(people,place) {
+    if (motion.matches) return place()
+    const start = people.map(node=>getComputedStyle(node).transform)
+    for (const a of moving) {
+      if (!people.includes(a.effect.target) || !a.effect.getKeyframes()[0].transform) continue
+      a.cancel()
+      moving.delete(a)
+    }
+    place()
+    people.forEach((node,i)=>play(node,[{transform:start[i]},{transform:node.style.transform}],
+      {duration:880,delay:i*68,fill:'backwards',easing:ease}))
   }
   function stop(resume=false) {
     for (const a of moving) {
@@ -67,6 +83,9 @@ export function director(spread,svg) {
     if (!previous || motion.matches) return
     const old = impression(spread)
     const lens = svg.querySelector('#lens')
+    const panorama = ['upstream','downstream','factories']
+    const crossing = panorama.includes(previous) && panorama.includes(id)
+    const labels = crossing ? stations.map(label=>Number(getComputedStyle(label).opacity)) : null
     for (const a of [...moving,...lens.getAnimations()]) {
       const el = a.effect.target
       if (!poses.has(el)) continue
@@ -80,8 +99,8 @@ export function director(spread,svg) {
     const back = delta<0
     const edge = !interrupted && Math.abs(delta)===1 ? (back?previous:id) : 'direct'
     const duration = timing[edge] || 680
-    flight = {edge,back,duration,old,machine:poses.get(svg.querySelector('#machine')).pose}
-    svg.style.setProperty('--flight',`${duration}ms`)
+    flight = {edge,back,duration,old,labels,origin:poses.get(machine).pose}
+    spread.style.setProperty('--flight',`${duration}ms`)
   }
 
   function move(node,pose=[0,0,1],alpha=1) {
@@ -112,14 +131,14 @@ export function director(spread,svg) {
     const name = node.id
     let start = prior.pose, target = end
     const insert = name.startsWith('plate-')
-    // Loose sheets travel with the book, even when the book crosses sides.
-    // Retarget a partially visible sheet from its actual interrupted pose.
+    // Register both sets of annotations to the same moving book. In book
+    // space the arrows keep touching their ports throughout a pan or zoom.
     if (insert && (!prior.alpha || !alpha)) {
-      const dest = poses.get(svg.querySelector('#machine')).pose
-      const [dx,dy] = dest.map((v,i)=>v-flight.machine[i])
-      const drift = [dx*.52,dy*.52+(back?32:-32)]
-      if (!prior.alpha) start = [-drift[0],-drift[1],.94,.94]
-      else target = [start[0]+drift[0],start[1]+drift[1],.94,.94]
+      const dest = poses.get(machine).pose
+      const origin = flight.origin
+      const slide = transform(dest)===transform(origin) ? (back?26:-26) : 0
+      if (!prior.alpha) start = relativeTo(end,dest,origin,-slide)
+      else target = relativeTo(start,origin,dest,slide)
     }
     if (name==='partner') {
       if (edge==='delegates' && !back || edge==='hooks' && back) start = [-end[0],0,.86,.86]
@@ -137,16 +156,20 @@ export function director(spread,svg) {
 
   function finish() {
     if (!flight) return
-    const {edge,back,old} = flight
-    if (edge==='downstream' || edge==='factories') {
-      for (const label of svg.querySelectorAll('.station,#upstream text,#downstream text')) {
-        play(label,[{opacity:1},{offset:.23,opacity:0},{offset:.64,opacity:0},{opacity:1}])
-      }
-    }
+    const {labels,back,old} = flight
+    // A reversal can catch a half-cleared label over a crossing station.
+    labels?.forEach((opacity,i)=>play(stations[i],[
+      {opacity},{offset:.23,opacity:0},{offset:.76,opacity:0},{opacity:1}
+    ]))
     register(spread,old,back?-1:1,play)
     flight = null
   }
-  return {begin,move,finish}
+  return {begin,move,finish,regroup}
+}
+
+function relativeTo([x,y,s],from,to,slide) {
+  const scale = to[2]/from[2]
+  return [to[0]+(x-from[0])*scale,to[1]+(y-from[1])*scale+slide,s*scale,s*scale]
 }
 
 // Sample continuous arcs, not a sequence of eased legs. Reversing the end

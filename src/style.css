@@ -17,6 +17,8 @@ header{border-bottom:1px solid var(--line)}
 .byline{color:var(--muted)}
 #index{margin-left:auto}
 .bars{height:9px;width:23px;border-block:1px solid}
+@property --light-x{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --light-y{syntax:'<percentage>';inherits:true;initial-value:50%}
 .spread{position:relative;isolation:isolate;container-type:size;--unit:min(1cqw,1.9cqh)}
 article{display:contents}
 .heading,.gloss,aside,figcaption{position:absolute;z-index:1}
@@ -44,7 +46,7 @@ h1 em{font-weight:400}
 .case::after{content:'';flex:1;background:var(--line);height:1px}
 .story{font:400 clamp(12px,calc(1.04*var(--unit)),17px)/1.52 var(--mono);color:var(--ink2);text-wrap:pretty}
 figure,#stage{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-figure::before{content:'';position:absolute;inset:0 -5vw;background:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,50%),var(--paper),transparent 72%)}
+figure::before{content:'';position:absolute;inset:0 -5vw;background:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,50%),var(--paper),transparent 72%);transition-property:--light-x,--light-y;transition-duration:var(--flight,0ms);transition-timing-function:cubic-bezier(.38,0,.32,1)}
 figcaption{display:flex;justify-content:center;align-items:center;color:var(--muted);gap:12px;letter-spacing:.06em;text-align:center;text-wrap:balance}
 figcaption::before{content:'Fig. ' attr(data-plate);text-transform:none;font:italic 21px var(--serif);white-space:nowrap;color:var(--forest);letter-spacing:0}
 figcaption:has(button)::before{display:none}

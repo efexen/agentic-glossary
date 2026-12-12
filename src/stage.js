@@ -158,6 +158,7 @@ export function createStage(svg, caption) {
     const tall = portrait && id === 'prompt'
     svg.classList.toggle('tall',portrait)
     const factory = id in offsets
+    if (factory) find('plate-graph').classList.remove('engaged')
     const view = factory ? 'graph' : id
     const first = id === 'prompt'
     const desk = ['context','caching','compaction'].includes(id)
@@ -244,13 +245,9 @@ export function createStage(svg, caption) {
     set('release',true,dark ? [-386,half,1] : [-117,half*2+6,1])
   }
   function policy(dark,interacted) {
-    if (interacted) {
-      const dies = ['review','audit','release'].map(find)
-      const start = dies.map(el=>getComputedStyle(el).transform)
-      operators(svg.classList.contains('tall') ? 183 : 140,dark)
-      if (!motion.matches) dies.forEach((el,i)=>el.animate([{transform:start[i]},{transform:el.style.transform}],
-        {duration:880,delay:i*68,fill:'backwards',easing:'cubic-bezier(.55,0,.15,1)'}))
-    }
+    for (const name of ['circuit','review','audit','release']) find(name).classList.toggle('engaged',dark)
+    if (interacted) travel.regroup(['review','audit','release'].map(find),
+      ()=>operators(svg.classList.contains('tall') ? 183 : 140,dark))
     svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the intent, review the diff and authorize release.')
   }
   let width = spread.clientWidth, height = spread.clientHeight
