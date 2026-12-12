@@ -1,5 +1,11 @@
 # astra/demo — private review
 
+## Field notebook · continued from c691135
+
+Replaced the bolted housing with a sewn forest-green book. A two-layer rosette opens where inference happens. The receipt lands on a taped sheet; a file lifts from a pocket on the tool route. Folded fans distinguish estimates from perforated tallies. Hooks stamp paper and Memory retrieves the definition from a cedar drawer, with a small beetle trying to keep its place. The paper wren and the successful retry shoot remain. Original site tokens are preserved as provenance; `exploration.css` is the guide’s own ink and stock. Content and score unchanged.
+
+Checkpoint: built with Vite (115 modules); walked Prompt through Graph in the production tab, replayed a read, approved the fixture, returned the finding and retried. Saw desktop and emulated 375×667 captures inline. Moved the bookmark off the Hooks label. Prior plates and takes in `.local/exploration-after/` are untouched. Next: replace the remaining industrial conveyor in Act VI; on a phone the four downstream stops crowd each other. Resume here: `npm run build && npm run preview` (if already serving, just rebuild and reload http://127.0.0.1:4173/#graph).
+
 ## Third edition · exploration
 
 Starting point: `6badd91921ce5202d7a32cdf32e280b3f9fc3b6e` on `astra/demo`. Keep the second edition and its local film intact.

@@ -5,36 +5,38 @@ export const path = (d,kind='') => `<path class="${kind}" d="${d}"/>`
 export const circle = (x,y,r,kind='') => `<circle cx="${x}" cy="${y}" r="${r}" class="${kind}"/>`
 export const box = (x,y,w,h,r=0,kind='paper') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${kind}"/>`
 export const text = (x,y,value,kind='') => `<text x="${x}" y="${y}" class="${kind}">${value}</text>`
-export const ticks = (r,n) => repeat(n,i => at(0,0,path(`M0 -${r}v${i%5?5:13}`,'fine'),1,360*i/n))
 export const group = (kind, body) => `<g class="${kind}">${body}</g>`
-export const screw = (x,y,r=9) => at(x,y,circle(0,1,10,'shadow')+circle(0,0,9,'paper')+path('M-4 4L4 -4'),r/9)
+export const tape = (x,y,angle=0) => at(x,y,path('M-49 -13L-45 -8L-50 0L-47 6L-50 13L48 14L45 6L50 1L47 -5L50 -14Z','tape'),1,angle)
 export const ruler = (x,y,width,n=40) => at(x,y,path(`M0 0h${width}`,'fine')+
   repeat(n+1,i=>path(`M${i*width/n} 0v${i%5?7:15}`,'fine')))
 export const bars = (x,y,width,height) => at(x,y,repeat(31,i=>
   box(i*width/31,0,width/31*[.88,.36,.6,.24,.46][i%5],height,0,'solid')))
 
-// A solid shuttle runs inside a double-edged channel. Per-plate delay classes
-// let a request reach its destination before a result starts travelling back.
+// A brush of ink follows the thread. The arrow remains when motion stops.
 export function rail(d,kind='') {
-  return group(`rail ${kind}`,path(d,'flange')+path(d,'channel')+
+  return group(`rail ${kind}`,path(d,'thread')+
     `<path d="${d}" pathLength="1000" class="shuttle"/>`)
 }
 export function chevron(x,y,angle=0) {
-  return at(x,y,path('M-6 -9L6 0L-6 9Z','ink'),1,angle)
+  return at(x,y,path('M-9 -10L10 0L-10 10L-5 0Z','solid'),1,angle)
 }
-export function spindle(r=1) {
-  // Enamel bezel, lathe cuts, overlapping vanes and a small off-centre index.
-  const vanes = repeat(36,i=>at(0,0,path('M-23 -18Q-39 -72 0 -107Q50 -79 33 -4L26 -5Q36 -68 0 -107Q-26 -75 -17 -22Z',i%3?'blade':'blade leaf'),1,i*10))
-  return at(0,0,circle(1,7,131,'shadow')+circle(0,0,131,'ink')+circle(0,0,126,'rim')+
-    group('knurl',ticks(122,72))+circle(0,0,110,'sun')+circle(0,0,101,'rim')+
-    group('spindle',vanes+repeat(4,i=>at(0,0,circle(0,-111,5,'sheet'),1,i*90)))+
-    circle(0,0,42,'ink')+circle(0,0,36,'rim')+circle(0,0,28,'sun')+
-    path('M-12 0Q0 0 0 -15Q0 0 12 0Q0 0 0 15Q0 0 -12 0Z','ivory'),r)
+// A two-colour woodcut. Leave a sliver of unprinted paper at each fold.
+// The same silhouette must still read on the small page of the delegate.
+export function rosette(r=1) {
+  const leaf = path('M0 -9Q-53 -62 -7 -134Q53 -95 0 -9Z','pine')+
+    path('M-7 -134Q53 -95 0 -9Q7 -79 -7 -134Z','moss')+
+    path('M0 -20Q6 -86 -6 -127M1 -58L-14 -79M2 -78L13 -98','vein')
+  const heart = path('M0 -12Q-40 -58 2 -91Q42 -50 0 -12Z','bud')+
+    path('M2 -91Q42 -50 0 -12L5 -45Z','fern')+path('M1 -16L3 -76','vein')
+  const whorl = (shape,offset) => repeat(9,i=>at(0,0,shape,[1,.92,1.04,.98,.96][i%5],offset+i*40))
+  return at(0,0,group('bloom',whorl(leaf,6)+group('petals',whorl(heart,26)))+
+    circle(0,0,27,'pine')+repeat(11,i=>at(0,0,circle(0,-18,2.7,'pollen'),1,i*360/11))+
+    path('M-10 0Q0 0 0 -13Q0 0 10 0Q0 0 0 13Q0 0 -10 0Z','ivory'),r)
 }
 export function instrument() {
-  return circle(0,0,258,'ghost')+circle(0,0,239,'ghost dashed')+ticks(258,120)+
-    path('M0 -274V-219M0 219V274M-380 0H380','fine')+circle(0,-258,5,'ink')+circle(0,258,5,'ink')+
-    text(0,-166,'Inference','script')+text(0,193,'Model','name')
+  return path('M-202 -32C-216 -121 -130 -237 -29 -241M23 -240C144 -232 213 -126 207 -39M204 35C176 175 104 234 11 241M-24 241Q-180 217 -202 39','ghost')+
+    path('M-220 -50Q-182 -216 -46 -254M188 112Q132 218 65 239','ghost dashed')+
+    text(0,-166,'Inference','script warm')+text(0,193,'Model','name')
 }
 export function receipt() {
   const slip = `M-95 122${repeat(10,()=> 'l9.5 -8 9.5 8')}V-125H-95Z`
@@ -47,54 +49,52 @@ export function call() {
     group('diagonal',rail('M-205 -192L-88 -82','out')+rail('M88 82L199 186','out second')+
       chevron(-114,-107,44)+chevron(122,114,44)+text(-259,-33,'Prompt','name'))+
     group('proof',
-      box(-94,-126,188,242,8,'shadow')+box(-96,-134,192,239,6,'paper')+
-      box(-102,-113,204,26,10,'ink')+box(-86,-101,172,224,2,'sheet')+
-      repeat(2,i=>at(i?-92:92,0,repeat(8,j=>circle(0,-65+j*21,3,'fine'))))+
-      group('print',text(0,-46,'+ test','cool')+text(0,-5,'+ retry','cool')+text(0,36,'+ assert','cool'))+
-      path('M-66 62H66M-66 78H20','fine')+path('M33 78h14','hot')+text(0,193,'Text','name'))
+      at(0,0,box(-94,-110,190,238,2,'shadow')+box(-96,-116,190,236,2,'linen'),1,7)+
+      path('M-94 -119L92 -122L94 84L54 121L-93 124Z','sheet')+path('M94 84L54 121L55 82Z','linen')+
+      tape(3,-119,4)+group('print',text(0,-48,'+ test','warm')+text(0,-7,'+ retry','warm')+text(0,34,'+ assert','warm'))+
+      path('M-62 62H62M-62 78H7','fine')+path('M19 78h14','hot')+text(0,193,'Text','name'))
 }
 export function workbench() {
-  return box(-370,-253,740,530,26,'shadow')+box(-370,-259,740,526,26,'hatch')+
-    box(-370,-265,740,520,26,'paper')+box(-350,-187,700,304,12,'well')+
-    ruler(-331,138,662)+[-1,1].map(d=>screw(d*334,-226)+screw(d*334,218)).join('')
+  return at(0,6,box(-366,-261,732,526,5,'linen'),1,-1.3)+
+    path('M-367 -264Q-84 -259 366 -265L369 259Q71 251 -369 259Z','sheet')+
+    box(-348,-185,696,302,3,'well')+ruler(-331,138,662)+
+    tape(-320,-233,-27)+tape(320,-233,31)
 }
 export function casing(expandable=false) {
-  const shell = box(-375,-256,750,552,77,'shadow')+box(-375,-263,750,548,76,'ink')+
-    box(-375,-276,750,548,76,'bevel')+box(-360,-261,720,518,63,'stone')+
-    box(-345,-246,690,488,50,'paper fine')
-  const grip = box(-13,-78,26,156,11,'ink')+repeat(7,j=>path(`M-7 ${j*19-57}h14`,'rim'))
-  // The shell can telescope without stretching the fasteners or grips.
+  const shell = box(-373,-262,750,548,19,'shadow')+box(-375,-276,750,553,18,'cloth')+
+    box(-326,-257,688,518,7,'linen')+box(-330,-263,688,516,7,'paper')+
+    box(-336,-267,689,513,6,'sheet')+box(-362,-263,19,527,2,'seam')
+  const stitch = repeat(4,i=>at(0,i*47-69,circle(24,0,5,'solid')+path('M-21 3Q-4 -3 24 0','binding')))
+  const tab = path('M-20 -45H20V44L0 28L-20 44Z','pine')+path('M-12 -32V29M12 -32V29','vein dashed')
+  // The cloth and pages extend, but each run of binding thread keeps its size.
   const piece = (name,x,y,drawing) => expandable
     ? `<g id="${name}" class="layer">${drawing}</g>` : at(x,y,drawing)
-  return piece('shell',0,0,shell)+repeat(4,i=>piece(`bolt${i}`,i%2?318:-318,i<2?-217:213,screw(0,0,14)))+
-    repeat(2,i=>piece(`grip${i}`,i?353:-353,0,grip))
+  return piece('shell',0,0,shell)+piece('ribbon',303,-223,tab)+
+    repeat(2,i=>piece(`stitch${i}`,-355,i?130:-130,stitch))
 }
 
 // At a distance keep the moving hub and token slots, not scaled-down type.
 export function cassette() {
-  return repeat(2,i=>at(i?191:-191,-28,box(-40,-89,80,178,9,'ink')+
-    repeat(6,j=>box(-31,j*27-76,62,17,4,j<3?'bevel':'paper'))))+
-    repeat(14,i=>box(-249+i*36,121,29,42,3,i<5?'hatched':i<9?'ink':'empty'))
+  return repeat(2,i=>at(i?191:-191,-28,box(-44,-69,88,139,2,'linen')+box(-48,-75,88,137,2,'sheet')+
+    path('M-32 -44h40M-32 -19h56M-32 2h54M-32 23h33','fine'),1,i?8:-7))+
+    repeat(14,i=>box(-249+i*36,121,29,42,3,i<5?'hatched':i<9?'pine':'empty'))
 }
 
 export function gauge() {
-  return circle(0,5,78,'shadow')+circle(0,0,77,'bevel')+circle(0,0,68,'sheet')+
-    path('M-54 14A56 56 0 0 1 0 -56','cool')+path('M0 -56A56 56 0 0 1 54 14','hot')+
-    repeat(17,i=>at(0,0,path(`M0 -50v${i%4?5:11}`),1,i*13-104))+
-    path('M-25 37H25M-16 45H16','fine')+group('needle',path('M-4 0L34 -39L4 5Z','ink'))+circle(0,0,9,'sun')
+  return path('M0 46Q-55 29 -85 -7Q-79 -38 -53 -44Q-41 -73 0 -66Q37 -74 54 -44Q82 -37 86 -6Q46 33 0 46Z','paper')+
+    repeat(9,i=>at(0,43,path('M0 0L-17 -92Q-5 -114 17 -92Z',i<4?'wash':i<6?'linen':'bud')+path('M0 0V-90','fine'),1,i*14-56))+
+    group('needle',path('M-4 42L51 -35L5 44Z','pine'))+circle(0,43,8,'wood')
 }
 
 // A hinged rail stop; keyed approval has its own movement, not a green tick.
 export function gate(x,y,kind='') {
-  return at(x,y,box(-17,-47,34,18,6,'ink')+box(-17,26,34,29,6,'bevel')+
-    at(0,39,group(`arm ${kind}`,box(-10,-86,20,96,9,'wash')+
-      repeat(4,i=>path(`M-9 ${-67+i*15}l18 -10`,'cool')))+screw(0,0,11)))
+  return at(x,y,at(0,39,group(`arm ${kind}`,box(-12,-87,24,98,4,'wood')+
+    path('M-12 -76H12V-55H-12Z','teal'))+circle(0,0,9,'wash')))
 }
 
-// Number wheels are reused at test, join and production scales.
-export function wheels(value) {
-  return box(-83,-57,166,121,14,'shadow')+box(-83,-61,166,116,14,'bevel')+
-    box(-74,-51,148,96,9,'ink')+repeat(2,i=>at(i?34:-34,0,
-      text(0,22,value[i],'digit reverse')+path('M-26 -43h52M-26 37h52','rim fine')))+
-    path('M0 -51V45','rim fine')
+// A delivery tally, printed on perforated stock.
+export function tally(value) {
+  return at(2,5,box(-80,-55,160,112,3,'linen'),1,4)+
+    path('M-82 -58H81V-9Q64 0 81 9V56H-82V9Q-63 0 -82 -9Z','sheet')+
+    path('M-56 -40H56M-56 39H56','cool dashed')+text(0,22,value,'digit cool')
 }

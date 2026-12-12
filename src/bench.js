@@ -1,4 +1,4 @@
-import { at, bars, box, chevron, circle, group, path, rail, repeat, ruler, screw, text } from './ink.js'
+import { at, bars, box, chevron, group, path, rail, repeat, ruler, text } from './ink.js'
 
 // Same working width, same right stop. These are illustrative proportions,
 // not token counts. A cached token still takes up space on the bed.
@@ -51,13 +51,12 @@ function compaction() {
     group('summary',capacity(14,5,'Same start','Less detail'))+group('fold-meter',capacity(31,5,'Same start','Full trace'))
 }
 
-// The casing and rotor are persistent layers. These are the fitted parts
-// between them: a request is not the same thing as an executed operation.
+// The pocket holds the file; the model only sends a request for it.
 export function reader() {
-  return box(-88,-46,176,123,17,'shadow')+box(-88,-53,176,119,17,'bevel')+
-    box(-77,-37,154,61,10,'ink')+box(-64,-93,128,100,3,'sheet')+lines(-46,-74,92,5)+
-    box(-72,-9,144,22,9,'wash')+repeat(15,i=>path(`M${i*9-63} -6v15`,'fine'))+
-    screw(-60,44)+screw(60,44)+circle(0,43,9,'teal')
+  return path('M-88 65V-61H-26L-13 -47H88V65Z','linen')+
+    group('extract',at(3,-8,box(-62,-86,124,137,2,'sheet')+lines(-45,-65,92,5),1,7))+
+    path('M-90 -17H-15Q0 5 15 -17H90L84 65H-85Z','wash')+
+    path('M-76 0L-72 53H72L76 0','cool dashed')+path('M-24 22h48','cool')
 }
 function harness() {
   return text(0,-204,'Assemble context','cool')+
@@ -74,8 +73,8 @@ function definitions() {
 }
 function tools() {
   const run = x =>
-    rail(`M-${x} -87Q-${x} -148 -154 -148H154Q${x} -148 ${x} -87V-50`,'out')+
-    rail(`M${x+54} 15q44 0 44 52V86q0 62 -62 62H-${x+36}q-62 0 -62 -62V67q0 -52 13 -52`,'second')+
+    rail(`M-${x} -66Q-${x} -148 -154 -148H154Q${x} -148 ${x} -87V-50`,'out')+
+    rail(`M${x+54} 15q56 0 56 52V86q0 62 -62 62H-${x+36}q-62 0 -62 -62V67q0 -52 39 -52`,'second')+
     text(-x,115,'01 Think')+at(x,0,group('feed',reader()))+text(x,110,'03 Run')
   return group('straight',run(398))+group('diagonal',run(216))+
     chevron(94,-148)+chevron(-94,148,180)+

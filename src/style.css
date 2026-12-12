@@ -55,7 +55,7 @@ figcaption button::before{content:'↻';font-size:20px;color:var(--forest)}
 #stage[data-view=delegates]:not(.active)+figcaption button::before{content:'←'}
 #stage[data-view=permissions]:not(.active)+figcaption button::before{content:'↗'}
 #stage[data-view=compaction]+figcaption button::before{content:'↔'}
-figcaption .switch{border:1px solid var(--ink);box-shadow:0 2px var(--ink);border-radius:28px;padding:0 18px;background:var(--sheet)}
+figcaption .switch{border:1px solid var(--forest);box-shadow:0 2px var(--bud);border-radius:28px;padding:0 18px;background:var(--sheet);color:var(--forest)}
 figcaption .switch:hover{background:var(--paper)}
 figcaption .switch:active{transform:translateY(2px);box-shadow:none}
 #altitude{display:flex;align-items:center;margin-left:auto;gap:3px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
@@ -67,8 +67,8 @@ figcaption .switch:active{transform:translateY(2px);box-shadow:none}
 #altitude [aria-current=step] span{max-width:16ch;padding-right:8px}
 footer{border-top:1px solid var(--line)}
 #prev,#next{font:24px var(--mono);min-height:46px;border:1px solid var(--line);border-radius:100px;padding:0 15px}
-#next{background:var(--ink);color:var(--paper);padding:0 24px}
-#next:hover{background:var(--forest)}
+#next{background:var(--forest);color:var(--sheet);padding:0 24px}
+#next:hover{background:var(--leaf)}
 #next span,#count{font-size:14px}
 #count span{color:var(--muted)}
 #ticks{display:flex;flex:1;height:48px}

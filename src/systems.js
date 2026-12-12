@@ -1,10 +1,10 @@
-import { at, bars, box, chevron, circle, gauge, group, path, rail, repeat, ruler, screw, text, wheels } from './ink.js'
+import { at, bars, box, chevron, circle, gauge, group, path, rail, repeat, ruler, tally, tape, text } from './ink.js'
 import { lines } from './bench.js'
 
 // The counter travels with the model from a retry to one leg of the fork.
 export function counter() {
-  return group('duplicate',wheels('02'))+group('single',wheels('01'))+
-    group('micro',path('M-42 -16v32M-22 -16v32M22 -16v32M42 -16v32','rim'))
+  return group('duplicate',tally('02'))+group('single',tally('01'))+
+    group('micro',path('M-42 -16v32M-22 -16v32M22 -16v32M42 -16v32','cool'))
 }
 export function loop() {
   return rail('M-208 -107Q-208 -204 -123 -204H126Q208 -204 208 -119V-65','out')+
@@ -35,13 +35,12 @@ export function checks() {
   return group('diagonal',narrow)+group('straight',branches)
 }
 function scanner() {
-  return box(-79,-58,158,132,10,'shadow')+box(-80,-65,160,130,10,'bevel')+
+  return at(1,3,box(-64,-72,128,146,2,'linen'),1,-9)+
     box(-61,-75,122,150,4,'sheet')+lines(-45,-53,90,8)+
-    group('scan',box(-82,-10,164,20,8,'teal')+path('M-66 0H66','rim'))
+    group('scan',box(-71,-8,142,16,1,'teal')+path('M-63 0H63','rim'))
 }
 export function graph() {
-  // The router waits on both inputs. A held scan mechanically withdraws the
-  // lower bolt; the completed test stays in place.
+  // The join collects two slips. Holding the scan withdraws just one.
   const latch = box(-39,-12,78,24,6,'wash')+path('M-25 0H25','cool')
   return text(47,-248,'Retry test','name')+text(47,278,'Data scan','name')+
     text(47,10,'Parallel','script')+group('regular',rail('M128 -151H231Q300 -151 300 -86V-51','second')+
@@ -49,8 +48,8 @@ export function graph() {
     group('extended',rail('M128 -151H348Q417 -151 417 -86V-51','second')+
     rail('M128 151H348Q417 151 417 86V51','second lower'))+
     chevron(208,-151)+chevron(208,151)+at(47,151,scanner())+
-    group('join',box(-81,-84,162,179,22,'shadow')+box(-81,-89,162,178,22,'bevel')+
-      box(-68,-77,136,154,16,'well')+at(0,-58,group('top-bolt',latch))+at(0,58,group('bolt',latch))+
+    group('join',at(0,0,box(-72,-81,144,166,4,'linen'),1,-6)+
+      box(-73,-80,146,160,4,'sheet')+at(0,-58,group('top-bolt',latch))+at(0,58,group('bolt',latch))+
       group('initial',box(-65,-33,130,66,8,'teal')+text(0,12,'2 / 2','reverse')+text(-9,-211,'Join','name cool'))+
       group('changed',box(-65,-33,130,66,8,'paper')+text(0,12,'1 / 2')+text(-9,-211,'Waiting','name')+text(-85,131,'Held','warm')))
 }
@@ -87,28 +86,24 @@ export function signal() {
   return at(-29,-6,ticket(),1,-13)+at(23,1,group('issue',ticket()),1,8)+label('Signal')
 }
 export function spec() {
-  // The acceptance criterion is a gauge set to a single receipt.
-  return box(-75,-50,150,118,13,'shadow')+box(-76,-57,152,117,13,'bevel')+
-    box(-50,-64,100,122,2,'sheet')+text(0,28,'1','digit')+
-    box(-83,-66,166,22,4,'wash')+ruler(-73,-63,146,20)+
-    repeat(2,i=>at(i?52:-52,0,box(-10,-76,20,148,4,'paper')+screw(0,-56,7)+screw(0,52,7)))+label('Spec')
+  return box(-59,-65,118,130,2,'sheet')+text(0,28,'1','digit')+tape(0,-62,4)+label('Spec')
 }
 export function execution() {
   return box(-91,-59,182,134,22,'shadow')+box(-91,-70,182,137,22,'ink')+
     box(-86,-65,172,126,18,'paper')+label('Execution')
 }
 export function verify() {
-  return at(0,-16,wheels('01'),.84)+box(-61,34,122,31,5,'wash')+
+  return at(0,-16,tally('01'),.84)+box(-61,34,122,31,5,'wash')+
     repeat(6,i=>box(-51+18*i,42,12,15,2,'teal'))+label('Verify')
 }
 export function deploy() {
   // A small sector, not a fleet-wide release.
-  return circle(0,5,76,'shadow')+circle(0,0,75,'bevel')+circle(0,0,68,'paper')+
+  return circle(0,5,76,'shadow')+circle(0,0,75,'linen')+circle(0,0,68,'paper')+
     repeat(24,i=>at(0,0,group(i<3?'cohort':'',path('M-6 -62H6L2 -20H-2Z',i<3?'teal':'hatched')),1,i*15))+
-    circle(0,0,13,'ink')+screw(0,0,8)+label('Deploy')
+    circle(0,0,13,'wood')+label('Deploy')
 }
 export function observe() {
-  return box(-78,-56,156,124,10,'shadow')+box(-78,-62,156,124,10,'bevel')+
+  return box(-78,-56,156,124,10,'shadow')+box(-78,-62,156,124,10,'wood')+
     box(-66,-78,132,154,2,'sheet')+ruler(-56,-65,112,20)+
     repeat(5,i=>path(`M-55 ${i*21-34}h110`,'ghost'))+
     path('M-55 -29H-31V-9H-12V-29H2V25H52','cool')+circle(52,25,5,'teal')+

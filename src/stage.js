@@ -1,5 +1,5 @@
 import './plate.css'
-import { call, casing, cassette, gate, instrument, receipt, spindle, workbench } from './ink.js'
+import { call, casing, cassette, gate, instrument, receipt, rosette, workbench } from './ink.js'
 import { compose } from './composition.js'
 import { director, follow } from './travel.js'
 import { details } from './details.js'
@@ -36,8 +36,8 @@ const layer = (name, body) => `<g id="${name}" class="layer off">${body}</g>`
 export function createStage(svg, caption) {
   const extras = { ...details, ...bench, loops:systems.loop, verification:systems.checks, graph:systems.graph }
   svg.innerHTML = `<defs>
-    <linearGradient id="bevel" x2="0" y2="1"><stop stop-color="var(--sheet)"/><stop offset=".52" stop-color="var(--cream)"/><stop offset="1" stop-color="var(--muted)" stop-opacity=".42"/></linearGradient>
-    <linearGradient id="recess" x2="0" y2="1"><stop stop-color="var(--ink)" stop-opacity=".15"/><stop offset=".055" stop-color="var(--cream)"/><stop offset="1" stop-color="var(--paper)"/></linearGradient>
+    <pattern id="weave" width="8" height="9" patternUnits="userSpaceOnUse"><rect width="8" height="9" fill="var(--forest)" stroke="none"/><path d="M2 0V9M0 3H8" stroke="var(--bud)" opacity=".21"/></pattern>
+    <pattern id="grain" width="227" height="46" patternUnits="userSpaceOnUse"><rect width="227" height="46" fill="var(--cedar)" stroke="none"/><path d="M0 9C56 5 63 19 139 11S208 10 227 9M38 30Q89 22 114 31T200 29M64 38Q110 31 146 42M120 25q22 -7 36 0q-17 5 -36 0" stroke="var(--bark)" opacity=".22"/></pattern>
     <filter id="contact" x="-22%" y="-22%" width="150%" height="160%" color-interpolation-filters="sRGB">
       <feDropShadow dx="2" dy="7" stdDeviation="7" flood-color="var(--ink)" flood-opacity=".15"/>
     </filter>
@@ -52,7 +52,7 @@ export function createStage(svg, caption) {
         ${layer('fork',systems.fork())}
         <g id="machine" class="layer">
           ${layer('casework',casing(true))+layer('desk',workbench())+layer('dial',instrument())+layer('call',call())}
-          ${layer('receipt',`<g>${receipt()}</g>`)+layer('slots',cassette())+layer('glyph',spindle())}
+          ${layer('receipt',`<g>${receipt()}</g>`)+layer('slots',cassette())+layer('glyph',rosette())}
         </g>
         <g id="inserts">${Object.entries(extras).map(([name,draw])=>layer(`plate-${name}`,draw())).join('')}</g>
         ${layer('lever',gate(0,0,'approval'))}
@@ -129,15 +129,15 @@ export function createStage(svg, caption) {
       rect.style.y = `${Number(rect.getAttribute('y'))-extra}px`
       rect.style.height = `${Number(rect.getAttribute('height'))+2*extra}px`
     }
-    for (let i=0;i<4;i++) set(`bolt${i}`,1,[(i%2?318:-318)*sx,(i<2?-217-extra:213+extra)*hardware,hardware])
-    for (let i=0;i<2;i++) set(`grip${i}`,1,[(i?353:-353)*sx,0,hardware])
+    set('ribbon',1,[303*sx,(-223-extra)*hardware,hardware])
+    for (let i=0;i<2;i++) set(`stitch${i}`,1,[-355*sx,(i?130:-130)*sy,sx,hardware])
     set('desk',desk || mini || ['harness','definitions'].includes(id),bare ? undefined : [0,0,.76,mini ? .76 : .65])
     set('dial',first)
     set('call',first,first ? undefined : [0,0,.68])
     set('receipt',first || id==='context',tall ? [-259,-232,1.04] : first ? [-438,0,1] : [0,-16,.76])
-    const rotors = { prompt:[0,0,1], harness:[-176,-38,.57], tools:[-tool,0,.61] }
+    const blooms = { prompt:[0,0,1], harness:[-176,-38,.57], tools:[-tool,0,.61] }
     set('slots',mini)
-    set('glyph',mini || id in rotors,mini ? [0,-28,.84] : rotors[id] || [0,-15,.24])
+    set('glyph',mini || id in blooms,mini ? [0,-28,.84] : blooms[id] || [0,-15,.24])
     for (const name in extras) set(`plate-${name}`,view === name)
     // The execution assembly is the origin. The production rail folds back
     // underneath it, reusing each station rather than swapping in an overview.
