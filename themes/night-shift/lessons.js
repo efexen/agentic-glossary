@@ -5,7 +5,7 @@ function scene(left,centre,right,outcome,action) {
 }
 const lessons = {
   prompt: [
-    scene('Instruction','Model','Text reply','A proposed diff is text. Nothing has run or changed.','See the request'),
+    scene('Instruction','Model','Text reply','The proposed test is still text. No file has changed.','See the request'),
     scene('Test only','Model','Awaiting reply','“Lose the first acknowledgement. Show a failing retry test as a diff. Don’t change the service.”','See the reply')
   ],
   context: [
@@ -21,13 +21,13 @@ const lessons = {
     scene('Next call','Harness','receipts.py','The harness opens the file and adds the returned source to the next call.','Reset request')
   ],
   definitions: [
-    scene('Use fake data','Model','read(path)','An instruction and a signature enter context. Neither grants file access.','Supply a path'),
+    scene('Use fake data','Model','read(path)','The signature requires a path string. Neither it nor the instruction grants access.','Supply a path'),
     scene('Use fake data','Model','receipts.py','The model can now request read(“receipts.py”). The harness still has to decide.','Show definitions')
   ],
   tools: [
     scene('Model','Harness','receipts.py','1 / 3 · The model requests read(“receipts.py”). No file has been opened.','Check and read'),
-    scene('Waiting','Allowed read','Source','2 / 3 · Arguments and policy checked. The harness reads line 18, not executing the file.','Return the result'),
-    scene('Next context','Harness','Line 18','3 / 3 · A new key on each retry! The next call can use this finding or ask for another tool.','Replay the read')
+    scene('Waiting','Allowed read','Source','2 / 3 · The harness checks arguments and policy, then reads the file as text.','Return the result'),
+    scene('Next context','Harness','Line 18','3 / 3 · Line 18 makes a new key on each retry. The next call sees the source and can reply or request a tool.','Replay the read')
   ],
   skills: [
     scene('AGENTS.md','Test layout','SKILL.md','Project guidance is in scope. The timeout procedure is still on the shelf.','Simulate timeout'),
@@ -48,10 +48,11 @@ const lessons = {
   permissions: [
     scene('Fixture edit','Ask a person','Pending','Uncertain estimate. Policy asks for review. Reading tests is allowed; sending mail is banned.','Approve edit'),
     scene('Fixture edit','Approved once','Allowed','A person approved just this edit. The ban on sending mail still holds.','Reset edit'),
-    scene('Fixture edit','Low estimate','Auto-allowed','The classifier can be wrong. Policy allows this low-risk edit, never a mail send.','Try uncertain')
+    scene('Fixture edit','Low estimate','Auto-allowed','The classifier can be wrong. Policy allows this low-risk edit, not a mail send.','Try uncertain'),
+    scene('Send mail','Fixed rule','Denied','The mail ban takes priority. Neither a risk estimate nor a person can approve this request.','Reset edit')
   ],
   sandbox: [
-    scene('Retry test','Fake inbox','Real mail','The test can reach the fake inbox inside the configured sandbox.','Try real mail'),
+    scene('Retry test','Fake inbox','Real mail','The test can reach the fake inbox inside the configured sandbox.','Test the boundary'),
     scene('Retry test','Network off','Blocked','The boundary blocks outbound mail. A separate working directory wouldn’t do that.','Use fake inbox')
   ],
   delegates: [
@@ -104,9 +105,9 @@ const lessons = {
 function loop(pattern,variant,phase) {
   const { trigger,input,work,check,repeat,stop } = pattern
   if (variant) return scene(input,work,check,`${trigger}. ${repeat}. ${stop}.`,null)
-  if (phase===1) return scene('Stable key','Agent run 2/3','1 delivery','The independent inbox test passes. Stop and send the patch for review.','Show first run')
+  if (phase===1) return scene('Key A → A','Agent run 2/3','1 delivery','The same key within the provider’s window gives one delivery. Stop for review.','Show first run')
   if (phase===2) return scene('No progress','Budget spent','Escalate','Still failing at the limit. Stop and ask a person rather than starting another run.','Show first run')
-  return scene(input,work,'2 deliveries',`${check} failed. ${repeat}. ${stop}.`,'Retry with stable key')
+  return scene('Key A → B',work,'2 deliveries',`${check} failed. ${repeat}. ${stop}.`,'Retry with stable key')
 }
 
 export function legend(step,phase,variant) {

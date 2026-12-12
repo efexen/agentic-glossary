@@ -181,7 +181,7 @@ export function workshop(p,frame) {
     rect(-6,-16,12,4,cream)
     rect(-4,-15,8,2,wine)
   }
-  function clock(advanced) {
+  function clock(progress) {
     foot(23)
     rect(-6,-25,12,17,ink)
     rect(-3,-22,6,12,blue)
@@ -193,7 +193,8 @@ export function workshop(p,frame) {
       const t=i*Math.PI/6
       rect(14*Math.cos(t)-1,14*Math.sin(t)-37,2,2,ice)
     }
-    line(0,-36,0,advanced?-24:-48,gold,2)
+    const angle=Number(progress)*Math.PI
+    line(0,-36,Math.round(12*Math.sin(angle)),-36-Math.round(12*Math.cos(angle)),gold,2)
     line(0,-36,-9,-41,ice,2)
     oval(0,-36,2,2,red)
   }
@@ -268,12 +269,15 @@ export function workshop(p,frame) {
     oval(-14,-20,3,3,ice)
   }
   function monitor(safe) {
-    foot(26,safe?mint:red)
+    const signal=safe===null?gold:safe?mint:red
+    foot(26,signal)
     cut(-23,-51,46,36,4,ink)
     cut(-21,-49,42,32,3,lilac)
     rect(-19,-46,38,25,navy)
     for (let j=0;j<4;j++) rect(-19,-43+j*6,38,1,violet)
-    stroke([[-17,-31],[-11,-31],[-8,-37],[-4,-28],[0,-33],[6,-33],[10,safe?-31:-42],[16,safe?-32:-43]],safe?mint:red,2)
+    if (safe===null) {
+      for (let i=0;i<3;i++) rect(-11+i*9,-35,4,4,signal)
+    } else stroke([[-17,-31],[-11,-31],[-8,-37],[-4,-28],[0,-33],[6,-33],[10,safe?-31:-42],[16,safe?-32:-43]],signal,2)
     led(11,-20,gold)
   }
   function funnel() {

@@ -3,7 +3,7 @@ import { belt, dock } from './dock.js'
 import { workshop } from './workshop.js'
 
 // One row per call. The pale, hollow bays are unused, not extra capacity.
-function bays(p,id,phase,frame) {
+function bays(p,id,phase,frame,progress) {
   const { rect, cut, stroke, glow, line } = p
   const cache=id==='caching', compact=id==='compaction'
   const rows = cache ? [99,139] : [126]
@@ -19,10 +19,10 @@ function bays(p,id,phase,frame) {
         else if (j) c=pink
       } else if (compact) {
         if (i<2) c=mint
-        else if (i<(phase?4:9)) c=phase?gold:pink
+        else if (i<(phase?9-Math.round(progress*5):9)) c=phase?gold:pink
       } else if (i<2) c=pink
       else if (i<6) c=mint
-      else if (phase && i<9) c=gold
+      else if (phase && i<6+Math.round(progress*3)) c=gold
       cut(x,y-27,21,27,2,ink)
       cut(x+2,y-25,17,23,1,c || blue)
       if (c) {
@@ -40,7 +40,7 @@ function bays(p,id,phase,frame) {
       }
     }
     rect(46,y+4,228,1,ink)
-    rect(46,y+4,cache && phase ? 3 : 160,1,cache && phase ? red : mint)
+    if (cache) rect(46,y+4,phase ? 3 : 160,1,phase ? red : mint)
   }
   if (cache) {
     if (phase) {
@@ -57,9 +57,9 @@ function bays(p,id,phase,frame) {
     cut(125,41,70,23,4,ink)
     rect(128,43,64,16,blue)
     rect(130,44,60,3,ice)
-    rect(143,60,34,phase?20:8,ink)
-    rect(146,60,28,phase?17:5,lilac)
-    const y = phase?76:65
+    const y = 65+(phase?Math.round(progress*11):0)
+    rect(143,60,34,y-57,ink)
+    rect(146,60,28,y-60,lilac)
     cut(108,y,104,11,3,ink)
     rect(112,y+2,96,6,gold)
     for (let i=0;i<8;i++) line(118+i*11,y+2,114+i*11,y+6,navy,2)
@@ -72,7 +72,7 @@ function bays(p,id,phase,frame) {
   }
 }
 
-function draw(p,step,phase,variant,frame) {
+function draw(p,step,phase,variant,frame,progress) {
   const { ctx, rect, cut, line, oval, stroke } = p
   const { put, courier, terminal, page, inbox, clock, server, archive, person, gate, monitor, funnel, dome, envelope, led, tick } = workshop(p,frame)
   ctx.clearRect(0,0,320,204)
@@ -101,6 +101,12 @@ function draw(p,step,phase,variant,frame) {
     line(x-4,y+4,x+4,y-5,red,3)
   }
   function helper() { put(courier,157,153,false,.62) }
+  function parcel(from,to) {
+    if (progress===1) return
+    const x=from[0]+(to[0]-from[0])*progress
+    const y=from[1]+(to[1]-from[1])*progress-19-13*Math.sin(progress*Math.PI)
+    envelope(x,y)
+  }
   function beacon(x,y,pass) {
     oval(x,y,10,10,ink)
     if (pass) put(()=>tick(-1,-1,mint),x,y,null,.8)
@@ -109,10 +115,11 @@ function draw(p,step,phase,variant,frame) {
   switch (step.id) {
     case 'prompt':
       forward(true,!on)
-      left(courier,on,1.04)
+      left(courier,!on,1.04)
       centre(terminal,'model',1.1)
       right(page,on?'off':'diff',1.08)
-      if (on) envelope(103,109)
+      if (on) parcel(l,m)
+      else parcel(m,r)
       // Sockets and a coiled power cable on the near edge of the terminal.
       for (const c of [ink,blue]) {
         stroke([[144,98],[120,110],[120,125],[144,137],[174,137],[192,146]],c,c===ink?5:2)
@@ -125,8 +132,7 @@ function draw(p,step,phase,variant,frame) {
         put(courier,60,95,true,.7)
         put(page,260,95,'diff',.7)
       } else if (step.id==='caching') put(archive,160,70,!on,.78)
-      bays(p,step.id,phase,frame)
-      if (step.id==='compaction') put(courier,85,141,false,.68)
+      bays(p,step.id,phase,frame,progress)
       break
     case 'harness': case 'tools': {
       const allowed=on, result=phase===(step.id==='tools'?2:1)
@@ -137,7 +143,9 @@ function draw(p,step,phase,variant,frame) {
       centre(server,allowed,1.21)
       right(page,allowed?'stack':'plain')
       beacon(204,110,allowed)
-      if (result) envelope(108,107)
+      if (result) parcel(r,l)
+      else if (allowed) parcel(m,r)
+      else parcel(l,m)
       break
     }
     case 'definitions':
@@ -150,23 +158,27 @@ function draw(p,step,phase,variant,frame) {
       run(a); run(b.reverse(),gold,!on)
       left(page,skills?'plain':'stack'); centre(terminal,on?'code':'model')
       right(skills?archive:page,skills?on:on?'plain':'off')
-      if (on) envelope(211,108)
+      if (on) parcel(r,m)
       helper()
       break
     }
     case 'mcp':
       if (on) back(); else forward()
       left(server); centre(terminal,'code'); right(archive,true)
-      if (on) put(page,106,125,'plain',.61)
-      else helper()
+      if (on) { put(page,106,125,'plain',.61); parcel(r,l) }
+      else { helper(); parcel(l,r) }
       break
-    case 'permissions':
-      forward(true,on)
-      left(courier); centre(gate,on,1.24); right(page,on?'done':'off')
-      if (!on) blocked(211,118)
+    case 'permissions': {
+      const pass=phase===1 || phase===2
+      forward(true,pass)
+      left(courier); centre(gate,pass,1.24); right(page,pass?'done':'off')
+      if (!pass) blocked(211,118)
+      if (pass) parcel(m,r)
       if (phase===2) put(terminal,138,150,'model',.64)
+      else if (phase===3) put(inbox,135,148,0,.8)
       else put(person,135,148,null,.84)
       break
+    }
     case 'sandbox':
       forward(true,false)
       left(terminal,'code',.87); centre(inbox,1); centre(dome,null,1.07)
@@ -181,7 +193,10 @@ function draw(p,step,phase,variant,frame) {
       left(terminal,'code',.84)
       for (let j=0;j<5;j++) put(page,116+j*22,92+Math.abs(2-j)*6,'stack',.72)
       right(courier,!on,1,true)
-      if (on) put(page,122,150,'plain',.6)
+      if (on) {
+        put(page,122,150,'plain',.6)
+        parcel(r,l)
+      }
       break
     case 'hooks':
       forward(true,phase===2)
@@ -192,13 +207,14 @@ function draw(p,step,phase,variant,frame) {
     case 'engineering':
       forward(on,on)
       loopBack(false)
-      left(clock,on); centre(courier,on); right(inbox,on?2:1)
+      left(clock,on?Math.min(1,progress*2):0); centre(courier,on); right(inbox,on && progress===1?2:1)
+      if (on) parcel(m,r)
       blocked(167,153)
       break
     case 'curation':
       forward(true,on)
       left(page,'stack'); centre(funnel); right(page,on?'plain':'off')
-      if (on) envelope(204,107)
+      if (on) parcel(m,r)
       helper()
       break
     case 'plans': case 'memory': {
@@ -208,14 +224,14 @@ function draw(p,step,phase,variant,frame) {
       left(plan?page:archive,plan?'done':on)
       centre(terminal,on?'check':'empty')
       right(page,plan&&!on?'off':'plain')
-      if (on) envelope(106,108)
+      if (on) parcel(l,m)
       else helper()
       break
     }
     case 'loops': {
       const pass=!variant && phase===1, stopped=on&&!variant
-      forward(!stopped,true)
-      loopBack(!stopped)
+      forward(!stopped,!stopped)
+      loopBack(!variant && !stopped)
       if (!variant) left(page,pass?'done':'stack')
       if (variant===1) left(person,null,1.16)
       if (variant===2) left(clock,true)
@@ -224,6 +240,7 @@ function draw(p,step,phase,variant,frame) {
       if (variant) right(server)
       else right(inbox,pass?1:2)
       if (phase===2) blocked(160,153)
+      if (variant) beacon(160,153,false)
       if (pass) put(person,160,155,null,.86)
       break
     }
@@ -235,7 +252,7 @@ function draw(p,step,phase,variant,frame) {
       break
     case 'graph':
       run([l,[162,68],r]); run([l,[150,156]],gold); run([[150,156],r],gold,!on)
-      left(page,'diff'); put(inbox,161,73,1,.83); put(monitor,158,156,on,.97); right(gate,on)
+      left(page,'diff'); put(inbox,161,73,1,.83); put(monitor,158,156,on?true:null,.97); right(gate,on)
       beacon(205,87,true); beacon(210,134,on)
       break
     case 'upstream':
@@ -267,23 +284,28 @@ function draw(p,step,phase,variant,frame) {
 export function projection(canvas) {
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   const p=pixels(canvas)
-  let scene, frame=0, timer, paused
+  let scene, frame=0, timer, paused, progress=1
   function paint() {
-    draw(p,...scene,frame)
+    draw(p,...scene,frame,progress)
+    progress=Math.min(1,progress+.125)
     frame=(frame+1)%192
   }
-  function play() {
+  function play(change=false) {
     clearInterval(timer)
+    if (!scene) return
+    // Background tabs still need a complete illustration, but no clock.
+    const animate=!document.hidden && !motion.matches && !paused
     frame=0
-    if (!scene || document.hidden) return
+    progress=change && animate ? 0 : 1
     paint()
-    if (!motion.matches && !paused) timer=setInterval(paint,100)
+    if (animate) timer=setInterval(paint,100)
   }
-  motion.addEventListener('change',play)
-  document.addEventListener('visibilitychange',play)
+  motion.addEventListener('change',()=>play())
+  document.addEventListener('visibilitychange',()=>play())
   return (step,phase,variant,still)=>{
+    const change=scene?.[0]===step && scene[1]!==phase
     scene=[step,phase,variant]
     paused=still
-    play()
+    play(change)
   }
 }

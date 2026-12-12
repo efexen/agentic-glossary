@@ -90,7 +90,7 @@ function show() {
   $('#action').hidden=!action
   $('#action span').textContent=action
   $('#variant').hidden=!(step.id==='permissions' || (pattern && !variant))
-  $('#variant').textContent=pattern ? (phase===2?'Retry with stable key':'Exhaust budget') : (phase===2?'Ask a person':'Try low risk')
+  $('#variant').textContent=pattern ? (phase===2?'Compare success':'Try a stuck run') : (phase===2?'Test mail ban':'Try low risk')
   document.querySelectorAll('#patterns button').forEach((b,i)=>b.setAttribute('aria-pressed',i===variant))
   project(step,phase,variant,paused)
 }
@@ -99,6 +99,10 @@ function jump(i) {
   index=Math.max(0,Math.min(steps.length-1,i))
   phase=variant=0
   const step=steps[index]
+  if (Number(sky.dataset.act)!==step.act) {
+    sky.dataset.act=step.act
+    skyline(sky)
+  }
   history.replaceState(null,'',`#${step.id}`)
   $('.chapter b').textContent=`Act ${roman[step.act-1]}`
   $('.chapter span').textContent=step.chapter
@@ -108,7 +112,13 @@ function jump(i) {
   $('.meter b').textContent=number(index+1)
   $('#prev').disabled=index===0
   $('#next span').textContent=index===steps.length-1?'Restart':'Next'
-  document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-current',j===index?'step':'false'))
+  // Keep the route one Tab stop; arrows move focus along with the lesson.
+  const inRoute=$('#route').contains(document.activeElement)
+  document.querySelectorAll('#route button').forEach((b,j)=>{
+    b.setAttribute('aria-current',j===index?'step':'false')
+    b.tabIndex=j===index?0:-1
+    if (inRoute && j===index) b.focus({preventScroll:true})
+  })
   $('#patterns').hidden=!step.patterns
   $('#patterns').replaceChildren(...(step.patterns || []).map((pattern,j)=>button(pattern.name,()=>{
     variant=j
@@ -136,7 +146,7 @@ $('#action').onclick=()=>{
   show()
 }
 $('#variant').onclick=()=>{
-  phase=phase===2 ? (steps[index].patterns?1:0) : 2
+  phase=phase===2 ? (steps[index].patterns?1:3) : 2
   show()
 }
 $('#pause').onclick=()=>{
@@ -210,6 +220,7 @@ $('#note').onclick=()=>{
   }
   entries.push(node('h3','Related vocabulary'),node('p',step.aliases.join(' · ')))
   for (const { type,target } of step.relations) entries.push(node('h3',type.replaceAll('_',' ')),link(target))
+  entries.push(node('h3','About the example'),node('p','Order 1042 is fictional. These illustrations don’t call a model, access files or send mail.'))
   open(step.term,...entries)
 }
 $('#close').onclick=()=>dialog.close()

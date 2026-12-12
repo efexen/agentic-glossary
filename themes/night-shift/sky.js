@@ -7,13 +7,15 @@ export function skyline(canvas) {
   const w = canvas.width = Math.round(canvas.clientWidth/unit)
   const h = canvas.height = Math.round(canvas.clientHeight/unit)
   if (!w || !h) return
-  const { ctx, rect, oval, glow, star, line } = pixels(canvas)
+  const { ctx, rect, oval, glow, star, line, poly } = pixels(canvas)
   const sky = ctx.createLinearGradient(0,0,0,h)
   ;['#10102a','#191743','#393074','#83589f','#282557'].forEach((color,i)=>sky.addColorStop(i/4,color))
   rect(0,0,w,h,sky)
-  const random = seed(1042)
+  const district=Number(canvas.dataset.act)
+  const random = seed(1042+district)
   const left = small ? 0 : Math.floor(w*.39)
-  const moonX = Math.round(w*.891), moonY = Math.round(h*.15), radius = Math.round(Math.min(w*.036,h*.075))
+  const moonX = Math.round(w*(small ? .88 : .925)), moonY = Math.round(h*(small ? .077 : .144))
+  const radius = Math.round(Math.min(w*.035,h*(small ? .052 : .075)))
   glow(moonX,moonY,radius*3,'#ebb6fe46')
   oval(moonX,moonY,radius,radius,cream)
   // Warm craters cut into the trailing limb.
@@ -63,16 +65,55 @@ export function skyline(canvas) {
     }
   }
   row(.71,.24,7,17,'#514382','#443977',['#aa6695','#675790','#675790'])
+  // Landmarks behind the neighbouring roofs, at the edge of the stage.
+  const wall='#2e285a', trim='#7866a4'
+  if (!small) {
+    const x=Math.round(w*.966), y=Math.round(h*.45)
+    rect(x-12,y,24,h-y,wall)
+    rect(x-12,y,3,h-y,'#473378')
+    for (let j=0;j<7;j++) rect(x-10,y+4+j*6,17,2,j%3?trim:'#f5a198')
+    if (district===1) {
+      oval(x,y-4,11,11,wall)
+      line(x-2,y-7,x-16,y-21,wall,5)
+      line(x-16,y-16,x-11,y-21,trim,2)
+      rect(x-13,y-3,26,2,trim)
+    } else if (district===2 || district===3) {
+      rect(x-1,y-30,2,30,wall)
+      rect(x-1,y-31,2,2,pink)
+      poly([[x-9,y],[x,y-26],[x+10,y]],wall)
+      for (let i=0;i<district;i++) {
+        rect(x-11,y-19+8*i,22,6,wall)
+        rect(x-10,y-17+8*i,18,1,mint)
+      }
+    } else if (district===4) {
+      line(x-8,y,x+8,y-19,wall,2)
+      line(x+8,y,x-8,y-19,wall,2)
+      rect(x-9,y-26,18,17,wall)
+      rect(x-9,y-16,18,2,trim)
+      poly([[x-12,y-26],[x,y-32],[x+12,y-26]],wall)
+    } else if (district===5) {
+      rect(x-12,y-22,24,24,wall)
+      oval(x,y-11,8,8,trim)
+      line(x,y-11,x+4,y-11,gold); line(x,y-11,x,y-17,gold)
+      poly([[x-14,y-22],[x,y-33],[x+14,y-22]],wall)
+    } else {
+      for (let i=0;i<3;i++) {
+        rect(x-10+i*8,y-21-i*4,5,32,wall)
+        rect(x-10+i*8,y-17-i*4,5,3,pink)
+      }
+    }
+  }
   row(.84,.28,13,26,'#312964','#272258',['#dd8b9d','#5d508a','#7f659e','#7665ac'])
-  row(1,.3,18,35,'#19183e','#12112e',[mint,gold,'#534995','#403980','#423881','#443779'])
+  row(1,.37,18,35,'#19183e','#12112e',[mint,gold,'#534995','#403980','#423881','#443779'])
   const veil = ctx.createLinearGradient(0,0,w,0)
   veil.addColorStop(0,'#10102aec')
-  veil.addColorStop(.33,'#11112be6')
+  veil.addColorStop(.33,'#11112bd4')
+  veil.addColorStop(.5,'#1612384a')
   veil.addColorStop(.66,'#1612381a')
   if (!small) rect(0,0,w,h,veil)
   const fade = ctx.createLinearGradient(0,0,0,h)
   fade.addColorStop(0,'#10102a')
-  fade.addColorStop(small ? .14 : .09,'#10102a00')
+  fade.addColorStop(small ? .047 : .09,'#10102a00')
   fade.addColorStop(.65,'#10102a00')
   fade.addColorStop(small ? .96 : 1,'#10102a')
   rect(0,0,w,h,fade)

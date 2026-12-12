@@ -94,7 +94,7 @@ article { padding-bottom: 2vh }
 .chapter b { color: var(--night); font-weight: 400; padding: 3px 8px 4px; background: var(--yellow); flex: none }
 h1 {
   font-size: clamp(68px, min(8.2vw, 14vh), 156px);
-  letter-spacing: -.077em;
+  letter-spacing: -.067em;
   line-height: .98;
   font-weight: 820;
   margin: .2em 0 .23em -.04em;
@@ -217,7 +217,8 @@ dialog::backdrop { background: #080723cd; backdrop-filter: blur(5px) }
   .shift { font-size: 0; gap: 0 }
   #index { font-size: 15px; gap: 9px; padding-left: 0; border: none }
   #index i { width: 16px }
-  .world { display: flex; flex-direction: column; justify-content: space-evenly; gap: 18px; padding: 24px 0 }
+  .world { display: flex; flex-direction: column; justify-content: space-evenly; gap: 14px; padding: 16px 0 }
+  .world:has(#patterns:not([hidden])) { gap: 12px; padding-block: 14px }
   article { display: contents }
   .intro, .case { align-self: stretch; padding: 0 var(--gutter) }
   .chapter { font-size: clamp(11px, 2.9vw, 15px); gap: 10px }
@@ -236,6 +237,7 @@ dialog::backdrop { background: #080723cd; backdrop-filter: blur(5px) }
   #variant { font-size: 14px }
   #patterns button { font-size: 15px; padding: 0 11px }
   #outcome { margin-top: 14px; font-size: clamp(14px, 3.7vw, 17px); min-height: 0; line-height: 1.35 }
+  #patterns:not([hidden]) ~ #outcome { margin-top: 11px }
   .case { order: 1; margin-top: 0 }
   .case h2 { font-size: 12px }
   .case svg { width: 13px }
