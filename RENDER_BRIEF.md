@@ -6,6 +6,6 @@ Start inside the repair. A buyer received two receipts. Make the prompt an objec
 
 Let traces crowd the workspace. Show the cost of shortening history. A hard rule, a classifier’s estimate and a person’s decision must read differently. Put durable state outside the window. Shrink the whole runtime into one run, distinguish the inner tool loop from an outer retry budget, then fork the work and join it.
 
-Only now reveal the two sides of execution. Pan back to the buyer and the spec, forward to release and live evidence, then show the return path. Move people from individual sign-offs to responsibility for the system, never out of the story.
+Only now reveal the two sides of execution. Pan back to the buyer’s signal and the team’s intent, forward to release and live evidence, then show the return path. Move people from individual sign-offs to responsibility for the system, never out of the story.
 
 Keep the reader in control. One term, a breath of explanation, a visible change; save qualifications for a deliberate reveal. Make the still frames work without motion. Keep recognizable anchors even when the composition folds on a phone. Review by watching the journey, not by matching coordinates.

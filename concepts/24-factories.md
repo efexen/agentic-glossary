@@ -24,4 +24,4 @@ One team reviews this retry patch. Another preapproves the path and investigates
 
 ## Nuance
 
-In a light factory, people may sign off on specs, diffs and merges. A dark path can run from signal to observation without per-change approval. Humans still own policy, monitoring, rollback and incidents.
+In a light factory, people may sign off on intent, diffs and releases. A dark path can run from signal to observation without per-change approval. Humans still own policy, monitoring, rollback and incidents.

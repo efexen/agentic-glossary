@@ -57,7 +57,7 @@ function display(i) {
   for (const [nav, current] of [['#altitude', step.act - 1], ['#ticks', i]]) {
     Array.from($(nav).children).forEach((b,j) => b.setAttribute('aria-current', j === current ? 'step' : 'false'))
   }
-  stage.render(step.id,step.story)
+  stage.render(step)
 }
 function resize() {
   document.body.style.height = `${stride * (steps.length - 1) + innerHeight}px`

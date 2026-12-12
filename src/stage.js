@@ -29,7 +29,7 @@ const captions = {
   compaction:'Older turns → shorter checkpoint', permissions:'A prediction is not approval', sandbox:'Network access blocked',
   delegates:'Separate context · short return', hooks:'Actions tied to events', engineering:'Shape the environment',
   curation:'Select → shorten → supply', plans:'Read back after restart', memory:'Retrieve when relevant',
-  loops:'Stop on pass or after 3 attempts', verification:'Measured vs. estimated', graph:'Branch → check → join',
+  loops:'A bounded outer loop', verification:'Measured vs. estimated', graph:'Branch → check → join',
   upstream:'Before the first prompt', downstream:'From patch to production'
 }
 const layer = (name, body) => `<g id="${name}" class="layer off">${body}</g>`
@@ -67,7 +67,7 @@ export function createStage(svg, caption) {
   const travel = director(spread,svg)
   const find = name => svg.querySelector('#'+name)
   const handle = find('handle')
-  handle.onclick = () => caption.querySelector('button')?.click()
+  handle.onclick = () => caption.querySelector('.switch')?.click()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   function set(name,alpha,pose) {
     travel.move(find(name),pose,Number(alpha))
@@ -106,6 +106,50 @@ export function createStage(svg, caption) {
       svg.setAttribute('aria-label',`Rules allow reading tests and deny sending mail. Optional auto mode uses a separate model. ${outcome}`)
     }
     show(false,false)
+  }
+  function loops({patterns,story}) {
+    const plate = find('plate-loops')
+    const chooser = document.createElement('div')
+    chooser.className = 'patterns'
+    chooser.setAttribute('role','group')
+    chooser.setAttribute('aria-label','Loop type')
+    const choices = patterns.map((pattern,i)=>{
+      const button = document.createElement('button')
+      button.textContent = pattern.name
+      button.setAttribute('aria-controls','stage story')
+      button.onclick = () => select(i)
+      chooser.append(button)
+      return button
+    })
+    function select(index) {
+      const pattern = patterns[index]
+      const goal = index===0
+      handle.style.display = goal ? 'inline' : 'none'
+      choices.forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
+      for (const key of ['trigger','input','work','check','repeat','stop']) {
+        plate.querySelector(key==='check' ? '.check-label' : `.${key}`).textContent = pattern[key]
+      }
+      const storyText = pattern.example || story
+      spread.querySelector('#story').textContent = storyText
+      const action = document.createElement(goal?'button':'span')
+      if (caption.contains(chooser)) chooser.nextElementSibling.replaceWith(action)
+      else caption.replaceChildren(chooser,action)
+      if (goal) {
+        action.className = 'switch'
+        action.setAttribute('aria-controls','stage')
+        action.onclick = () => attempt(!plate.classList.contains('engaged'))
+      } else action.textContent = pattern.caption
+      function attempt(retried) {
+        svg.classList.toggle('active',retried)
+        plate.classList.toggle('engaged',retried)
+        find('counter').classList.toggle('failed',!retried)
+        if (goal) action.textContent = retried ? 'Show failed attempt' : 'Retry with stable key'
+        const outcome = retried ? 'Run two: one delivery. Stop for review.' : `Two deliveries. ${pattern.repeat}.`
+        svg.setAttribute('aria-label',`${pattern.name}: ${pattern.trigger}. ${storyText} ${outcome} ${pattern.stop}.`)
+      }
+      attempt(false)
+    }
+    select(0)
   }
   function arrange(id) {
     const {camera,w,h,portrait} = compose(spread,id)
@@ -190,7 +234,7 @@ export function createStage(svg, caption) {
     if (final) operators(half,svg.classList.contains('active'))
     else for (const name of ['review','audit','release']) set(name,false)
     const targets = { ...handles, tools:[tool-105,-120,205,209], delegates:[wing-167,-126,333,254] }
-    const bounds = caption.firstElementChild && targets[id]
+    const bounds = caption.querySelector('.switch') && targets[id]
     handle.style.display = bounds ? 'inline' : 'none'
     if (bounds) ['x','y','width','height'].forEach((key,i)=>handle.setAttribute(key,bounds[i]))
   }
@@ -207,7 +251,7 @@ export function createStage(svg, caption) {
       if (!motion.matches) dies.forEach((el,i)=>el.animate([{transform:start[i]},{transform:el.style.transform}],
         {duration:880,delay:i*68,fill:'backwards',easing:'cubic-bezier(.55,0,.15,1)'}))
     }
-    svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the specification, review the diff and authorize release.')
+    svg.setAttribute('aria-label',dark ? 'Dark factory: people oversee policy and incidents across the entire circuit.' : 'Light factory: people approve the intent, review the diff and authorize release.')
   }
   let width = spread.clientWidth, height = spread.clientHeight
   new ResizeObserver(()=>{
@@ -217,12 +261,14 @@ export function createStage(svg, caption) {
     arrange(svg.dataset.view)
   }).observe(spread)
   document.fonts.ready.then(()=>arrange(svg.dataset.view))
-  let currentStory
-  function render(id, story) {
-    currentStory = story
+  let currentStep
+  function render(step) {
+    currentStep = step
+    const {id,story} = step
     const final = id === 'factories'
     svg.dataset.view = id
     svg.classList.remove('active')
+    if (id!=='loops') find('counter').classList.remove('failed')
     svg.setAttribute('aria-label',`${captions[id] || 'Approval on the line or supervision of the system'}. ${story}`)
     if (final) {
       switcher(['Light factory · switch to dark','Dark factory · switch to light'],policy)
@@ -258,9 +304,7 @@ export function createStage(svg, caption) {
         'A delegate searches forty files in a separate context.',
         'Only the two sender locations reach the parent. Files remain with the delegate.'])
     } else if (id === 'loops') {
-      compare(['Retry with a stable key','Show failed attempt'],[
-        'Attempt one of three: two deliveries. The test fails.',
-        'Attempt two: one delivery. The test passes and the loop stops.'])
+      loops(step)
     } else if (id === 'graph') {
       compare(['Hold the data scan','Finish the scan'],[
         'The patch branches into two parallel checks. Both results have arrived for review.',
@@ -270,7 +314,7 @@ export function createStage(svg, caption) {
     travel.finish()
   }
   motion.addEventListener('change',()=>{
-    if (svg.dataset.view==='tools') render('tools',currentStory)
+    if (svg.dataset.view==='tools') render(currentStep)
   })
   return {begin:travel.begin,render}
 }

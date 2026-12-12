@@ -7,13 +7,18 @@ export function counter() {
     group('micro',path('M-42 -16v32M-22 -16v32M22 -16v32M42 -16v32','cool'))
 }
 export function loop() {
-  return rail('M-208 -107Q-208 -204 -123 -204H126Q208 -204 208 -119V-65','out')+
-    chevron(100,-204)+text(0,-250,'Lose the first acknowledgement')+
-    text(-208,166,'Agent run','name')+text(208,137,'Delivered','name')+
-    group('initial',text(16,4,'1 / 3')+rail('M320 0Q367 0 367 57V119Q367 223 264 223H-118Q-208 223 -208 184','second')+
-      chevron(-66,223,180)+text(0,278,'Two receipts · retry','warm'))+
-    group('changed',text(16,4,'2 / 3')+path('M199 178h18v30h-18Z','teal')+text(0,278,'One receipt · stop','cool')+
-      at(263,-83,group('shoot',path('M0 0Q12 -30 -11 -57','hot')+
+  // The surrounding route controls whole runs, not individual reads.
+  // Its editable labels vary with the trigger; the measured tally stays put.
+  return text(0,-236,'','name trigger')+text(-208,-154,'','input')+text(208,-154,'','check-label cool')+
+    rail('M-72 0H92','out pointed')+text(8,-30,'Check','warm')+
+    text(208,143,'Delivered')+text(0,278,'','stop cool')+
+    group('initial',text(-208,143,'','work')+
+      path('M318 0Q366 0 366 55V147Q366 206 295 206H180','cool')+
+      path('M-180 206H-310Q-368 206 -368 150V31Q-368 0 -347 0','cool return-tip')+
+      text(0,215,'','repeat warm'))+
+    group('changed',text(-208,143,'Agent run 2/3')+path('M318 0Q366 0 366 55V147Q366 206 295 206H198','cool return-tip')+
+      text(0,215,'Count met → review','warm')+
+      at(267,-66,group('shoot',path('M0 0Q12 -30 -11 -57','hot')+
         path('M1 -25Q5 -62 50 -62Q48 -26 1 -25Z','sun')+path('M-4 -40Q-36 -35 -43 -73Q-3 -72 -4 -40Z','sun')+
         path('M4 -28L38 -53M-6 -43L-33 -65','rim'))))
 }
@@ -105,7 +110,7 @@ export function signal() {
   return at(-29,-6,ticket(),1,-13)+at(23,1,group('issue',ticket()),1,8)+label('Signal')
 }
 export function spec() {
-  return box(-59,-65,118,130,2,'sheet')+text(0,28,'1','digit')+tape(0,-62,4)+label('Spec')
+  return box(-59,-65,118,130,2,'sheet')+text(0,28,'1','digit')+tape(0,-62,4)+label('Intent')
 }
 export function execution() {
   return at(1,1,box(-89,-64,178,128,5,'cloth'),1,4)+box(-86,-65,172,126,3,'sheet')+

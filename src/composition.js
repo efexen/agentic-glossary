@@ -138,8 +138,8 @@ export function compose(spread, id) {
     case 'orbit':
       copy(.006,h*.13,.30,'left',0)
       place(story,.008,h*.84,.28,'left',1)
-      place(key,.47,h*.936,.45,'center',.5)
-      return frame(.66,h*.452,.68,h*.84,862,610)
+      place(key,.435,h-13,.45,'center',1)
+      return frame(.66,(h-key.offsetHeight-13)/2,.68,h-key.offsetHeight-40,862,610)
     default: {
       // At the workbench follow a detail to its edge. The field note can sit
       // above the term instead of always travelling below it.

@@ -60,6 +60,12 @@ figcaption .variant::before{display:none}
 figcaption .switch{border:1px solid var(--forest);box-shadow:0 2px var(--bud);border-radius:28px;padding:0 18px;background:var(--sheet);color:var(--forest)}
 figcaption .switch:hover{background:var(--paper)}
 figcaption .switch:active{transform:translateY(2px);box-shadow:none}
+figcaption:has(.patterns){flex-direction:column;gap:4px}
+.patterns{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.patterns button{padding:0 clamp(6px,1.8vw,13px);position:relative}
+.patterns button::before{display:none}
+.patterns button[aria-pressed=true]{color:var(--forest);box-shadow:0 2px var(--leaf)}
+.patterns+span{min-height:40px;display:grid;place-items:center}
 #altitude{display:flex;align-items:center;margin-left:auto;gap:3px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
 #altitude button{gap:0;min-width:clamp(42px,4vw,72px);color:var(--muted);font:11px var(--mono)}
 #altitude b,#altitude span{font-weight:400;background:var(--cream);line-height:26px}
