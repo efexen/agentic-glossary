@@ -20,7 +20,7 @@ visual:
 
 ## In the Running Story
 
-The prompt sits beside the mail worker code. Leave room for the answer.
+The receipt service sends the emails. Its code sits beside the prompt so the model can inspect it.
 
 ## Nuance
 

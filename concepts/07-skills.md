@@ -23,7 +23,7 @@ visual:
 
 ## In the Running Story
 
-Use the repository’s test layout. Load the recipe for faking a mail timeout.
+AGENTS.md sets the test layout for this repo. Load SKILL.md only when simulating a timeout.
 
 ## Nuance
 

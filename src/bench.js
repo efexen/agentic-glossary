@@ -15,7 +15,7 @@ export const file = (x,y,angle=0) => at(x,y,box(-75,-94,150,188,3,'sheet')+
 
 function context() {
   return text(0,-215,'Token budget','name')+
-    text(-218,-132,'Worker')+text(0,-132,'Prompt','warm')+
+    text(-218,-132,'Service code')+text(0,-132,'Prompt','warm')+
     group('place',file(-223,-11,-7)+file(-216,-14,3))+
     group('initial',text(218,-132,'Reserved','cool')+box(139,-106,160,188,3,'cool dashed')+text(219,0,'Reply','script cool'))+
     group('changed trace',text(218,-132,'Trace','cool')+at(219,-12,box(-80,-94,160,188,3,'sheet')+ruler(-65,-72,130,20)+
@@ -68,19 +68,20 @@ function definitions() {
   const insert = (x,name,a,b) => at(x,-18,box(-123,-98,246,185,5,'shadow')+box(-123,-101,246,181,5,'sheet')+
     box(-123,-101,246,16,3,'hatched')+text(0,-34,name,'name')+path('M-105 -18H105','fine')+
     text(0,20,a)+text(0,55,b))
-  return text(0,-200,'Stable input','name')+group('place',insert(-130,'System','No customer','data')+insert(130,'Tools','read(path)','test(name)'))+
+  return text(0,-200,'Stable input','name')+insert(-130,'System','“Use fake','data.”')+insert(130,'Tool schema','name: read','args: path')+
     path('M-266 109v17h532v-17','cool')+text(0,216,'Guidance, not enforcement')
 }
 function tools() {
   const run = x =>
     rail(`M-${x} -66Q-${x} -148 -154 -148H154Q${x} -148 ${x} -87V-50`,'out')+
     rail(`M${x+54} 15q56 0 56 52V86q0 62 -62 62H-${x+36}q-62 0 -62 -62V67q0 -52 39 -52`,'second')+
-    text(-x,115,'01 Think')+at(x,0,group('feed',reader()))+text(x,110,'03 Run')
+    text(-x,110,'01 Model')+at(x,0,group('feed',reader()))+text(x,110,'03 Read file')
   return group('straight',run(398))+group('diagonal',run(216))+
     chevron(94,-148)+chevron(-94,148,180)+
-    text(0,-190,'02  read(worker)','warm')+
-    group('return-slip',box(-105,-46,210,92,3,'sheet')+path('M-84 -27H84M-84 27H84','dashed fine')+text(0,9,'key = new()','cool'))+
+    text(0,-190,'02  read("receipts.py")','warm')+
+    group('return-slip',box(-121,-70,242,111,3,'sheet')+text(0,-35,'receipts.py','warm')+
+      path('M-120 -17H120M-73 -17V40','ghost')+text(-97,20,'18','cool')+text(23,20,'key = new()'))+
     group('loaded',repeat(10,i=>box(-99+i*20,64,16,29,2,i<4?'hatch':i<7?'ink':'teal')))+
-    text(0,211,'04  Append result','cool')
+    text(0,211,'04  Add code to context','cool')
 }
 export const bench = { context, caching, harness, definitions, tools, compaction }

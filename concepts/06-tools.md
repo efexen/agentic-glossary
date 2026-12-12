@@ -5,7 +5,7 @@ act: 2
 altitude: Harness
 aliases:
   - function calling
-gloss: The model requests an action, the harness runs it and the result feeds the next call.
+gloss: The model requests a file, the harness reads it and the returned code enters context for the next call.
 relations:
   - type: uses
     target: definitions
@@ -20,8 +20,8 @@ visual:
 
 ## In the Running Story
 
-Read the retry handler. Its output shows a fresh key on every attempt.
+Line 18 of receipts.py creates a new key inside the retry loop. We’re reading source, not running it.
 
 ## Nuance
 
-The harness validates arguments and checks permissions before execution. It appends the result to the next input. The loop can also stop with a reply, error or budget limit.
+This is an illustrated turn, not a live file read. The harness checks arguments and permissions before acting. The next model call can request another tool or reply. An error or budget limit can also end the loop.

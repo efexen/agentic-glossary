@@ -20,7 +20,7 @@ visual:
 
 ## In the Running Story
 
-The worker code stays put. A new trace joins the end.
+The receipt service code stays put. A new retry trace joins the end.
 
 ## Nuance
 

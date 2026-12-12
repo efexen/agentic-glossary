@@ -5,7 +5,7 @@ act: 2
 altitude: Harness
 aliases:
   - MCP
-gloss: A shared protocol connects a host to servers offering tools, resources and prompts.
+gloss: MCP gives the harness a standard way to request tools or data from external servers.
 relations:
   - type: uses
     target: tools
@@ -13,15 +13,15 @@ relations:
     target: harness
 visual:
   spatial_role: connector
-  metaphor: matched sockets
-  camera_move: dock a documentation feed
+  metaphor: an exchange with a reference library
+  camera_move: follow a request to the docs server and the excerpt back
   avoid: implying trust
 ---
 
 ## In the Running Story
 
-The harness finds the mail provider’s documentation. A retry must reuse the original key.
+The harness requests the provider’s retry rules. The docs say to reuse the original key.
 
 ## Nuance
 
-An MCP client inside the host speaks to a server. Discovery does not establish trust, and returned text is not a new source of authority.
+An MCP client in the harness sends requests to a server that exposes resources, tools or prompts. The protocol defines the exchange; it doesn’t run the tool or grant access. Treat returned text as evidence, not authority.

@@ -21,8 +21,8 @@ visual:
 
 ## In the Running Story
 
-Keep customer data out of tests. Offer file reads and a test runner.
+“Use fake data” is an instruction. The read tool takes a file path, but no file has been requested yet.
 
 ## Nuance
 
-A tool definition names an operation and describes its arguments. Stable definitions and instructions can sit early for reuse. Neither constitutes enforcement.
+A schema advertises a tool and the arguments it accepts. Here read requires a path string. The model supplies an actual path in a later call. Neither instructions nor a schema enforce access policy.

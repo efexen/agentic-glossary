@@ -85,10 +85,10 @@ export function compose(spread, id) {
       place(key,.42,h*.786,.49,'center',.5)
       return frame(.665,h*.47,.525,h*.57,575,375)
     case 'bridge':
-      copy(.014,h*.06,.59,'left',0)
+      copy(.014,h*.04,.63,'left',0)
       place(story,.375,h*.9,.287,'left',1)
       place(key,.01,h*.935,.32,'center',.5)
-      return frame(.5,h*.538,1,h*.865,1130,600)
+      return frame(.5,h*.58,1,h*.75,1130,600)
     case 'route':
       place(head,0,h*.048,.58)
       place(gloss,.635,h*.06,.36)

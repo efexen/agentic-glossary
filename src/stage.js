@@ -8,7 +8,7 @@ import * as systems from './systems.js'
 
 // Camera stops in plate space: x, y, scale. A smaller scale reveals more machinery.
 const stops = {
-  skills:[0,136,.51], disclosure:[222,28,.41], mcp:[-210,0,.43],
+  skills:[0,136,.51], disclosure:[222,28,.41], mcp:[-244,0,.35],
   sandbox:[-135,-53,.43], delegates:[-214,0,.41], engineering:[0,0,.55],
   curation:[0,151,.47], plans:[-175,0,.56], memory:[-175,0,.56],
   loops:[-208,0,.36], verification:[-248,0,.34], graph:[-248,0,.34]
@@ -24,8 +24,8 @@ const handles = {
 }
 const captions = {
   prompt:'Instruction → model → text', context:'Finite token budget', caching:'Same beginning · different endings',
-  harness:'One call inside a runtime', definitions:'Rules ≠ enforcement', tools:'Request → run → append → repeat',
-  skills:'Standing guidance + a recipe', disclosure:'Index first · detail later', mcp:'One protocol · many connections',
+  harness:'One call inside a runtime', definitions:'An instruction and a tool menu', tools:'Request → read file → add code to context',
+  skills:'Standing guidance + a recipe', disclosure:'Index first · detail later', mcp:'One protocol for the exchange',
   compaction:'Older turns → shorter checkpoint', permissions:'A prediction is not approval', sandbox:'Network access blocked',
   delegates:'Separate context · short return', hooks:'Actions tied to events', engineering:'Shape the environment',
   curation:'Select → shorten → supply', plans:'Read back after restart', memory:'Retrieve when relevant',
@@ -36,6 +36,9 @@ const layer = (name, body) => `<g id="${name}" class="layer off">${body}</g>`
 export function createStage(svg, caption) {
   const extras = { ...details, ...bench, loops:systems.loop, verification:systems.checks, graph:systems.graph }
   svg.innerHTML = `<defs>
+    <marker id="tip" viewBox="0 0 20 20" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="20" refY="10" orient="auto">
+      <path d="M0 0L20 10L0 20L5 10Z" class="solid"/>
+    </marker>
     <pattern id="weave" width="8" height="9" patternUnits="userSpaceOnUse"><rect width="8" height="9" fill="var(--forest)" stroke="none"/><path d="M2 0V9M0 3H8" stroke="var(--bud)" opacity=".21"/></pattern>
     <pattern id="grain" width="227" height="46" patternUnits="userSpaceOnUse"><rect width="227" height="46" fill="var(--cedar)" stroke="none"/><path d="M0 9C56 5 63 19 139 11S208 10 227 9M38 30Q89 22 114 31T200 29M64 38Q110 31 146 42M120 25q22 -7 36 0q-17 5 -36 0" stroke="var(--bark)" opacity=".22"/></pattern>
     <filter id="contact" x="-22%" y="-22%" width="150%" height="160%" color-interpolation-filters="sRGB">
@@ -205,21 +208,20 @@ export function createStage(svg, caption) {
       switcher(['Light factory · switch to dark','Dark factory · switch to light'],policy)
     } else if (id === 'context') {
       compare(['Add a retry trace','Remove the trace'],[
-        'Worker code and prompt share a fixed budget with the reply.',
+        'Receipt service code and prompt share a fixed budget with the reply.',
         'The trace uses more tokens, leaving less room for the reply.'])
     } else if (id === 'tools' && !motion.matches) {
-      caption.innerHTML = '<button class="switch" aria-controls="stage">Replay one turn</button>'
+      caption.innerHTML = '<button class="switch" aria-controls="stage">Follow one read</button>'
       caption.firstElementChild.onclick = () => {
+        find('plate-tools').classList.add('replay')
         follow(svg)
-        for (const node of [find('glyph'),find('plate-tools')]) {
-          for (const animation of node.getAnimations({subtree:true})) {
-            if (animation instanceof CSSAnimation) animation.currentTime = 0
-          }
+        for (const animation of find('plate-tools').getAnimations({subtree:true})) {
+          if (animation instanceof CSSAnimation) animation.currentTime = 0
         }
       }
     } else if (id === 'caching') {
       compare(['Edit the prefix','Restore matching prefix'],[
-        'The matching rules and worker code may be reused. The tail grows.',
+        'The matching rules and receipt service code may be reused. The tail grows.',
         'The changed rules break reuse from the edit onward.'])
     } else if (id === 'compaction') {
       compare(['Unfold full trace','Compact history'],[

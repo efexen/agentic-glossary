@@ -20,7 +20,7 @@ visual:
 
 ## In the Running Story
 
-The model asks to read the worker. The harness opens the file.
+The model asks for the receipt service code. The harness opens receipts.py.
 
 ## Nuance
 

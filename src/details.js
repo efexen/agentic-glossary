@@ -17,30 +17,28 @@ function skills() {
     text(0,-14,title,'name')+path('M-92 2H92','fine')+text(0,48,detail)
   return rail('M-195 -62Q-195 -42 -164 -42H-95Q-67 -42 -67 -12')+
     rail('M195 -62Q195 -42 164 -42H95Q67 -42 67 -12','out')+
-    at(-195,-149,guide('Repo guide','Test layout')+box(-116,-77,16,151,2,'cloth')+circle(0,-68,8,'wood'))+
-    at(195,-149,group('place',guide('Skill','Fake timeout')+path('M67 -78v34l12 -9 12 9v-34Z','sun')))+
+    at(-195,-149,guide('AGENTS.md','Test layout')+box(-116,-77,16,151,2,'cloth')+circle(0,-68,8,'wood'))+
+    at(195,-149,guide('SKILL.md','Fake timeout')+path('M67 -78v34l12 -9 12 9v-34Z','sun'))+
     at(-105,-226,group('perch',wren()),.78)+
-    text(-195,-259,'Pinned')+text(195,-259,'On demand','warm')
+    text(-209,-259,'Always on')+text(195,-259,'On demand','warm')
 }
 function disclosure() {
   const tab = (y,label,active) => at(-236,y,box(-131,-44,262,89,5,active?'ink':'paper')+text(0,10,label,active?'reverse':''))
   return text(-236,-191,'Skill index','name')+tab(-100,'Seed data')+tab(100,'Clean up')+tab(0,'Timeout',true)+
-    rail('M-105 0Q-45 0 -45 -56V-121Q-45 -156 3 -156H137Q224 -156 224 -91','out')+chevron(224,-118,90)+
+    rail('M-105 0Q-45 0 -45 -56V-121Q-45 -156 3 -156H173Q222 -156 222 -126V-89','out pointed')+
     at(43,-156,group('place',box(-75,-92,150,186,3,'shadow')+file(0,0)))+
     text(-236,217,'3 names')+text(222,217,'1 recipe','warm')
 }
 function mcp() {
-  const socket = (y,label,live) => at(222,y,box(-82,-43,224,95,14,'shadow')+box(-82,-48,224,95,14,live?'wash':'paper')+
-    box(-99,-31,39,62,7,'ink')+path('M-89 -10h14M-89 10h14','rim')+text(34,10,label))
-  return group('host',text(-209,190,'Host','name')+
-    text(-209,-161,'Client inside')+path('M-107 -151L-64 -109V-53','fine'))+
-    group('sockets',text(235,-242,'Servers','name')+
-    path('M32 -74Q32 -155 110 -155M32 74Q32 155 110 155','fine dashed')+
-    socket(-155,'Tools')+socket(155,'Data')+socket(0,'Docs',true))+
-    group('straight',rail('M304 0H-216'))+group('diagonal',rail('M124 0H-44'))+
-    group('host',box(-62,-49,30,98,6,'wood')+box(-34,-23,32,46,5,'ink'))+
-    group('sockets',group('plug',box(58,-25,51,50,7,'wood')+path('M108 -11H124M108 11H124','cool')+
-      repeat(4,i=>path(`M${68+9*i} -15v30`,'fine'))))+text(41,68,'MCP','cool')
+  const document = at(6,6,box(-95,-107,190,214,3,'linen'),1,6)+
+    path('M-96 -109H57L96 -70V109H-96Z','sheet')+path('M57 -109L96 -70H56Z','linen')+
+    path('M-69 -78H18M-69 67H65M-69 83H6','fine')+
+    text(0,-14,'Reuse','script warm')+text(0,27,'the key','script warm')
+  const exchange = (x,port) => text(-x,-161,'Harness','name')+text(x,-161,'Docs server','name')+
+    text(-x,184,'Client')+text(x,184,'Retry rules')+at(x,0,document)+
+    rail(`M${port} -45H${x-109}`,'out pointed')+text(0,-78,'Request','warm')+
+    text(0,13,'MCP','name')+rail(`M${x-97} 45H${port+10}`,'second pointed')+text(0,98,'Excerpt','cool')
+  return group('straight',exchange(382,-220))+group('diagonal',exchange(244,-112))
 }
 function permissions() {
   return text(0,-196,'Code rules','name')+
