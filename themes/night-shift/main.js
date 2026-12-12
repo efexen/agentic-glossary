@@ -2,8 +2,7 @@ import '@fontsource/silkscreen/latin-400.css'
 import './night.css'
 import { acts, steps, title, number, roman } from '../../src/score.js'
 import { themeMenu } from '../../src/themes.js'
-import { skyline } from './sky.js'
-import { projection } from './scenes.js'
+import { projection } from './projection.js'
 import { legend, nextPhase } from './lessons.js'
 
 const $ = s => document.querySelector(s)
@@ -68,9 +67,7 @@ $('header').prepend(home,byline)
 $('#case-name').textContent=title
 $('main').hidden=false
 history.scrollRestoration='manual'
-const sky=$('#sky')
-new ResizeObserver(()=>skyline(sky)).observe(sky)
-const project=projection($('#scene'))
+const project=projection($('#scene'),$('#sky'))
 
 let index=-1, phase=0, variant=0, paused=false
 function button(label,select) {
@@ -79,7 +76,7 @@ function button(label,select) {
   b.onclick=select
   return b
 }
-function show() {
+function show(before) {
   const step=steps[index]
   const pattern=step.patterns?.[variant]
   const { labels, outcome, action }=legend(step,phase,variant)
@@ -92,17 +89,15 @@ function show() {
   $('#variant').hidden=!(step.id==='permissions' || (pattern && !variant))
   $('#variant').textContent=pattern ? (phase===2?'Compare success':'Try a stuck run') : (phase===2?'Test mail ban':'Try low risk')
   document.querySelectorAll('#patterns button').forEach((b,i)=>b.setAttribute('aria-pressed',i===variant))
-  project(step,phase,variant,paused)
+  project.show({step,phase,variant,index,paused},before)
 }
 function jump(i) {
   if (dialog.open) dialog.close()
+  const before=index>=0 && project.snapshot()
   index=Math.max(0,Math.min(steps.length-1,i))
   phase=variant=0
   const step=steps[index]
-  if (Number(sky.dataset.act)!==step.act) {
-    sky.dataset.act=step.act
-    skyline(sky)
-  }
+
   history.replaceState(null,'',`#${step.id}`)
   $('.chapter b').textContent=`Act ${roman[step.act-1]}`
   $('.chapter span').textContent=step.chapter
@@ -121,12 +116,13 @@ function jump(i) {
   })
   $('#patterns').hidden=!step.patterns
   $('#patterns').replaceChildren(...(step.patterns || []).map((pattern,j)=>button(pattern.name,()=>{
+    const start=project.snapshot()
     variant=j
     phase=0
-    show()
+    show(start)
   })))
-  show()
   window.scrollTo(0,0)
+  show(before)
 }
 for (const act of acts) {
   const group=document.createElement('div')
@@ -155,7 +151,7 @@ $('#pause').onclick=()=>{
   b.title=paused?'Resume animation':'Pause animation'
   b.setAttribute('aria-label',b.title)
   b.innerHTML=paused?play:'<span></span>'
-  project(steps[index],phase,variant,paused)
+  project.show({step:steps[index],phase,variant,index,paused})
 }
 $('#prev').onclick=()=>jump(index-1)
 $('#next').onclick=()=>jump((index+1)%steps.length)

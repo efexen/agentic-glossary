@@ -1,17 +1,21 @@
 import { pixels, seed, gold, pink, ice, cream, mint } from './pixels.js'
 
-// The city is a separate, still layer. Don't repaint windows on animation ticks.
-export function skyline(canvas) {
-  const small = canvas.clientWidth < 861
-  const unit = Math.max(2,Math.round(canvas.clientWidth/550))
-  const w = canvas.width = Math.round(canvas.clientWidth/unit)
-  const h = canvas.height = Math.round(canvas.clientHeight/unit)
-  if (!w || !h) return
-  const { ctx, rect, oval, glow, star, line, poly } = pixels(canvas)
+// Paint the districts only on arrival or resize. Keep the windows separate
+// from the moon so that near roofs can travel faster than distant lights.
+function districtLayers(w,h,small,district) {
+  const layers=[]
+  function layer() {
+    const canvas=document.createElement('canvas')
+    canvas.width=w
+    canvas.height=h
+    layers.push(canvas)
+    return pixels(canvas)
+  }
+  let { ctx, rect, oval, glow, star, line, poly } = layer()
   const sky = ctx.createLinearGradient(0,0,0,h)
   ;['#10102a','#191743','#393074','#83589f','#282557'].forEach((color,i)=>sky.addColorStop(i/4,color))
   rect(0,0,w,h,sky)
-  const district=Number(canvas.dataset.act)
+
   const random = seed(1042+district)
   const left = small ? 0 : Math.floor(w*.39)
   const moonX = Math.round(w*(small ? .88 : .925)), moonY = Math.round(h*(small ? .077 : .144))
@@ -64,6 +68,7 @@ export function skyline(canvas) {
       x+=width+random(4)
     }
   }
+  ;({rect,oval,line,poly}=layer())
   row(.71,.24,7,17,'#514382','#443977',['#aa6695','#675790','#675790'])
   // Landmarks behind the neighbouring roofs, at the edge of the stage.
   const wall='#2e285a', trim='#7866a4'
@@ -103,8 +108,11 @@ export function skyline(canvas) {
       }
     }
   }
+  ;({rect,line}=layer())
   row(.84,.28,13,26,'#312964','#272258',['#dd8b9d','#5d508a','#7f659e','#7665ac'])
+  ;({rect,line}=layer())
   row(1,.37,18,35,'#19183e','#12112e',[mint,gold,'#534995','#403980','#423881','#443779'])
+  ;({ctx,rect}=layer())
   const veil = ctx.createLinearGradient(0,0,w,0)
   veil.addColorStop(0,'#10102aec')
   veil.addColorStop(.33,'#11112bd4')
@@ -117,4 +125,51 @@ export function skyline(canvas) {
   fade.addColorStop(.65,'#10102a00')
   fade.addColorStop(small ? .96 : 1,'#10102a')
   rect(0,0,w,h,fade)
+  return layers
+}
+
+export function skyline(canvas) {
+  const ctx=canvas.getContext('2d')
+  let district,current,previous
+  function size() {
+    const unit=Math.max(2,Math.round(canvas.clientWidth/550))
+    const w=Math.round(canvas.clientWidth/unit), h=Math.round(canvas.clientHeight/unit)
+    if (!district || !w || !h || (current && w===canvas.width && h===canvas.height)) return
+    canvas.width=w
+    canvas.height=h
+    current=districtLayers(w,h,canvas.clientWidth<861,district)
+    previous=null
+    paint(1)
+  }
+  function paint(t,dir=1) {
+    if (!current) return
+    if (!previous || t===1) {
+      for (const layer of current) ctx.drawImage(layer,0,0)
+      previous=null
+      return
+    }
+    ctx.drawImage(previous[0],0,0)
+    ctx.globalAlpha=t
+    ctx.drawImage(current[0],0,0)
+    for (let i=1;i<=3;i++) {
+      const distance=dir*canvas.width*.042*i
+      ctx.globalAlpha=1-t
+      ctx.drawImage(previous[i],Math.round(-distance*t),0)
+      ctx.globalAlpha=t
+      ctx.drawImage(current[i],Math.round(distance*(1-t)),0)
+    }
+    ctx.globalAlpha=1
+    ctx.drawImage(current[4],0,0)
+  }
+  new ResizeObserver(size).observe(canvas)
+  return {
+    select(act) {
+      if (district===act) return
+      district=act
+      if (!current) return size()
+      previous=current
+      current=districtLayers(canvas.width,canvas.height,canvas.clientWidth<861,act)
+    },
+    travel(t,dir) { if (previous) paint(t,dir) }
+  }
 }

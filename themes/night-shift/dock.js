@@ -101,12 +101,23 @@ export function dock(p,frame,act) {
 }
 
 // A conveyor with a visible direction even at frame zero. A held belt is dark.
-export function belt(p,points,frame,color=mint,held=false) {
+export function belt(p,points,frame,color=mint,held=false,reach=1) {
   const { rect, stroke, glow } = p
+  if (reach<1) {
+    const position=reach*(points.length-1), i=Math.floor(position)
+    const [x,y]=points[i], [u,v]=points[i+1]
+    points=[...points.slice(0,i+1),[Math.round(x+(u-x)*(position-i)),Math.round(y+(v-y)*(position-i))]]
+  }
   const path = n => points.map(([x,y])=>[x-n,y-n])
   stroke(path(5),ink,11)
   stroke(path(3),held?violet:sea,7)
   stroke(path(2),navy,5)
+  if (reach<1) {
+    const [x,y]=points.at(-1)
+    rect(x-3,y-3,7,7,held?blue:color)
+    rect(x-1,y-1,3,3,cream)
+    return
+  }
   for (let j=1;j<points.length;j++) {
     const [x,y]=points[j-1], [u,v]=points[j]
     const length = Math.hypot(u-x,v-y), dx=(u-x)/length, dy=(v-y)/length
