@@ -55,10 +55,11 @@ export function call() {
       path('M-62 62H62M-62 78H7','fine')+path('M19 78h14','hot')+text(0,193,'Text','name'))
 }
 export function workbench() {
-  return at(0,6,box(-366,-261,732,526,5,'linen'),1,-1.3)+
-    path('M-367 -264Q-84 -259 366 -265L369 259Q71 251 -369 259Z','sheet')+
-    box(-348,-185,696,302,3,'well')+ruler(-331,138,662)+
-    tape(-320,-233,-27)+tape(320,-233,31)
+  return at(0,6,box(-366,-247,732,512,5,'linen'),1,-1.3)+
+    path('M-367 -264Q-84 -259 323 -264L366 -222L369 259Q71 251 -369 259Z','sheet')+
+    path('M323 -264L366 -222L318 -215Z','shadow')+
+    path('M323 -264L366 -222Q344 -225 321 -220Q325 -241 323 -264Z','paper')+
+    box(-348,-185,696,302,3,'well')+ruler(-331,138,662)
 }
 export function casing(expandable=false) {
   const shell = box(-373,-262,750,548,19,'shadow')+box(-375,-276,750,553,18,'cloth')+

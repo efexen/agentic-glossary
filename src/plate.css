@@ -34,6 +34,8 @@
 #stage .pollen{fill:var(--straw);stroke:none}
 #stage .well{fill:var(--cream);stroke:var(--linen)}
 #stage .wood{fill:url(#grain);stroke:var(--bark)}
+#stage .cedar{fill:var(--cedar);stroke:var(--bark)}
+#stage .shaving{fill:var(--linen);stroke:none}
 #stage .linen{fill:var(--linen);stroke:var(--bark)}
 #stage .tape{fill:var(--straw);opacity:.68;stroke:none}
 #stage .cloth{fill:url(#weave);stroke:var(--forest)}
@@ -192,8 +194,9 @@
 #stage .plug{animation:dock 1.3s ease both}
 #stage .sift{animation:sift 3.6s ease infinite}
 #stage .lift{animation:lift 1.35s cubic-bezier(.25,.7,.22,1) both}
-#stage .press{animation:press 4s ease-in-out infinite}
-#stage .press.later{animation-delay:.55s}
+#stage .later{--strike:.55s}
+#stage .press{animation:press 4s ease-in-out var(--strike,0s) both}
+#stage .impression{animation:imprint 4s linear var(--strike,0s) both}
 .finding{opacity:0;transform:translate(410px,-115px) scale(.7);transition:transform 1.18s cubic-bezier(.3,0,.18,1),opacity .25s}
 .tall .finding{transform:translate(210px,-115px) scale(.7)}
 .active .finding{opacity:1;transform:translateX(-190px)}
@@ -214,13 +217,14 @@
 @keyframes hop{0%,15%{opacity:0}28%{opacity:1}55%{transform:translateY(-14px) rotate(-11deg)}76%{transform:rotate(12deg) scaleY(.78)}90%{transform:translateY(-8px)}}
 @keyframes sprout{0%{transform:scale(0)}57%{transform:scale(1.09) rotate(9deg)}80%{transform:rotate(-6deg)}}
 /* Only the failed retry keeps looping. A loaded file or assembled call rests. */
-#stage:not([data-view=loops]) :is(.shuttle,.sift,.press,.scan){animation-iteration-count:1;animation-fill-mode:both}
+#stage:not([data-view=loops]) :is(.shuttle,.sift,.scan){animation-iteration-count:1;animation-fill-mode:both}
 #stage[data-view=graph]:not(.active) :is(.top-bolt,.bolt){animation-iteration-count:1;animation-fill-mode:both}
 @keyframes swing{0%,32%{transform:rotate(-107deg)}80%{transform:rotate(9deg)}}
 @keyframes dock{0%,30%{transform:translateX(-16px)}75%{transform:translateX(6px)}}
-@keyframes sift{0%,15%{transform:translateY(-139px)}60%,100%{transform:none}}
+@keyframes sift{0%,15%{transform:translateY(-154px)}60%,100%{transform:none}}
 @keyframes lift{0%,25%{transform:translateY(170px)}}
-@keyframes press{0%,21%,32%,100%{transform:none}26%{transform:translateY(54px)}}
+@keyframes press{0%,21%,34%,100%{transform:none}26%,28%{transform:translateY(76px)}}
+@keyframes imprint{0%,25%{opacity:0}26%,100%{opacity:1}}
 
 @keyframes load{from{opacity:0;transform:translateX(-20px)}}
 

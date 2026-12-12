@@ -1,4 +1,14 @@
-# astra/demo — private review
+# astra/demo — review
+
+## Owner asset polish · from 689cef3
+
+The reader shows Context engineering at 16/24, not Graph. Its barcode strip is now a folded excerpt carrying the same ink marks as the contract through a pleated paper filter. The literal stamps are on 14/24, Hooks: fluted cedar grips now leave distinct Format and Scan prints on contact. On 02/03 the shared workbench has one turned corner instead of two strips of tape, including at miniature scale. On 24 three cut-paper profiles keep their sign-off beats and regroup on policy. No changes to the score, copy, camera, eval fan, bird, shoot, beetle, Ville link or relative Vite base.
+
+`npm run build` passed (Vite 8.4.2, 115 modules, 78 ms; JS 161.90 kB / 56.97 gzip, CSS 24.04 kB / 7.10 gzip). Preview root and both bundles returned HTTP 200. Reviewed inline Chromium captures at 1440×900 and emulated 390×844; checked the two strikes, moving excerpt, trace, prefix edit/restore and factory switch, including touch targets. At 375×667 with reduced motion, all five stops reported zero animations and showed the completed marks. No physical Safari check.
+
+Local only: `.local/asset-polish-after/details.png` pairs the desktop views. In that directory, `02-context.png`, `02-trace.png`, `03-caching.png`, `03-edited.png`, `14-hooks.png`, `16-curation.png`, `24-approvals.png` and `24-policy.png` each have a `phone-` counterpart. `14-hooks-strike.png` samples the second press at 1.63 s.
+
+From the repo root: `npm run build && npm run preview` (if already serving, just rebuild and reload). Open http://127.0.0.1:4173/#curation and back up twice for Hooks. Owner check: do the three silhouettes still read as the same people on the island on a real phone? Publishing stays with Betty.
 
 ## Field notebook · continued from c691135
 

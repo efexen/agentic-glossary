@@ -1,4 +1,4 @@
-import { at, bars, box, casing, cassette, chevron, circle, gate, gauge, group, path, rail, repeat, ruler, rosette, tally, tape, text, workbench } from './ink.js'
+import { at, box, casing, cassette, chevron, circle, gate, gauge, group, path, rail, repeat, ruler, rosette, tally, tape, text, workbench } from './ink.js'
 import { file, lines } from './bench.js'
 
 // The local machine stays on stage. Each fitting either touches a port or
@@ -71,13 +71,27 @@ function delegates() {
     group('finding',box(-97,204,194,65,4,'teal')+text(0,245,'2 senders','reverse')+
       at(58,204,`<g transform="scale(-1 1)">${group('passenger',wren())}</g>`,.86))
 }
+// Flutes cut into a single cedar grip. Let the shoulder flare into the foot.
+function handStamp(ink) {
+  return path('M-34 -54C20 -95 -61 -94 -47 -130Q-42 -145 -23 -146Q0 -161 23 -146Q42 -145 47 -130C61 -94 -20 -95 34 -54Z','cedar')+
+    path('M-23 -146C-49 -115 -9 -104 -9 -82Q-9 -67 -22 -57L-12 -57C12 -93 -32 -123 -8 -152Z','shaving')+
+    path('M23 -146C53 -112 -11 -99 21 -57L34 -54C-20 -95 61 -94 47 -130Q42 -145 23 -146Z','shadow')+
+    path('M-23 -146C-49 -115 -9 -104 -9 -82M23 -146C53 -112 -11 -99 21 -57M5 -145Q14 -128 5 -103','fine')+
+    path('M-36 -134Q-41 -126 -36 -117','rim')+
+    path('M-38 -49Q-38 -62 -26 -62H26Q38 -62 38 -49Z','linen')+
+    box(-67,-26,134,16,3,ink)+
+    path('M-75 -24V-40Q-75 -51 -63 -51H63Q75 -51 75 -40V-24Z','wood')+
+    path('M-75 -33H75V-24H-75Z','shadow')+path('M-66 -43H59','rim')
+}
 function hooks() {
-  const press = (x,name,label,phase) => at(x,0,text(0,-185,name)+
-    group(`press ${phase}`,path('M-33 -45C17 -95 -66 -101 -34 -141Q0 -168 34 -141C66 -101 -17 -95 33 -45Z','wood')+
-      box(-74,-51,148,31,5,'wood')+box(-69,-21,138,11,2,'teal'))+
-    at(0,61,box(-82,-18,164,44,2,'sheet')+path('M-57 4H57','cool dashed'),1,x<0?4:-4)+text(0,166,label,'name'))
+  const format = path('M-49 -11H34M-36 0H49M-49 11H6','hot')
+  const scan = path('M-39 -12H-51V12H-39M39 -12H51V12H39M-27 -9V9M-10 -9V9M4 -9V9M11 -9V9M27 -9V9','cool')+
+    path('M-21 -10H-15V10H-21ZM16 -10H22V10H16Z','teal')
+  const press = (x,name,label,ink,mark) => at(x,0,text(0,-185,name)+
+    group(x>0?'later':'',at(0,66,box(-86,-23,172,53,2,'shadow')+box(-87,-26,174,52,2,'sheet')+
+      group('impression',mark),1,x<0?4:-4)+group('press',handStamp(ink)))+text(0,166,label,'name'))
   return rail('M-314 21H314')+chevron(-270,21)+chevron(0,21)+chevron(270,21)+
-    press(-161,'After edit','Format','')+press(161,'Before commit','Scan','later')
+    press(-161,'After edit','Format','pine',format)+press(161,'Before commit','Scan','teal',scan)
 }
 function engineering() {
   const clamp = (x,y,angle) => at(x,y,group('place',path('M-65 -53H65L54 9Q0 -5 -54 9Z','wash')+
@@ -87,10 +101,22 @@ function engineering() {
     text(-317,8,'Hooks','cool')+text(322,8,'Policy','cool')
 }
 function curation() {
+  // The folds narrow from a broad rim to the width of one selected passage.
+  const pleat = path('M-339 -46Q-219 -50 -146 -38','cool')+
+    path('M-159 -41Q-137 -59 -103 -47L-35 7Q-90 2 -159 -41Z','wash')+
+    path('M-117 -45Q-96 -64 -61 -50L-24 8L-41 6Z','linen')+
+    path('M-78 -49Q-54 -68 -18 -51L-9 10L-30 7Z','bud')+
+    path('M-140 -43L-81 -13M-96 -47L-53 -9M-55 -49L-31 -12','fine')
+  const passage = path('M-40 -6H-21M-13 -6H35','hot')+path('M-40 5H15','cool')
+  const slip = 'M-52 -17H52V5L40 17H-52Z'
+  const excerpt = at(2,4,path(slip,'shadow'))+path(slip,'sheet')+path('M40 17V5H52Z','linen')+passage
   return text(-262,-250,'Files')+text(0,-250,'Contract','cool')+text(262,-250,'Traces')+
     at(-255,-146,file(-14,0,-12)+file(10,0,4),.73)+at(255,-146,file(15,0,12)+file(-10,0,-4),.73)+
-    at(0,-149,file(0,0),.8)+path('M-340 -42H-110L-60 0H60L110 -42H340','cool')+
-    group('sift',box(-79,-13,158,27,4,'wash')+bars(-61,-8,122,17))+text(236,3,'Excerpt','cool')
+    at(0,-149,file(0,0),.8)+at(0,-139,box(-50,-20,100,37,1,'ivory')+passage)+
+    pleat+`<g transform="scale(-1 1)">${pleat}</g>`+
+    path('M-34 -51Q0 -71 34 -51L12 10H-12Z','paper')+path('M0 -54V-12','fine')+
+    group('sift',at(0,15,excerpt))+
+    path('M67 8L118 -2H164','fine')+text(236,6,'Excerpt','cool')
 }
 function plans() {
   return rail('M145 0H42')+chevron(56,0,180)+text(-175,211,'New session','name')+

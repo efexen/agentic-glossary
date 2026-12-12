@@ -130,14 +130,22 @@ export function observe() {
     path('M-50 54H9','fine')+label('Observe')
 }
 
-// Keep the three portraits recognisable when they move inland together.
+// Paper-cut profiles. Keep the outline legible even where the cameos overlap.
 export function operator(index) {
-  const hair = [circle(-14,-13,8,'ink')+path('M-16 -2Q-22 -24 1 -23L13 -12Q-8 -15 -12 3Z','ink'),
-    path('M-16 -4Q-19 -27 8 -21L17 -12H-3L-10 1Z','ink')+path('M0 -8H12V-2H4Z','fine'),
-    path('M-20 7Q-23 -28 5 -20L13 -13Q1 -17 -3 -7L-7 10Z','ink')]
-  return circle(1,3,34,'shadow')+circle(0,0,33,'sheet')+circle(0,0,29,'wash')+
-    path('M-20 18Q-5 12 -9 0Q-16 -19 -2 -20Q10 -21 10 -10L16 -2L11 0Q12 8 7 7L3 7Q2 12 20 18Q2 37 -20 18Z','linen')+
-    hair[index]+path('M-21 18L-9 10Q0 16 6 11L20 18Q2 38 -21 18Z',index===1?'teal':'pine')
+  const profiles = [
+    // High knot and a long sweep down to the nape.
+    path('M-11 12C-2 6 -9 2 -13 -4Q-17 -9 -14 -15C-24 -17 -18 -30 -9 -23L-7 -20C3 -25 13 -19 12 -10L16 -4L12 -3L11 0Q12 5 7 5L3 5Q2 10 8 14Z','solid')+
+      path('M-12 -14Q-6 -22 4 -18Q-5 -19 -12 -14Z','ivory'),
+    // Short curls.
+    path('M-12 12Q-5 6 -11 -2Q-16 -3 -15 -8Q-20 -12 -15 -15Q-15 -21 -9 -20Q-6 -25 0 -22Q6 -25 9 -20Q16 -20 14 -14L11 -13L12 -9L17 -3L13 -2L12 2Q12 6 8 6L3 6Q3 10 8 14Z','solid')+
+      path('M-13 -12Q-14 -18 -8 -17Q-5 -22 1 -18Q-5 -19 -7 -15Q-11 -16 -13 -12Z','ivory'),
+    // A bob, turned out just above the collar.
+    path('M-20 7C-13 1 -22 -18 -5 -22Q11 -26 16 -11L11 -11Q11 -8 16 -4L12 -3Q12 0 11 1Q11 6 6 5L3 5Q2 10 8 14L-11 13L-7 9Q-14 10 -20 7Z','solid')+
+      path('M5 -19C-9 -18 -8 0 -15 4C-10 -3 -12 -20 5 -19Z','ivory')
+  ]
+  return circle(1,3,33,'shadow')+circle(0,0,32,'sheet')+profiles[index]+
+    path('M-22 18Q-19 14 -10 10Q-2 15 6 11Q16 12 22 18A28.5 28.5 0 0 1 -22 18Z',['pine','teal','moss'][index])+
+    path('M-10 10Q-2 15 6 11','vein')
 }
 export function control() {
   return group('initial',text(0,13,'People approve changes','name')+
