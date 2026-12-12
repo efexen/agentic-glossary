@@ -68,6 +68,7 @@ $('#case-name').textContent=title
 $('main').hidden=false
 history.scrollRestoration='manual'
 const project=projection($('#scene'),$('#sky'))
+const labelsOnDeck=document.querySelectorAll('.tags span')
 
 let index=-1, phase=0, variant=0, paused=false
 function button(label,select) {
@@ -76,23 +77,25 @@ function button(label,select) {
   b.onclick=select
   return b
 }
-function show(before) {
+function show(before,demo=false) {
   const step=steps[index]
   const pattern=step.patterns?.[variant]
   const { labels, outcome, action }=legend(step,phase,variant)
   $('#story').textContent=pattern?.example || step.story
   $('#outcome').textContent=outcome
   $('#scene').setAttribute('aria-label',`Illustration: ${labels.join(' · ')}. ${outcome}`)
-  document.querySelectorAll('.tags span').forEach((node,i)=>node.textContent=labels[i])
+  labelsOnDeck.forEach((node,i)=>node.textContent=labels[i])
   $('#action').hidden=!action
   $('#action span').textContent=action
   $('#variant').hidden=!(step.id==='permissions' || (pattern && !variant))
   $('#variant').textContent=pattern ? (phase===2?'Compare success':'Try a stuck run') : (phase===2?'Test mail ban':'Try low risk')
   document.querySelectorAll('#patterns button').forEach((b,i)=>b.setAttribute('aria-pressed',i===variant))
-  project.show({step,phase,variant,index,paused},before)
+  project.show({step,phase,variant,index,paused},before,demo)
 }
 function jump(i) {
   if (dialog.open) dialog.close()
+  // Scroll is a reading position, not part of the lift's travel distance.
+  window.scrollTo(0,0)
   const before=index>=0 && project.snapshot()
   index=Math.max(0,Math.min(steps.length-1,i))
   phase=variant=0
@@ -121,7 +124,6 @@ function jump(i) {
     phase=0
     show(start)
   })))
-  window.scrollTo(0,0)
   show(before)
 }
 for (const act of acts) {
@@ -139,11 +141,11 @@ for (const act of acts) {
 }
 $('#action').onclick=()=>{
   phase=nextPhase(steps[index],phase)
-  show()
+  show(project.snapshot(),true)
 }
 $('#variant').onclick=()=>{
   phase=phase===2 ? (steps[index].patterns?1:3) : 2
-  show()
+  show(project.snapshot(),true)
 }
 $('#pause').onclick=()=>{
   paused=!paused

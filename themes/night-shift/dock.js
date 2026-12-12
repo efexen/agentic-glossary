@@ -1,9 +1,10 @@
 import { ink, navy, violet, blue, lilac, ice, cream, gold, mint, sea, pink, red, orange, seed, pixels } from './pixels.js'
 
 // The cutaway roof has a different illuminated fascia in each district.
+const accents=[mint,gold,pink,'#99caff','#be9eff',orange]
 function platform(p,act,on) {
   const { rect, poly, stroke, line, cut, glow, oval, ctx } = p
-  const tint = [mint,gold,pink,'#99caff','#be9eff',orange][act-1]
+  const tint=accents[act-1]
   const outline = [[8,108],[98,63],[222,63],[312,108],[312,115],[190,176],[130,176],[8,115],[8,108]]
   const layer = (z,c) => poly(outline.map(([x,y])=>[x,y+z]),c)
   glow(160,118,102,'#9680ff77')
@@ -94,8 +95,7 @@ function platform(p,act,on) {
 // Camera moves run at display cadence. Don't rasterize the whole tiled floor
 // at that rate: only the two beacon states differ within a district.
 const roofs=new Map()
-export function dock({ctx,oval,star},frame,act) {
-  const on=frame%24<18
+function roof(act,on) {
   const key=`${act}:${on}`
   if (!roofs.has(key)) {
     const layer=document.createElement('canvas')
@@ -104,7 +104,34 @@ export function dock({ctx,oval,star},frame,act) {
     platform(pixels(layer),act,on)
     roofs.set(key,layer)
   }
-  ctx.drawImage(roofs.get(key),0,0)
+  return roofs.get(key)
+}
+
+// During a change of district the route light travels along the copper
+// edge of the roof, relighting its windows and the act counter as it passes.
+function relay({ctx,rect,glow,star},on,{from,to,t}) {
+  const dir=Math.sign(to-from), tip=Math.round(346*(dir>0?t:1-t))-(dir<0?26:0)
+  const edge=Math.min(320,Math.max(0,tip))
+  const old=roof(from,on), next=roof(to,on)
+  const left=dir>0?next:old, right=dir>0?old:next
+  if (edge>0) ctx.drawImage(left,0,0,edge,204,0,0,edge,204)
+  if (edge<320) ctx.drawImage(right,edge,0,320-edge,204,edge,0,320-edge,204)
+  for (let i=26;i>=0;i--) {
+    const x=tip-i*dir
+    if (x<9 || x>310) continue
+    const y=175-Math.max(0,Math.abs(x-160)-30)*.5
+    if (!i) {
+      glow(x,y,13,'#ffe8aa99')
+      star(x,y,4,cream)
+    } else if (i<14 || i%4<2) rect(x,y,2,i<10?3:2,i<8?cream:accents[to-1])
+  }
+}
+
+export function dock(p,frame,act,transfer) {
+  const {ctx,oval,star}=p
+  const on=frame%24<18
+  if (transfer) relay(p,on,transfer)
+  else ctx.drawImage(roof(act,on),0,0)
   for (let j=0;j<3;j++) {
     const n=(frame+8*j)%26
     const x = 212+Math.round(Math.sin(n*.27)*3)

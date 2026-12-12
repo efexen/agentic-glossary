@@ -30,7 +30,11 @@ function pairs(before,after) {
 }
 
 function glide(a,b,t,move) {
-  const u=ease(.06,.91,t), arc=4*u*(1-u)
+  // Clear the middle track just ahead of the CRT. On the return trip
+  // the server waits for the model to move out of its berth.
+  const shuttle=move==='shuttle' && a.type==='server'
+  const u=shuttle ? (a.x<b.x?ease(0,.78,t):ease(.22,1,t)) : ease(.06,.91,t)
+  const arc=4*u*(1-u)
   const piece={...(u<.5?a:b),
     x:roundMix(a.x,b.x,u), y:roundMix(a.y,b.y,u),
     scale:mix(a.scale,b.scale,u), lift:mix(a.lift,1,u)
@@ -42,7 +46,7 @@ function glide(a,b,t,move) {
     piece.y+=Math.round(16*arc-5*Math.abs(Math.sin(2*Math.PI*u)))
     piece.scale*=1-.12*arc
   } else if (piece.type==='page' && across>40) {
-    piece.y+=Math.round(37*arc)
+    piece.y+=Math.round((move==='release'?42:32)*arc)
     piece.scale*=1-.26*arc
   } else if (piece.type==='terminal' && across>10) {
     piece.y-=Math.round(14*arc)
@@ -53,6 +57,11 @@ function glide(a,b,t,move) {
     piece.scale+=.13*arc
   }
   if (piece.type==='terminal' && move==='orbit') piece.scale*=1-.3*arc
+  if (piece.type==='gate' && move==='controls') {
+    // The monitor reports first; only then can the join open.
+    const opening=b.value?ease(.49,.95,t):ease(.04,.48,t)
+    piece.value=mix(Number(a.value),Number(b.value),opening)
+  }
   if (piece.type==='page' && move==='shelf' && a.value!==b.value) piece.y-=Math.round(9*arc)
   if (piece.type==='bank' && a.value.id!==b.value.id) {
     piece.value={...b.value,prior:a.value,scan:ease(.13,.7,t),reverse:b.value.id==='context'}
@@ -88,8 +97,9 @@ function exchange(piece,t,move,dir) {
     item.lift=piece.lift*ease(.43,.82,t)
   }
   if (key.startsWith('page:file')) {
-    item.x=roundMix(160,piece.x,ease(.42,.93,t))
-    item.lift=piece.lift*ease(.24,.74,t)
+    const delay=move==='fan'?Math.abs(piece.x-160)/500:0
+    item.x=roundMix(160,piece.x,ease(.36+delay,.9+delay,t))
+    item.lift=piece.lift*ease(.21+delay,.71+delay,t)
   }
   if (type==='server' && move==='wide') item.x=roundMix(160,piece.x,ease(.21,.89,t))
   return item
@@ -135,7 +145,8 @@ export function switchyard(from,to,distance) {
     const depth=piece=>piece.type==='envelope'?200:piece.y
     pieces.sort((a,b)=>depth(a)-depth(b))
     const rails=belts.map(([a,b])=>reroute(a,b,t,move)).filter(rail=>rail.reach>0)
-    return {step:t<.5?from.step:to.step,pieces,rails}
+    const transfer=district && {from:from.step.act,to:to.step.act,t:ease(.02,.96,t)}
+    return {step:t<.5?from.step:to.step,pieces,rails,transfer}
   }
   return {duration,dir,pull,at}
 }

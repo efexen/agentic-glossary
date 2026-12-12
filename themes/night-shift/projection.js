@@ -3,79 +3,109 @@ import { skyline } from './sky.js'
 import { layout, paint } from './scenes.js'
 import { ease, switchyard } from './switchyard.js'
 
+// Swapping an instrument or throwing a switch uses the short lift. The
+// other demonstrations have their own steps (parcels, trace, clock, etc.).
+const switches=new Set(['definitions','sandbox','hooks','loops','verification','graph','upstream','downstream','factories'])
+
 // The canvas changes position as the heading wraps on a phone, or the row
 // of loop controls appears. Start the new layout at its last *screen* position.
 function camera(canvas,sky) {
   const picture=canvas.parentElement
-  const tags=[...picture.querySelectorAll('.tags span')]
+  const rack=picture.querySelector('.tags')
+  const tags=[...rack.children]
+  let departing
   const intro=document.querySelector('.intro'), story=document.querySelector('.case')
-  const anchors=[sky,intro,story]
   const gloss=document.querySelector('#gloss'), controls=document.querySelector('figcaption')
+  const anchors=[sky,intro,story,controls]
+  const header=document.querySelector('header')
   const route=document.querySelector('#route')
   const rect=el=>el.getBoundingClientRect()
   const selected=()=>route.querySelector('[aria-current=step]')
   const mid=r=>r.top+r.height/2
   function snapshot() {
     return {
-      roof:rect(picture), tops:anchors.map(el=>rect(el).top), labels:tags.map(el=>el.textContent),
+      roof:rect(picture), tops:anchors.map(el=>rect(el).top),
+      labels:tags.map(el=>({name:el.textContent,opacity:Number(el.style.opacity||1),box:rect(el)})),
       stop:selected() && rect(selected()).x+(parseFloat(route.style.getPropertyValue('--transfer'))||0)
     }
   }
   function reset() {
+    departing?.remove()
+    departing=null
     picture.style.transform=''
     for (const el of anchors) el.style.transform=''
     for (const tag of tags) {
       tag.style.opacity=''
       tag.style.translate=''
     }
-    picture.style.clipPath=''
     intro.style.removeProperty('--ink-in')
     story.style.removeProperty('--ink-in')
     route.style.removeProperty('--transfer')
   }
   function frame(before,{dir,pull},navigation) {
-    reset()
     const after=snapshot()
     const scale=before.roof.width/after.roof.width
-    const offset=mid(before.roof)-mid(after.roof)
+    let offset=mid(before.roof)-mid(after.roof)
     const dy=before.tops.map((top,i)=>top-after.tops[i])
-    const pins=tags.map(tag=>before.labels.indexOf(tag.textContent))
-    // The heading and district stamp are one unit. Never push a longer
-    // definition into the case or let the roof obscure newly available keys.
-    const mobile=rect(gloss).bottom<=after.roof.top
-    const clearance=rect(controls).top-after.roof.bottom
-    if (mobile) {
-      dy[1]=Math.min(dy[1],before.roof.top-rect(gloss).bottom-4)
-      dy[2]=Math.max(dy[2],rect(controls).bottom-rect(story).top+4)
-    } else dy[1]=Math.min(dy[1],before.tops[2]-rect(gloss).bottom-8)
+    // Preserve the whole ledge, even as the trigger strip appears on a phone.
+    // Controls follow the floor, not its zoom. Neither is ever disabled.
+    const phone=rect(gloss).bottom<=after.roof.top
+    const limit=(phone?before.roof.top:before.tops[2])-rect(gloss).bottom-8
+    dy[1]=Math.max(rect(header).bottom+8-after.tops[1],Math.min(dy[1],limit))
+    if (phone) {
+      const room=Math.max(0,dy[1]-limit)
+      offset+=room
+      dy[0]+=room
+      dy[3]+=room
+      dy[2]=Math.max(dy[2],rect(controls).bottom+dy[3]-rect(story).top+8)
+    } else dy[2]=Math.max(dy[2],rect(gloss).bottom+dy[1]-rect(story).top+8)
+    const pins=after.labels.map(tag=>before.labels.find(old=>old.name===tag.name))
+    // Only the paint layer has old names. The accessible description and
+    // controls already describe the destination when the command returns.
+    if (navigation) {
+      departing=rack.cloneNode(true)
+      departing.classList.add('departing')
+      before.labels.forEach((old,i)=>{
+        const tag=departing.children[i]
+        tag.textContent=old.name
+        if (pins.includes(old) || old.opacity<1) tag.hidden=true
+      })
+      picture.append(departing)
+    }
     return t=>{
       const travel=ease(0,1,t), lift=Math.sin(Math.PI*travel)*pull
       const settle=1-ease(0,.84,t)
       const k=1+(scale-1)*settle-lift
       const y=Math.round(offset*settle+dir*lift*after.roof.height*.25)
       picture.style.transform=`translateY(${y}px) scale(${k})`
-      const overlap=y+(k-1)*after.roof.height/2-clearance
-      picture.style.clipPath=overlap>0?`inset(-10% -10% ${Math.ceil(overlap/k)}px)`:''
       anchors.forEach((el,i)=>{
         if (dy[i]) el.style.transform=`translateY(${Math.round(dy[i]*settle)}px)`
       })
       if (navigation) {
         intro.style.setProperty('--ink-in',.56+.44*ease(0,.27,t))
         story.style.setProperty('--ink-in',.5+.5*ease(.04,.36,t))
+        const out=ease(0,.24,t)
+        if (out===1) departing.remove()
+        else {
+          departing.style.opacity=1-out
+          departing.style.translate=`0 ${Math.round(12*out)}px`
+        }
       }
       // A travelling nameplate follows its machine (e.g. Model); only
       // genuinely new legends pin down, in the order the lifts reach deck.
       pins.forEach((from,i)=>{
         const tag=tags[i]
-        if (from===i) return
-        if (from<0) {
+        if (!from) {
           const delay=.5+(i-1)*dir*.08, u=ease(delay,delay+.31,t)
           tag.style.opacity=u
           tag.style.translate=`0 ${Math.round((u-1)*8)}px`
         } else {
           const u=1-ease(.06,.91,t)
-          const rise=(Number(i===1)-Number(from===1))*.14
-          tag.style.translate=`${Math.round((from-i)*.32*after.roof.width*u)}px ${Math.round(rise*after.roof.height*u)}px`
+          const to=after.labels[i].box
+          const dx=(from.box.x+from.box.width/2-before.roof.x)/scale-(to.x+to.width/2-after.roof.x)
+          const rise=(from.box.bottom-before.roof.top)/scale-(to.bottom-after.roof.top)
+          tag.style.translate=`${Math.round(dx*u)}px ${Math.round(rise*u)}px`
+          tag.style.opacity=1-(1-from.opacity)*u
         }
       })
       if (before.stop!=null && after.stop!=null) route.style.setProperty('--transfer',`${Math.round((before.stop-after.stop)*(1-travel))}px`)
@@ -98,7 +128,7 @@ export function projection(canvas,sky) {
     clearInterval(idle)
     view.reset()
   }
-  // Ambient animation and in-lesson actions keep their original ten-frame
+  // Ambient animation and stepped examples keep their original ten-frame
   // cadence. Neither dictates how quickly a navigation can finish.
   function settle(demo=false) {
     stop()
@@ -117,19 +147,17 @@ export function projection(canvas,sky) {
       } else paint(p,live,frame)
     },100)
   }
-  function show(next,before) {
+  function show(next,before,demo=false) {
     const old=state
     state=next
     const {step,phase,variant,index}=next
     const distance=old?index-old.index:0
-    const demo=old?.step===step && old.phase!==phase && !before
-    const exchange=old?.step===step && (old.variant!==variant || (demo && step.id==='factories'))
+    const exchange=old?.step===step && (old.variant!==variant || (demo && switches.has(step.id)))
     city.select(step.act)
     if (!old || !moving() || (!distance && !exchange)) return settle(demo)
-    const picture=before || view.snapshot()
     stop()
     const journey=switchyard(live,layout(step,phase,variant),distance)
-    const move=view.frame(picture,journey,!!distance)
+    const move=view.frame(before,journey,!!distance)
     const start=performance.now(), origin=frame
     function advance() {
       const elapsed=performance.now()-start

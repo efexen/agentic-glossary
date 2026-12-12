@@ -359,7 +359,7 @@ function liftThrough(p,sprites,piece) {
 
 export function paint(p,plan,frame) {
   p.ctx.clearRect(0,0,320,204)
-  dock(p,frame,plan.step.act)
+  dock(p,frame,plan.step.act,plan.transfer)
   for (const {points,color,held,reach} of plan.rails) belt(p,points,frame,color,held,reach)
   const sprites=equipment(p,frame)
   for (const piece of plan.pieces) {

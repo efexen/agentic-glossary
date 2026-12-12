@@ -114,6 +114,7 @@ figure { --height: calc(91svh - var(--bar) - var(--foot) - 116px); min-width: 0 
 figure:has(#patterns:not([hidden])) { --height: calc(91svh - var(--bar) - var(--foot) - 168px) }
 .picture { width: min(100%, max(455px, var(--height) * 1.5686)); position: relative; margin: 0 auto; container-type: inline-size; touch-action: pan-y pinch-zoom }
 #scene { height: auto; filter: drop-shadow(0 13px 12px #09081e66) }
+.tags.departing { position: absolute; inset: 0; pointer-events: none }
 .tags span {
   --pin: #b4adfd;
   position: absolute;

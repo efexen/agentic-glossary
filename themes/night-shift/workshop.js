@@ -247,7 +247,8 @@ export function workshop(p,frame) {
     rect(-17,-41,30,4,ink)
     rect(-16,-41,28,2,gold)
   }
-  function gate(open) {
+  function gate(position) {
+    const open=Number(position)===1
     foot(24,open?mint:red)
     rect(-21,-46,13,36,ink)
     rect(-19,-44,9,31,blue)
@@ -256,9 +257,17 @@ export function workshop(p,frame) {
     oval(-15,-42,6,6,open?mint:red)
     glow(-15,-42,12,open?'#58ffdd66':'#ff2d6288')
     rect(-14,-25,40,10,ink)
-    if (!open) {
+    if (!position) {
       rect(-11,-23,33,6,cream)
       for (let j=0;j<4;j++) line(-7+j*8,-23,-11+j*8,-19,red,2)
+    } else if (!open) {
+      // Swing the striped boom about its pin. The lamp stays red until clear.
+      const angle=position*.87, dx=Math.cos(angle), dy=-Math.sin(angle)
+      const point=(r,h)=>[-14+r*dx-h*dy,-20+r*dy+h*dx]
+      rect(-14,-26,39,12,navy)
+      line(...point(3,-5),...point(35,-5),ink,10)
+      line(...point(3,-3),...point(34,-3),cream,6)
+      for (let j=0;j<4;j++) line(...point(7+j*8,-3),...point(4+j*8,1),red,2)
     } else {
       rect(-14,-26,39,12,navy)
       line(-10,-23,12,-50,ink,10)
