@@ -130,7 +130,7 @@ function districtLayers(w,h,small,district) {
 
 export function skyline(canvas) {
   const ctx=canvas.getContext('2d')
-  let district,current,previous
+  let district,current,previous,interrupted
   function size() {
     const unit=Math.max(2,Math.round(canvas.clientWidth/550))
     const w=Math.round(canvas.clientWidth/unit), h=Math.round(canvas.clientHeight/unit)
@@ -138,14 +138,13 @@ export function skyline(canvas) {
     canvas.width=w
     canvas.height=h
     current=districtLayers(w,h,canvas.clientWidth<861,district)
-    previous=null
     paint(1)
   }
   function paint(t,dir=1) {
     if (!current) return
     if (!previous || t===1) {
       for (const layer of current) ctx.drawImage(layer,0,0)
-      previous=null
+      interrupted=previous=null
       return
     }
     ctx.drawImage(previous[0],0,0)
@@ -160,10 +159,21 @@ export function skyline(canvas) {
     }
     ctx.globalAlpha=1
     ctx.drawImage(current[4],0,0)
+    if (interrupted) {
+      ctx.globalAlpha=1-t
+      ctx.drawImage(interrupted,0,0)
+      ctx.globalAlpha=1
+    }
   }
   new ResizeObserver(size).observe(canvas)
   return {
     select(act) {
+      // A second click partway through a district move starts with the
+      // actual horizon, not the previous district all over again.
+      if (previous) {
+        interrupted=canvas.cloneNode()
+        interrupted.getContext('2d').drawImage(canvas,0,0)
+      }
       if (district===act) return
       district=act
       if (!current) return size()

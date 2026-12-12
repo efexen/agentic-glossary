@@ -8,7 +8,9 @@ import { ease, switchyard } from './switchyard.js'
 function camera(canvas,sky) {
   const picture=canvas.parentElement
   const tags=[...picture.querySelectorAll('.tags span')]
-  const anchors=[sky,document.querySelector('.chapter'),document.querySelector('.case')]
+  const intro=document.querySelector('.intro'), story=document.querySelector('.case')
+  const anchors=[sky,intro,story]
+  const gloss=document.querySelector('#gloss'), controls=document.querySelector('figcaption')
   const route=document.querySelector('#route')
   const rect=el=>el.getBoundingClientRect()
   const selected=()=>route.querySelector('[aria-current=step]')
@@ -16,33 +18,67 @@ function camera(canvas,sky) {
   function snapshot() {
     return {
       roof:rect(picture), tops:anchors.map(el=>rect(el).top), labels:tags.map(el=>el.textContent),
-      stop:selected() && rect(selected())
+      stop:selected() && rect(selected()).x+(parseFloat(route.style.getPropertyValue('--transfer'))||0)
     }
   }
   function reset() {
     picture.style.transform=''
     for (const el of anchors) el.style.transform=''
-    for (const tag of tags) tag.style.opacity=''
+    for (const tag of tags) {
+      tag.style.opacity=''
+      tag.style.translate=''
+    }
+    picture.style.clipPath=''
+    intro.style.removeProperty('--ink-in')
+    story.style.removeProperty('--ink-in')
     route.style.removeProperty('--transfer')
   }
-  function frame(before,{dir,pull}) {
+  function frame(before,{dir,pull},navigation) {
     reset()
     const after=snapshot()
     const scale=before.roof.width/after.roof.width
     const offset=mid(before.roof)-mid(after.roof)
     const dy=before.tops.map((top,i)=>top-after.tops[i])
-    const pins=tags.filter((tag,i)=>before.labels[i]!==tag.textContent)
+    const pins=tags.map(tag=>before.labels.indexOf(tag.textContent))
+    // The heading and district stamp are one unit. Never push a longer
+    // definition into the case or let the roof obscure newly available keys.
+    const mobile=rect(gloss).bottom<=after.roof.top
+    const clearance=rect(controls).top-after.roof.bottom
+    if (mobile) {
+      dy[1]=Math.min(dy[1],before.roof.top-rect(gloss).bottom-4)
+      dy[2]=Math.max(dy[2],rect(controls).bottom-rect(story).top+4)
+    } else dy[1]=Math.min(dy[1],before.tops[2]-rect(gloss).bottom-8)
     return t=>{
       const travel=ease(0,1,t), lift=Math.sin(Math.PI*travel)*pull
       const settle=1-ease(0,.84,t)
       const k=1+(scale-1)*settle-lift
       const y=Math.round(offset*settle+dir*lift*after.roof.height*.25)
       picture.style.transform=`translateY(${y}px) scale(${k})`
+      const overlap=y+(k-1)*after.roof.height/2-clearance
+      picture.style.clipPath=overlap>0?`inset(-10% -10% ${Math.ceil(overlap/k)}px)`:''
       anchors.forEach((el,i)=>{
         if (dy[i]) el.style.transform=`translateY(${Math.round(dy[i]*settle)}px)`
       })
-      for (const tag of pins) tag.style.opacity=ease(.58,.92,t)
-      if (before.stop && after.stop) route.style.setProperty('--transfer',`${Math.round((before.stop.x-after.stop.x)*(1-travel))}px`)
+      if (navigation) {
+        intro.style.setProperty('--ink-in',.56+.44*ease(0,.27,t))
+        story.style.setProperty('--ink-in',.5+.5*ease(.04,.36,t))
+      }
+      // A travelling nameplate follows its machine (e.g. Model); only
+      // genuinely new legends pin down, in the order the lifts reach deck.
+      pins.forEach((from,i)=>{
+        const tag=tags[i]
+        if (from===i) return
+        if (from<0) {
+          const delay=.5+(i-1)*dir*.08, u=ease(delay,delay+.31,t)
+          tag.style.opacity=u
+          tag.style.translate=`0 ${Math.round((u-1)*8)}px`
+        } else {
+          const u=1-ease(.06,.91,t)
+          const rise=(Number(i===1)-Number(from===1))*.14
+          tag.style.translate=`${Math.round((from-i)*.32*after.roof.width*u)}px ${Math.round(rise*after.roof.height*u)}px`
+        }
+      })
+      if (before.stop!=null && after.stop!=null) route.style.setProperty('--transfer',`${Math.round((before.stop-after.stop)*(1-travel))}px`)
     }
   }
   return {snapshot,frame,reset}
@@ -93,7 +129,7 @@ export function projection(canvas,sky) {
     const picture=before || view.snapshot()
     stop()
     const journey=switchyard(live,layout(step,phase,variant),distance)
-    const move=view.frame(picture,journey)
+    const move=view.frame(picture,journey,!!distance)
     const start=performance.now(), origin=frame
     function advance() {
       const elapsed=performance.now()-start

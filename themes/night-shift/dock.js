@@ -1,8 +1,8 @@
-import { ink, navy, violet, blue, lilac, ice, cream, gold, mint, sea, pink, red, orange, seed } from './pixels.js'
+import { ink, navy, violet, blue, lilac, ice, cream, gold, mint, sea, pink, red, orange, seed, pixels } from './pixels.js'
 
 // The cutaway roof has a different illuminated fascia in each district.
-export function dock(p,frame,act) {
-  const { rect, poly, stroke, line, cut, glow, star, oval, ctx } = p
+function platform(p,act,on) {
+  const { rect, poly, stroke, line, cut, glow, oval, ctx } = p
   const tint = [mint,gold,pink,'#99caff','#be9eff',orange][act-1]
   const outline = [[8,108],[98,63],[222,63],[312,108],[312,115],[190,176],[130,176],[8,115],[8,108]]
   const layer = (z,c) => poly(outline.map(([x,y])=>[x,y+z]),c)
@@ -71,7 +71,6 @@ export function dock(p,frame,act) {
       rect(x-3,y-20,7,2,navy)
       rect(x-1,y-28,2,5,ink)
       cut(x-3,y-26,7,6,1,ink)
-      const on=frame%24<18
       rect(x-2,y-25,5,3,on?red:orange)
       rect(x-1,y-25,2,2,cream)
       glow(x,y-23,9,on?'#ff587993':'#ff587938')
@@ -90,6 +89,22 @@ export function dock(p,frame,act) {
     line(x,y+2,x+4,y,ink,2)
     rect(x,y,2,2,tint)
   }
+}
+
+// Camera moves run at display cadence. Don't rasterize the whole tiled floor
+// at that rate: only the two beacon states differ within a district.
+const roofs=new Map()
+export function dock({ctx,oval,star},frame,act) {
+  const on=frame%24<18
+  const key=`${act}:${on}`
+  if (!roofs.has(key)) {
+    const layer=document.createElement('canvas')
+    layer.width=320
+    layer.height=204
+    platform(pixels(layer),act,on)
+    roofs.set(key,layer)
+  }
+  ctx.drawImage(roofs.get(key),0,0)
   for (let j=0;j<3;j++) {
     const n=(frame+8*j)%26
     const x = 212+Math.round(Math.sin(n*.27)*3)

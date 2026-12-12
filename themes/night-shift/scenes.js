@@ -306,7 +306,21 @@ function equipment(p,frame) {
       led(188,146,mint); led(195,146,gold)
     },
     envelope() { sprites.envelope(0,0) },
-    bank(data) { ctx.translate(-160,0); bank(p,data) },
+    bank(data) {
+      ctx.translate(-160,0)
+      bank(p,data)
+      // Keep the first rack on screen as the address head scans across it.
+      if (!data.prior || data.scan===1) return
+      const x=36+Math.round(248*(data.reverse?1-data.scan:data.scan))
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(x,-54,data.reverse?-260:260,68)
+      ctx.clip()
+      bank(p,data.prior)
+      ctx.restore()
+      rect(x-2,-34,5,41,ink)
+      rect(x,-34,2,41,cream)
+    },
     press(data) { ctx.translate(-160,-88); press(p,data,frame) }
   }
 }
@@ -348,5 +362,16 @@ export function paint(p,plan,frame) {
   dock(p,frame,plan.step.act)
   for (const {points,color,held,reach} of plan.rails) belt(p,points,frame,color,held,reach)
   const sprites=equipment(p,frame)
-  for (const piece of plan.pieces) liftThrough(p,sprites,piece)
+  for (const piece of plan.pieces) {
+    const {skid,x,y,scale}=piece
+    if (skid?.arc>0) {
+      // Two glints trail the heavy equipment. These are undercarriage lights,
+      // not extra messages travelling down a data belt.
+      const side=Math.sign(skid.start-skid.end)
+      const foot=x+side*scale*25
+      p.rect(foot,y-5,side*skid.arc*17,2,mint)
+      p.rect(foot,y-1,side*skid.arc*10,1,cream)
+    }
+    liftThrough(p,sprites,piece)
+  }
 }

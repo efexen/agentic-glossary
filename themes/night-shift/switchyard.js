@@ -39,9 +39,9 @@ function glide(a,b,t,move) {
   // Distinct depth lanes keep the courier in front of the equipment, and
   // the release sheet travelling around (not through) the central server.
   if (piece.type==='courier' && across>10) {
-    piece.y+=Math.round(16*arc)
+    piece.y+=Math.round(16*arc-5*Math.abs(Math.sin(2*Math.PI*u)))
     piece.scale*=1-.12*arc
-  } else if (piece.key==='page:release' && across>70) {
+  } else if (piece.type==='page' && across>40) {
     piece.y+=Math.round(37*arc)
     piece.scale*=1-.26*arc
   } else if (piece.type==='terminal' && across>10) {
@@ -54,6 +54,12 @@ function glide(a,b,t,move) {
   }
   if (piece.type==='terminal' && move==='orbit') piece.scale*=1-.3*arc
   if (piece.type==='page' && move==='shelf' && a.value!==b.value) piece.y-=Math.round(9*arc)
+  if (piece.type==='bank' && a.value.id!==b.value.id) {
+    piece.value={...b.value,prior:a.value,scan:ease(.13,.7,t),reverse:b.value.id==='context'}
+  }
+  if (across>35 && ['terminal','inbox','server','monitor'].includes(piece.type)) {
+    piece.skid={start:a.x,end:b.x,arc}
+  }
   return piece
 }
 
@@ -61,9 +67,15 @@ function exchange(piece,t,move,dir) {
   // t runs backwards for an outgoing piece. The lift order reverses with it.
   const across=(piece.x-160)/204*dir
   const {key,type}=piece
-  let start=.37+.17*across, end=.91+.14*across
+  let start=.4+.24*across, end=.89+.17*across
+  // A district transfer relays from one side to the other; don't empty the
+  // entire stage at the midpoint, even between unrelated pieces of kit.
+  if (move==='district' || move==='express' || move==='unfold') {
+    start=.39+.55*across
+    end=.79+.34*across
+  }
   if (type==='blocked' || type==='beacon') { start=.71; end=.97 }
-  if (type==='bank') { start=.22; end=.92 }
+  if (type==='bank') { start=.19; end=.87 }
   if (type==='dome') { start=.53; end=.99 }
   if (move==='shelf') { start=.33-.19*across; end=.88-.19*across }
   if (move==='clock' && type==='clock') { start=.27; end=.78 }
@@ -87,7 +99,7 @@ function reroute(a,b,t,move) {
   if (!a || !b) {
     const rail=a||b, u=b?t:1-t
     const circuit=rail.key==='return' && move==='orbit'
-    return {...rail,reach:rail.reach*ease(circuit?.15:.27,.88,u)}
+    return {...rail,reach:rail.reach*ease(circuit ? .15 : .27,.88,u)}
   }
   const u=ease(.14,.85,t)
   // Keep the physical belt in place when the data flow reverses. The join
@@ -95,12 +107,12 @@ function reroute(a,b,t,move) {
   const reversed=(a.points.at(-1)[0]-a.points[0][0])*(b.points.at(-1)[0]-b.points[0][0])<0
   const start=reversed?[...a.points].reverse():a.points
   const end=b.points
-  function vertices(list) {
-    if (list.length!==2) return list
+  function vertices(list,other) {
+    if (list.length===other.length || list.length!==2) return list
     const [[x,y],[v,w]]=list
     return [[x,y],[(x+v)/2,(y+w)/2],[v,w]]
   }
-  const first=vertices(start), last=vertices(end)
+  const first=vertices(start,end), last=vertices(end,start)
   const points=first.map(([x,y],i)=>[roundMix(x,last[i][0],u),roundMix(y,last[i][1],u)])
   if (reversed && u<.5) points.reverse()
   return {...(u<.5?a:b),points,reach:mix(a.reach,1,u)}
@@ -110,7 +122,7 @@ export function switchyard(from,to,distance) {
   const dir=Math.sign(distance)||1
   const move=distance===0?'controls':Math.abs(distance)>1?'express':moves[(dir>0?to:from).step.id]
   const district=from.step.act!==to.step.act
-  const pull=move==='express'?.26:move==='wide'?.18:district?.15:move==='fork'?.075:0
+  const pull=move==='express' ? .26 : move==='wide' ? .18 : district ? .15 : move==='fork' ? .075 : 0
   const duration=move==='controls'?420:move==='express'?670:district?790:move==='shelf'?510:650
   const machines=pairs(from.pieces,to.pieces), belts=pairs(from.rails,to.rails)
   function at(t) {
