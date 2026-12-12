@@ -2,15 +2,32 @@
 
 ## Field notebook · continued from c691135
 
+### Owner review · f4dd08e (after 6663b6c)
+
+    cd /Users/bettylh/.hermes/workspace/agentic-glossary
+    git switch astra/demo
+    git status -sb
+    open http://127.0.0.1:4173/#prompt
+    open .local/fieldbook-after/before-after.png
+    open .local/fieldbook-after/walkthrough.mp4
+
+If the loopback preview has stopped: `npm ci && npm run build && npm run preview`. If already up, `npm run build` and reload. For the last move alone: open http://127.0.0.1:4173/#graph, hold and release the scan, then go forward three steps. Let the three approvals play, then tap the island to change policy. Back up through the fold.
+
+Production: `npm run build` succeeded (Vite 8.4.2, 115 modules, 105 ms; JS 160.17 kB / 56.24 gzip, CSS 23.86 kB / 7.04 gzip). HTTP 200 at the root, `/assets/index-D5LYtw6J.js` and `/assets/index-DD5N-LyC.css`. Walked all 24 forward at 1440×900 with wheel and Next, then all 24 in reverse by arrow at 1280×720. Checked index → compaction → related context, touch and reduced motion. `git diff --check` passed; no changes to concept sources, narrative, handover or the original source tokens. The local owner feedback file remains untracked as found. No deployment.
+
+Local evidence: `.local/fieldbook-after/` includes desktop plates by concept ID, `mobile-` (390×844), `short-` (375×667), `back-` and in-flight captures. `before-after.png` pairs earlier exploration (left) with this edition (right). `walkthrough.mp4` is a selected tour across all six acts, not all entries. 1280×800 H.264, 30 fps, 106.93 s. The tool lens starts at 00:23.5, the return at 00:41 and the valley at 01:19.4. Captured Chromium's animation clock at 1/30 s intervals with reading pauses, not a real-time performance benchmark. The socket closed during Verification; cut on the completed retry and resumed the move from there. All 3,208 frames decoded. Inspected film frames including the joins and checked distinct frames during travel: the pullback, crossing and fold each gave 45 distinct source images in the first 45 samples.
+
+Next useful review: ask the owner to follow the canary and explain where people moved, without prompting. Check the fine labels and motion pacing on physical iOS Safari; phone evidence here is Chromium emulation. Tiny marks inside Execution are landmarks, not intended to carry text. The owner’s taste and actual device performance remain unverified.
+
 Replaced the bolted housing with a sewn forest-green book. A two-layer rosette opens where inference happens. The receipt lands on a taped sheet; a file lifts from a pocket on the tool route. Folded fans distinguish estimates from perforated tallies. Hooks stamp paper and Memory retrieves the definition from a cedar drawer, with a small beetle trying to keep its place. The paper wren and the successful retry shoot remain. Original site tokens are preserved as provenance; `exploration.css` is the guide’s own ink and stock. Content and score unchanged.
 
-Checkpoint: built with Vite (115 modules); walked Prompt through Graph in the production tab, replayed a read, approved the fixture, returned the finding and retried. Saw desktop and emulated 375×667 captures inline. Moved the bookmark off the Hooks label. Prior plates and takes in `.local/exploration-after/` are untouched. Next: replace the remaining industrial conveyor in Act VI; on a phone the four downstream stops crowd each other. Resume here: `npm run build && npm run preview` (if already serving, just rebuild and reload http://127.0.0.1:4173/#graph).
+Checkpoint: built with Vite (115 modules); walked Prompt through Graph in the production tab, replayed a read, approved the fixture, returned the finding and retried. Saw desktop and emulated 375×667 captures inline. Moved the bookmark off the Hooks label. Prior plates and takes in `.local/exploration-after/` are untouched.
 
 ### Refinement · the last three stops
 
 The weakest remaining sequence was the factory: a toothed belt, tiny cramped phone labels and an abrupt reversal of reading direction. Execution now anchors a shared paper landscape. A ridge and near bank move at different speeds as the camera crosses the valley. One folded canary lifts out of its flock. Downstream winds between two levels on portrait screens. Verify, Deploy and Observe take separate tracks around the bend into a top-down map. The green mark waits at the three portraits, or runs one uninterrupted circuit once the people regroup on policy. Both modes settle. The labels clear on each crossing, including immediate backtracking.
 
-Reviewed intermediate Chromium frames forward and backward; corrected the overlapping labels on reversal. Long phone: tapped the delegate, held and released the scan and regrouped the portraits at 390×844. Short phone: inspected the diagram, index (six groups, 24 buttons), linked note and reduced motion at 375×667. Motion reduction exposed the summary and returned tool result immediately; Chromium reported no active animations on the sampled plates. Capture refresh and film follow this checkpoint.
+Reviewed intermediate Chromium frames forward and backward; corrected the overlapping labels on reversal. Long phone: tapped the delegate, held and released the scan and regrouped the portraits at 390×844. Short phone: inspected the diagram, index (six groups, 24 buttons), linked note and reduced motion at 375×667. Motion reduction exposed the summary and returned tool result immediately; Chromium reported no active animations on the sampled plates.
 
 ## Third edition · exploration
 
