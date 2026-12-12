@@ -1,5 +1,12 @@
 # astra/demo — review
 
+## Reader walkthrough · plan from e7e6813
+
+1. Trace live phone frames. Give copy, camera, book and changing contents one interruptible journey; retain anchors, remove arrival resets, check reversals, jumps and reduced motion.
+2. Clarify the receipt service (02–04), instruction/schema → read → code (05–06), standing and on-demand files (07), arrow endpoints (08/11), docs via MCP (09), optional risk-based approval (11) and a reproducible environment (15).
+3. Make 19 an outer feedback loop with limits, independent evidence and four triggers. Reference: [Addy Osmani, Practical Loop Engineering](https://addyosmani.com/blog/practical-loop-engineering/). Carry Intent through 22–24 without replacing the landscape or changing the score.
+4. Build, interact on desktop and emulated phones, save local settled and moving frames under `.local/walkthrough-feedback-after/`, push `astra/demo` for Betty. Physical Safari and publishing stay owner-side.
+
 ## Owner asset polish · from 689cef3
 
 The reader shows Context engineering at 16/24, not Graph. Its barcode strip is now a folded excerpt carrying the same ink marks as the contract through a pleated paper filter. The literal stamps are on 14/24, Hooks: fluted cedar grips now leave distinct Format and Scan prints on contact. On 02/03 the shared workbench has one turned corner instead of two strips of tape, including at miniature scale. On 24 three cut-paper profiles keep their sign-off beats and regroup on policy. No changes to the score, copy, camera, eval fan, bird, shoot, beetle, Ville link or relative Vite base.

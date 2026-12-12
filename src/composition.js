@@ -46,29 +46,27 @@ export function compose(spread, id) {
   }
 
   if (portrait) {
-    // Set the mobile edition like a vertical scroll of paper. Sometimes enter
-    // through the illustration, sometimes through the incident or the title.
-    const bottom = ['edge','fan','archive','split','map','fork'].includes(form) || id === 'downstream'
-    const centred = ['opening','enclosure','split','still','orbit','circuit'].includes(form)
+    // Keep the reader's place as the drawing changes. Only the downstream
+    // panorama needs the whole upper half of the sheet for the river bend.
+    const bottom = id === 'downstream'
+    const centred = ['opening','enclosure','circuit'].includes(form)
     const inset = form === 'enclosure' ? .105 : centred ? .025 : 0
     const margin = h*.028
     const inside = form === 'enclosure' ? .133*h : margin
     const typeH = copy(inset,bottom ? h-margin : inside,1-2*inset,centred?'center':'left',bottom?1:0)
-    const storyFirst = ['edge','archive','map'].includes(form)
     const caseX = form === 'enclosure' ? .1 : 0
-    const storyAt = storyFirst ? margin : h-inside - (bottom ? typeH+margin : 0)
-    place(story,caseX,storyAt,1-2*caseX,'left',storyFirst ? 0 : 1)
-    const top = storyFirst ? margin+story.offsetHeight : bottom ? margin/2 : inside+typeH
-    const end = storyFirst ? h-margin-typeH : storyAt-story.offsetHeight
+    const storyAt = h-inside - (bottom ? typeH+margin : 0)
+    place(story,caseX,storyAt,1-2*caseX,'left',1)
+    const top = bottom ? margin/2 : inside+typeH
+    const end = storyAt-story.offsetHeight
     place(key,0,0,1,'center',.5)
     const band = key.offsetHeight + margin
-    const above = form === 'fan' || form === 'bridge'
     const room = end-top-band
-    const artY = top+room/2+(above?band:0)
+    const artY = top+room/2
     const artH = form === 'opening' ? 850 : form === 'circuit' ? 770 : form === 'enclosure' ? 445 : 590
     const shot = frame(.5,artY,form === 'enclosure' ? 1.04 : 1.025,Math.max(96,room-8),780,artH)
     const span = shot.camera[2]*artH/2
-    key.style.top = `${above ? (top+artY-span)/2 : (end+artY+span)/2}px`
+    key.style.top = `${(end+artY+span)/2}px`
     return shot
   }
 

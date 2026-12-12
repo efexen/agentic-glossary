@@ -67,10 +67,7 @@ export function createStage(svg, caption) {
   handle.onclick = () => caption.querySelector('button')?.click()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   function set(name,alpha,pose) {
-    const node = find(name)
-    node.classList.toggle('off', !alpha)
-    node.style.opacity = Number(alpha)
-    travel.move(node,pose)
+    travel.move(find(name),pose,Number(alpha))
   }
   function switcher(labels,change) {
     caption.innerHTML = '<button class="switch" aria-controls="stage"></button>'
@@ -78,6 +75,8 @@ export function createStage(svg, caption) {
     function render(active,interacted=false) {
       toggle.textContent = labels[Number(active)]
       svg.classList.toggle('active',active)
+      const id = svg.dataset.view
+      find(id==='factories' ? 'control' : `plate-${id}`).classList.toggle('engaged',active)
       toggle.onclick = () => render(!active,true)
       change(active,interacted)
     }
@@ -96,15 +95,16 @@ export function createStage(svg, caption) {
     const view = factory ? 'graph' : id
     const first = id === 'prompt'
     const desk = ['context','caching','compaction'].includes(id)
-    const bare = first || desk || id === 'tools'
+    const bare = first || desk
     const mini = view in stops
     const half = fold ? 183 : 140
     const wing = portrait ? 214 : 414
     const tool = portrait ? 216 : 398
     const map = !portrait && view === 'graph'
-    svg.classList.toggle('map',map)
+    svg.classList.toggle('map',!portrait)
 
     set('camera',1,camera)
+    set('lens',1)
     const [cx,cy,s] = camera
     const reach = portrait || final || !factory ? 1 : Math.min(2.35,Math.max(1,(w/s-233)/(id==='upstream'?468:570)))
     set('world',1,factory ? [offsets[id]*reach,final ? -half : 0,1] : undefined)
@@ -122,7 +122,8 @@ export function createStage(svg, caption) {
     set('partner',1,[wing,0,1])
     set('lever',id === 'permissions' || id === 'sandbox',id === 'sandbox' ? [114,-53,1] : [153,130,1])
     const wide = id === 'harness'
-    const sx = wide ? w/(750*s) : 1, sy = wide ? (portrait ? .96 : .90)*h/(572*s) : 1
+    const sx = wide ? w/(750*s) : id==='tools' && !portrait ? 1.4 : 1
+    const sy = wide ? (portrait ? .96 : .90)*h/(572*s) : 1
     const hardware = Math.min(sx,sy)
     set('casework',!bare,wide ? [(w/2-cx)/s,(.49*h-cy)/s,1] : undefined)
     const extra = 286*(sy/hardware-1)
@@ -147,8 +148,9 @@ export function createStage(svg, caption) {
     const right = id === 'downstream' || final
     const span = factory && !final
     const offset = span ? offsets[id]*reach : 0
-    set('ridge',span,[-offset*.55,0,1])
-    set('bank',span,[-offset*.16,0,1])
+    const depth = bend ? .38 : span
+    set('ridge',depth,[-offset*.55,0,1])
+    set('bank',depth,[-offset*.16,0,1])
     set('execution',factory,[0,bend,1])
 
     for (const name of ['upstream','downstream']) {
@@ -189,8 +191,6 @@ export function createStage(svg, caption) {
     if (width===spread.clientWidth && height===spread.clientHeight) return
     width = spread.clientWidth
     height = spread.clientHeight
-    travel.stop()
-    svg.classList.add('skip')
     arrange(svg.dataset.view)
   }).observe(spread)
   document.fonts.ready.then(()=>arrange(svg.dataset.view))
@@ -198,9 +198,6 @@ export function createStage(svg, caption) {
   function render(id, story) {
     currentStory = story
     const final = id === 'factories'
-    const previous = svg.dataset.view
-    svg.classList.toggle('folding',previous === 'downstream' && final || previous === 'factories' && id === 'downstream')
-
     svg.dataset.view = id
     svg.classList.remove('active')
     svg.setAttribute('aria-label',`${captions[id] || 'Approval on the line or supervision of the system'}. ${story}`)
@@ -247,7 +244,6 @@ export function createStage(svg, caption) {
     } else caption.textContent = captions[id]
     arrange(id)
     travel.finish()
-    if (id==='tools' && !motion.matches) follow(svg)
   }
   motion.addEventListener('change',()=>{
     if (svg.dataset.view==='tools') render('tools',currentStory)

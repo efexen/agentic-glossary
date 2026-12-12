@@ -1,3 +1,5 @@
+import { impression, register } from './lettering.js'
+
 // Journeys are edges, not entrance effects. Address an edge by its far end
 // in reading order so backing up traverses the same waypoints in reverse.
 const timing = {
@@ -7,12 +9,11 @@ const timing = {
   plans:940, memory:1120, loops:1450, verification:980, graph:1060,
   upstream:1580, downstream:1550, factories:1480
 }
-const ease = 'cubic-bezier(.45,0,.18,1)'
+const ease = 'cubic-bezier(.38,0,.32,1)'
 const coast = 'cubic-bezier(.4,0,.48,1)'
 const glide = 'cubic-bezier(.24,.58,.25,1)'
 const transform = ([x,y,s,t=s]) => `translate(${x}px,${y}px) scale(${s},${t})`
-const mix = (a,b,p=.5) => a.map((n,i)=>n+(b[i]-n)*p)
-const words = ':scope > article > *, :scope > aside, :scope > figure > figcaption'
+const mix = (a,b,p) => a.map((n,i)=>n+(b[i]-n)*p)
 
 // A small travelling lens follows one read. The relay's path and text remain
 // legible at either extreme. This uses the same clock as the seekable shuttle.
@@ -34,175 +35,136 @@ export function director(spread,svg) {
   const poses = new Map()
   const moving = new Set()
   let flight
-  function play(node,frames,options) {
-    const animation = node.animate(frames,options)
+  function play(node,frames) {
+    const animation = node.animate(frames,{duration:flight.duration,easing:ease})
     moving.add(animation)
-    animation.onfinish = () => moving.delete(animation)
+    animation.onfinish = () => {
+      moving.delete(animation)
+      if (node.classList.contains('impression-copy')) node.remove()
+      if (node.style.opacity==='0') node.classList.add('off')
+    }
   }
-  function stop() {
-    for (const a of moving) a.cancel()
-    moving.clear()
-    svg.querySelector('#lens').getAnimations().forEach(a=>a.cancel())
-    spread.querySelectorAll('.departing').forEach(el=>el.remove())
+  function stop(resume=false) {
+    for (const a of moving) {
+      const node = a.effect.target
+      if (resume && node.classList.contains('impression-copy')) continue
+      a.onfinish = null
+      a.cancel()
+      moving.delete(a)
+      if (node.classList.contains('impression-copy')) node.remove()
+      if (!resume && node.style.opacity==='0') node.classList.add('off')
+    }
     flight = null
   }
-  motion.addEventListener('change',stop)
+  motion.addEventListener('change',()=>{
+    stop()
+    svg.querySelector('#lens').getAnimations().forEach(a=>a.cancel())
+  })
 
   function begin(previous,id,delta) {
     // Sample a flight in progress before replacing it. No input lock, queue,
     // or late timers that can reopen a view after the reader has moved on.
-    for (const a of moving) {
+    if (!previous || motion.matches) return
+    const old = impression(spread)
+    const lens = svg.querySelector('#lens')
+    for (const a of [...moving,...lens.getAnimations()]) {
       const el = a.effect.target
-      if (!poses.has(el) || !a.effect.getKeyframes()[0].transform) continue
-      const m = new DOMMatrix(getComputedStyle(el).transform)
-      poses.set(el,[m.e,m.f,m.a,m.d])
+      if (!poses.has(el)) continue
+      const style = getComputedStyle(el)
+      const m = new DOMMatrix(style.transform)
+      poses.set(el,{pose:[m.e,m.f,m.a,m.d],alpha:Number(style.opacity)})
     }
     const interrupted = moving.size>0
-    stop()
-    svg.classList.toggle('skip',!previous || Math.abs(delta)!==1)
-    if (!previous || motion.matches) return
-    const back = delta < 0
-    const edge = Math.abs(delta) === 1 ? (back?previous:id) : 'cut'
-    const duration = timing[edge] || 410
-    const w = spread.clientWidth, h = spread.clientHeight
-    const copy = [...spread.querySelectorAll(words)]
-    const old = copy.map(node=>node.getBoundingClientRect())
-    if (!interrupted && edge!=='cut') {
-      const page = document.createElement('div')
-      page.inert = true
-      page.className = 'departing'
-      for (const node of copy) {
-        if (node.matches('figcaption')) continue
-        const clone = node.cloneNode(true)
-        clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
-        clone.removeAttribute('id')
-        clone.style.font = getComputedStyle(node).font
-        if (clone.querySelector('h1')) clone.querySelector('h1').style.fontSize = getComputedStyle(node.querySelector('h1')).fontSize
-        page.append(clone)
-      }
-      spread.append(page)
-      const x = ['mcp','caching','downstream','memory'].includes(edge) ? w*.045 : 0
-      const shift = `${back?x:-x}px ${x?0:(back?16:-16)}px`
-      const exit = page.animate([{opacity:1},{opacity:0,translate:shift}],{duration:duration*.19,easing:'ease-in',fill:'forwards'})
-      exit.onfinish = () => page.remove()
-    }
-    flight = {edge,back,duration,w,h,old}
+    stop(true)
+    lens.getAnimations().forEach(a=>a.cancel())
+    const back = delta<0
+    const edge = !interrupted && Math.abs(delta)===1 ? (back?previous:id) : 'direct'
+    const duration = timing[edge] || 680
+    flight = {edge,back,duration,old,machine:poses.get(svg.querySelector('#machine')).pose}
     svg.style.setProperty('--flight',`${duration}ms`)
-    svg.style.setProperty('--reveal',`${duration*.34}ms`)
   }
 
-  function move(node,pose=[0,0,1]) {
+  function move(node,pose=[0,0,1],alpha=1) {
     const end = [...pose.slice(0,3),pose[3]??pose[2]]
-    const start = poses.get(node)
-    poses.set(node,end)
+    const prior = poses.get(node)
+    poses.set(node,{pose:end,alpha})
     node.style.transform = transform(end)
-    if (!flight || !start) return
-    const {edge,back,duration,w,h} = flight
+    node.style.opacity = alpha
+    // Dynamic browser chrome can resize the stage mid-turn. Keep the clock
+    // and adjust the destination instead of cutting to the new composition.
+    if (!flight && prior && moving.size) {
+      if (!alpha && !prior.alpha) return
+      if (transform(prior.pose)!==transform(end)) {
+        for (const a of moving) {
+          if (a.effect.target!==node) continue
+          const frames = a.effect.getKeyframes()
+          if (!frames[0].transform) continue
+          frames.at(-1).transform = transform(end)
+          a.effect.setKeyframes(frames)
+        }
+      }
+    }
+    const visible = alpha || (flight && prior?.alpha)
+    node.classList.toggle('off',!visible)
+    if (visible) node.classList.add('seen')
+    if (!flight || !visible) return
+    const {edge,back} = flight
     const name = node.id
-    const [a,b] = back ? [end,start] : [start,end]
-    const mid = mix(a,b)
-    const between = (dx,dy,zoom=1) => [mid[0]+dx,mid[1]+dy,mid[2]*zoom,mid[3]*zoom]
-    // Waypoints are local to the travelling object. An arc here never tilts
-    // type, and the parent camera can still move independently underneath it.
-    let frames = [[0,a],[1,b]]
-    let easing = ease
-    if (edge === 'cut') return
-    if (name === 'camera') {
-      if (['memory','sandbox','caching'].includes(edge)) {
-        frames = [[0,a],[.5,between(0,h*(edge==='memory'?-.13:.054),edge==='memory'?1.1:.94)],[1,b]]
-      } else if (edge==='loops') {
-        frames = [[0,a],[.17,a],[.48,between(-w*.035,0,.74)],[1,b]]
-      } else if (edge==='downstream' || edge==='factories') {
-        // At the midpoint the line extends in *both* directions from Execution.
-        frames = [[0,a],[.47,between(0,-.033*h,edge==='downstream' ? .78 : .67)],[1,b]]
-      } else if (edge==='compaction') {
-        frames = [[0,a],[.41,between(-.12*w,.025*h,1.32)],[1,b]]
-      } else if (edge==='curation' || edge==='skills') {
-        frames = [[0,a],[.5,between(0,h*.115,.93)],[1,b]]
-      }
+    let start = prior.pose, target = end
+    const insert = name.startsWith('plate-')
+    // Loose sheets travel with the book, even when the book crosses sides.
+    // Retarget a partially visible sheet from its actual interrupted pose.
+    if (insert && (!prior.alpha || !alpha)) {
+      const dest = poses.get(svg.querySelector('#machine')).pose
+      const [dx,dy] = dest.map((v,i)=>v-flight.machine[i])
+      const drift = [dx*.52,dy*.52+(back?32:-32)]
+      if (!prior.alpha) start = [-drift[0],-drift[1],.94,.94]
+      else target = [start[0]+drift[0],start[1]+drift[1],.94,.94]
     }
-    if (name==='machine') {
-      if (edge==='loops') frames = [[0,a],[.2,a],[.68,b],[1,b]]
-      if (edge==='mcp') frames = [[0,a],[.48,between(0,-103,.89)],[1,b]]
-      if (edge==='hooks') frames = [[0,a],[.46,[-80,0,.42,.42]],[1,b]]
+    if (name==='partner') {
+      if (edge==='delegates' && !back || edge==='hooks' && back) start = [-end[0],0,.86,.86]
+      if (edge==='delegates' && back || edge==='hooks' && !back) target = [-end[0],0,.86,.86]
     }
-    if (edge==='context' && name==='receipt') frames = [[0,a],[.47,between(0,-90,1.16)],[1,b]]
-    if (edge==='verification' && name==='counter') frames = [[0,a],[.48,between(50,-64)],[1,b]]
-    if (edge==='sandbox' && name==='lever') frames = [[0,a],[.52,between(43,-12,1.38)],[1,b]]
-    if (edge==='upstream') {
-      if (name==='network') frames = [[0,a],[.08,a],[.6,b],[1,b]]
-      if (name==='world') frames = [[0,a],[.37,a],[1,b]]
-      if (name==='ridge' || name==='bank') {
-        const rise = name==='ridge' ? 155 : 85
-        frames = [[0,[b[0],rise,1,1]],[.37,[b[0],rise,1,1]],[1,b]]
-      }
+    const frames = trajectory(name,start,target,edge)
+    if (frames.length>2 || transform(start)!==transform(target)) play(node,frames)
+    if (prior.alpha!==alpha) {
+      const from = {opacity:prior.alpha}, to = {opacity:alpha}
+      // Shared surfaces never disappear. Only the changing ink crosses over.
+      const overlap = insert ? .71 : .82
+      play(node,alpha>prior.alpha ? [from,{...from,offset:1-overlap},to] : [from,{...to,offset:overlap},to])
     }
-    if (edge==='downstream' && ['world','bank','ridge'].includes(name)) easing = coast
-    if (edge==='factories') {
-      // Fan the three leaves around Execution in separate lanes. The last
-      // moves furthest, past the others on the outside of the bend.
-      const lane = ['verify','deploy','observe'].indexOf(name)
-      if (lane>=0) {
-        const turn = [214+lane*94,48+lane*162,.88,.88]
-        const land = [99-lane*213,b[1]-88+lane*90,.95,.95]
-        frames = [[0,a],[.42,turn],[.71,land],[1,b]]
-      }
-      if (name==='world') frames = [[0,a],[.42,between(-65,-56)],[1,b]]
-    }
-    if (frames.length===2 && transform(a)===transform(b)) return
-    if (frames.length>2) easing = 'cubic-bezier(.46,0,.4,1)'
-    play(node,frames.map(([offset,value])=>({offset,transform:transform(value)})),
-      {duration,easing,direction:back?'reverse':'normal'})
   }
 
   function finish() {
     if (!flight) return
-    const {edge,back,duration,w,h,old} = flight
-    flight = null
-    const dir = back ? -1 : 1
-    if (edge==='cut') {
-      play(svg,[{opacity:0},{opacity:1}],{duration:310})
-    } else {
-      const reveal = (selector,clip) => {
-        const node = svg.querySelector(selector)
-        play(node,[{clipPath:clip},{clipPath:'inset(-10%)'}],
-          {duration:duration*.71,delay:back?0:duration*.17,direction:back?'reverse':'normal',fill:'backwards',easing:ease})
-      }
-      if (edge==='harness') reveal('#casework','inset(5% 9% 5% 60% round 45px)')
-      if (edge==='caching') reveal('#plate-caching','inset(-10% 99% -10% -10%)')
-      if (edge==='mcp') reveal('#plate-mcp','inset(-10% -10% -10% 99%)')
-      if (edge==='graph') reveal('#plate-graph','inset(-10% 89% -10% -10%)')
-      if (edge==='downstream' || edge==='factories') {
-        // Start afresh even on immediate reversal. A shared CSS animation
-        // would already be finished when the same edge is traversed twice.
-        for (const label of svg.querySelectorAll('.station,#upstream text,#downstream text')) {
-          play(label,[{opacity:1},{offset:.19,opacity:0},{offset:.77,opacity:0},{opacity:1}],{duration})
-        }
-      }
-      if (edge==='delegates' || edge==='hooks') {
-        const out = edge==='delegates'
-        const wing = svg.classList.contains('tall') ? 214 : 414
-        const poses = [[-wing,-15,.88],[0,-98,.94],[wing,0,1]]
-        play(svg.querySelector('#partner'),poses.map(p=>({transform:transform(p)})),{
-          direction:out!==back?'normal':'reverse',duration:duration*.78,delay:out!==back?duration*.17:0,easing:ease,fill:'backwards'})
+    const {edge,back,old} = flight
+    if (edge==='downstream' || edge==='factories') {
+      for (const label of svg.querySelectorAll('.station,#upstream text,#downstream text')) {
+        play(label,[{opacity:1},{offset:.23,opacity:0},{offset:.64,opacity:0},{opacity:1}])
       }
     }
-    // Type trails the move, rather than sliding a paragraph across the plate.
-    // Its origin is the previous block, limited to a short optical distance.
-    spread.querySelectorAll(words).forEach((el,i)=>{
-      const rect = el.getBoundingClientRect(), from = old[i]
-      const dx = from.left-rect.left+(from.width-rect.width)/2
-      const dy = from.top-rect.top+(from.height-rect.height)/2
-      const r = Math.max(1,Math.hypot(dx,dy))
-      const step = Math.min(r*.19,w*.06,h*.09)
-      const x = dx/r*step || 0, y = dy/r*step || dir*12
-      const filing = edge==='memory' && !back && !svg.classList.contains('tall') && el.closest('article')
-      const shift = filing ? `0 ${h*.15}px` : ['downstream','mcp'].includes(edge) ? `${dir*w*.095}px 0` : `${x}px ${y}px`
-      const lead = edge==='cut' ? .02 : ['downstream','delegates','factories'].includes(edge) ? .55 : .44
-      const delay = duration*((filing ? .62 : lead)+[.1,0,.065,.12][i])
-      play(el,[{opacity:0,translate:shift},{opacity:1,translate:'0 0'}],
-        {duration:Math.min(510,duration*.46),delay,easing:glide,fill:'backwards'})
-    })
+    register(spread,old,back?-1:1,play)
+    flight = null
   }
-  return {begin,move,finish,stop}
+  return {begin,move,finish}
+}
+
+// Sample continuous arcs, not a sequence of eased legs. Reversing the end
+// points traces the same curve. No stationary lead-in or second landing.
+function trajectory(name,start,end,edge) {
+  let lift = 0, zoom = 0, bow = 0
+  if (name==='receipt' && edge==='context') lift = -70
+  if (name==='counter' && edge==='verification') lift = -56
+  if (name==='partner' && ['delegates','hooks'].includes(edge)) lift = -90
+  if (name==='camera' && ['downstream','factories'].includes(edge)) zoom = edge==='downstream' ? -.22 : -.33
+  if (edge==='factories') {
+    const lane = ['verify','deploy','observe'].indexOf(name)
+    if (lane>=0) { bow = 112+lane*85; lift = -83+lane*104 }
+  }
+  if (!lift && !zoom && !bow) return [start,end].map(pose=>({transform:transform(pose)}))
+  return Array.from({length:17},(_,i)=>{
+    const t = i/16, arc = 4*t*(1-t)
+    const [x,y,s] = mix(start,end,t)
+    return {transform:transform([x+bow*arc,y+lift*arc,s*(1+zoom*arc)])}
+  })
 }
