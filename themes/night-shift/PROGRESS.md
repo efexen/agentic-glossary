@@ -9,3 +9,9 @@ Baseline tree IDs recorded locally in `.local/alternative-review/baseline-tree.t
 ## Baseline
 
 Clean branch and base verified. `npm ci` and baseline `npm run build` succeeded. Keep local review captures out of git.
+
+## Working route
+
+`?theme=night-shift#prompt` loads a separate module and stylesheet. No preference is stored. The Index in either document offers the other theme at the current fragment. The original document keeps its listeners, fonts and illustration pipeline. The Night Shift document reads the same `score.js` and renders its own 24 interactive miniatures with a reusable set of pixel sprites and props. Mobile can swipe across the miniature, or use the footer. The animation is optional; no simulated action needs a timer to complete.
+
+Production build passed. Previewed both documents in Chromium and used emulated touch to switch from the default Index, inspect a request and advance to Context window. Next: review the scene interactions, narrow displays, keyboard and return route, and finish local evidence.

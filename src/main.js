@@ -4,8 +4,10 @@ import '../themes/canonical-japandi/exploration.css'
 import './style.css'
 import { steps, acts, roman, number, title } from './score.js'
 import { createStage } from './stage.js'
+import { themeMenu } from './themes.js'
 
 const $ = s => document.querySelector(s)
+$('main').hidden = false
 const stage = createStage($('#stage'), $('figcaption'))
 const dialog = $('dialog')
 const locate = id => steps.findIndex(step => step.id === id)
@@ -101,6 +103,7 @@ function open(content) {
 }
 $('#index').onclick = () => {
   open(`<h2 id="heading">Index</h2><div class="contents">${acts.map((a,i) => `<section><h3>${roman[i]} / ${escape(a.name)}</h3>${a.steps.map(id => link(locate(id))).join('')}</section>`).join('')}</div>`)
+  $('#heading').after(themeMenu())
 }
 function link(i) {
   return `<button data-step="${i}" aria-current="${i === index ? 'step' : 'false'}"><small>${number(i+1)}</small>${escape(steps[i].term)}</button>`
