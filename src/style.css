@@ -53,7 +53,9 @@ figcaption button::before{content:'↻';font-size:20px;color:var(--forest)}
 #stage[data-view=factories]+figcaption button::before{content:'◐'}
 #stage[data-view=context]:not(.active)+figcaption button::before{content:'+'}
 #stage[data-view=delegates]:not(.active)+figcaption button::before{content:'←'}
-#stage[data-view=permissions]:not(.active)+figcaption button::before{content:'↗'}
+#stage[data-view=permissions]+figcaption .switch::before{content:'↗'}
+figcaption .variant{color:var(--mineral);text-decoration:underline;text-underline-offset:4px;padding:0 5px}
+figcaption .variant::before{display:none}
 #stage[data-view=compaction]+figcaption button::before{content:'↔'}
 figcaption .switch{border:1px solid var(--forest);box-shadow:0 2px var(--bud);border-radius:28px;padding:0 18px;background:var(--sheet);color:var(--forest)}
 figcaption .switch:hover{background:var(--paper)}

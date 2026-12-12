@@ -6,7 +6,7 @@ altitude: Control
 aliases:
   - auto-permission classifier
   - human-in-the-loop
-gloss: Rules can block an action, a model can flag risk and a person can authorize an exception.
+gloss: Fixed rules allow or deny actions; optional automatic approval uses a risk estimate to decide when to ask someone.
 relations:
   - type: gates
     target: tools
@@ -21,8 +21,8 @@ visual:
 
 ## In the Running Story
 
-Reading tests is allowed. Sending real mail is blocked; a fixture edit needs review.
+A separate, faster model estimates risk for a fixture edit. Policy allows low risk and sends uncertainty to a person.
 
 ## Nuance
 
-A separate classifier can misjudge a request. Here a risk flag routes a permitted exception to a person; approval is scoped to that edit and cannot override a hard deny. Enforcement belongs in code.
+Some harnesses use a smaller model to estimate how a proposed action fits policy. It can be wrong. Policy code decides whether to approve or escalate; the estimate itself grants nothing. A human can approve just this edit, never override the mail ban. A sandbox separately limits execution.

@@ -1,4 +1,4 @@
-import { at, box, casing, cassette, chevron, circle, gate, gauge, group, path, rail, repeat, ruler, rosette, tally, tape, text, workbench } from './ink.js'
+import { at, box, casing, cassette, chevron, circle, gate, gauge, group, path, rail, repeat, ruler, rosette, tally, text, workbench } from './ink.js'
 import { file, lines } from './bench.js'
 
 // The local machine stays on stage. Each fitting either touches a port or
@@ -41,13 +41,15 @@ function mcp() {
   return group('straight',exchange(382,-220))+group('diagonal',exchange(244,-112))
 }
 function permissions() {
-  return text(0,-196,'Code rules','name')+
-    text(-216,-138,'Read tests')+rail('M-102 -147H157')+chevron(138,-147)+gate(0,-147,'open')+text(244,-138,'Allow','cool')+
-    text(-216,-19,'Send mail')+rail('M-102 -28H-12')+gate(0,-28)+text(244,-19,'Deny')+
-    path('M-308 37H308','fine')+text(-220,138,'Edit fixture')+rail('M-106 130H119','out')+
-    at(0,130,gauge(),.65)+group('changed',rail('M119 130H288')+chevron(302,130))+
-    text(0,220,'Risk estimate','warm')+text(235,85,'Human')+
-    group('initial',text(245,143,'Ask','cool'))+group('changed',text(220,215,'Approved','cool'))
+  return text(0,-215,'Fixed rules','name')+
+    text(-216,-145,'Read tests')+rail('M-102 -154H184','pointed')+gate(0,-154,'open')+text(244,-145,'Allow','cool')+
+    text(-216,-45,'Send mail')+rail('M-102 -54H-12')+gate(0,-54)+text(244,-45,'Deny')+
+    path('M-302 5H302','fine')+text(0,51,'Optional auto · edit fixture','warm')+
+    at(-214,133,gauge(),.74)+rail('M-148 135H28','out pointed')+
+    text(-214,219,'Small model')+text(49,219,'Policy')+
+    group('manual',text(-61,110,'Unsure','warm')+text(226,219,'Human')+
+      group('initial',text(226,144,'Ask','cool'))+group('changed',text(226,144,'Approved','cool')))+
+    group('automatic',text(-61,110,'Low risk','warm')+text(226,144,'Allowed','cool')+text(226,219,'Auto'))
 }
 function sandbox() {
   return box(-366,-266,480,526,60,'boundary')+box(-349,-249,446,492,46,'cool dashed')+
@@ -92,11 +94,20 @@ function hooks() {
     press(-161,'After edit','Format','pine',format)+press(161,'Before commit','Scan','teal',scan)
 }
 function engineering() {
-  const clamp = (x,y,angle) => at(x,y,group('place',path('M-65 -53H65L54 9Q0 -5 -54 9Z','wash')+
-    tape(0,-8,-4)),1,angle)
-  return clamp(0,-155,0)+clamp(0,165,180)+clamp(-209,0,-90)+clamp(209,0,90)+
-    text(0,-244,'Fake inbox','name')+text(0,275,'Fixed clock','name')+
-    text(-317,8,'Hooks','cool')+text(322,8,'Policy','cool')
+  const clock = circle(3,6,80,'shadow')+circle(0,0,80,'wood')+circle(0,0,66,'sheet')+
+    repeat(12,i=>at(0,0,path('M0 -58V-49',i%3?'fine':'hot'),1,i*30))+
+    group('seconds',path('M-3 8L0 -46L3 8Z','pine'))+circle(0,0,6,'wood')
+  const envelope = path('M-76 -44L0 6L76 -44V49H-76Z','linen')+
+    path('M-76 -44H76L0 9Z','sheet')+path('M-76 49L-16 -2M76 49L16 -2','fine')+circle(0,10,9,'pine')
+  const inbox = path('M-111 40L-94 -29H95L112 40Z','linen')+at(-9,-17,envelope,1,-8)+
+    group('second-mail',at(16,-25,envelope,1,8))+
+    path('M-111 26H-36Q-29 46 0 46Q29 46 36 26H112V73H-111Z','wood')+path('M-95 62H95','rim')
+  return text(-199,-159,'Agent','name')+text(206,-245,'Test clock','name')+
+    rail('M-48 -48Q-12 -48 -12 -95Q-12 -136 37 -136H112','out pointed')+
+    text(19,-177,'+30 s','warm')+at(206,-136,clock)+
+    rail('M206 -49V35','pointed')+at(206,124,inbox)+text(206,263,'Fake inbox','name')+
+    rail('M94 157H44Q0 157 0 116V98Q0 68 -25 68H-40','pointed')+
+    group('initial',text(-156,207,'1 delivered','cool'))+group('changed',text(-156,207,'2 delivered','cool'))
 }
 function curation() {
   // The folds narrow from a broad rim to the width of one selected passage.

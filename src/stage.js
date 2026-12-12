@@ -9,7 +9,7 @@ import * as systems from './systems.js'
 // Camera stops in plate space: x, y, scale. A smaller scale reveals more machinery.
 const stops = {
   skills:[0,136,.51], disclosure:[222,28,.41], mcp:[-244,0,.35],
-  sandbox:[-135,-53,.43], delegates:[-214,0,.41], engineering:[0,0,.55],
+  sandbox:[-135,-53,.43], delegates:[-214,0,.41], engineering:[-199,0,.41],
   curation:[0,151,.47], plans:[-175,0,.56], memory:[-175,0,.56],
   loops:[-208,0,.36], verification:[-248,0,.34], graph:[-248,0,.34]
 }
@@ -19,7 +19,7 @@ const offsets = { upstream:234, downstream:-285, factories:234 }
 // Bounds are in plate space, outside the nested camera transforms.
 const handles = {
   context:[115,-169,208,275], caching:[-332,-2,377,115],
-  compaction:[-226,-7,522,106], permissions:[105,55,195,176],
+  compaction:[-226,-7,522,106], permissions:[134,74,182,162], engineering:[115,-224,185,182],
   loops:[80,-105,256,207], graph:[-52,58,198,188], factories:[-318,-50,636,100]
 }
 const captions = {
@@ -88,6 +88,25 @@ export function createStage(svg, caption) {
   function compare(labels,descriptions) {
     switcher(labels,active => svg.setAttribute('aria-label',descriptions[Number(active)]))
   }
+  function approval() {
+    const plate = find('plate-permissions')
+    caption.innerHTML = '<button class="switch" aria-controls="stage"></button><button class="variant" aria-controls="stage"></button>'
+    const [human,estimate] = caption.children
+    function show(low,approved) {
+      plate.classList.toggle('low',low)
+      plate.classList.toggle('engaged',approved)
+      find('lever').classList.toggle('engaged',low || approved)
+      human.disabled = low
+      human.textContent = approved ? 'Reset edit' : 'Approve edit'
+      estimate.textContent = low ? 'Try uncertain' : 'Try low risk'
+      human.onclick = () => show(false,!approved)
+      estimate.onclick = () => show(!low,false)
+      const outcome = low ? 'Low risk: policy automatically allows the fixture edit.' : approved ?
+        'A human approved only this edit.' : 'Uncertain risk: policy asks a human to approve the fixture edit.'
+      svg.setAttribute('aria-label',`Rules allow reading tests and deny sending mail. Optional auto mode uses a separate model. ${outcome}`)
+    }
+    show(false,false)
+  }
   function arrange(id) {
     const {camera,w,h,portrait} = compose(spread,id)
     const final = id === 'factories'
@@ -123,7 +142,8 @@ export function createStage(svg, caption) {
     if (!portrait) positions.mcp = [-382,0,.43]
     set('machine',1,positions[view])
     set('partner',1,[wing,0,1])
-    set('lever',id === 'permissions' || id === 'sandbox',id === 'sandbox' ? [114,-53,1] : [153,130,1])
+    if (id==='sandbox') find('lever').classList.remove('engaged')
+    set('lever',id === 'permissions' || id === 'sandbox',id === 'sandbox' ? [114,-53,1] : [49,135,1])
     const wide = id === 'harness'
     const sx = wide ? w/(750*s) : id==='tools' && !portrait ? 1.4 : 1
     const sy = wide ? (portrait ? .96 : .90)*h/(572*s) : 1
@@ -228,9 +248,11 @@ export function createStage(svg, caption) {
         'A shorter summary replaces the trace, losing some detail.',
         'Repeated traces nearly fill the window.'])
     } else if (id === 'permissions') {
-      compare(['Approve fixture edit','Reset approval'],[
-        'Code permits reading tests but denies sending mail. A risk estimate sends the fixture edit to a person.',
-        'A person approved the fixture edit only. Live mail is still denied.'])
+      approval()
+    } else if (id === 'engineering') {
+      compare(['Advance test clock 30 s','Reset test clock'],[
+        'One receipt in the fake inbox. The test clock is paused before the timeout.',
+        'The timeout triggers a retry. Two receipts in the fake inbox expose the duplicate without sending real mail.'])
     } else if (id === 'delegates') {
       compare(['Return summary','Repeat search'],[
         'A delegate searches forty files in a separate context.',

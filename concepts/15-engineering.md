@@ -5,7 +5,7 @@ act: 3
 altitude: Control
 aliases:
   - agent environment design
-gloss: Design the working environment so the agent has a reliable path to a good result.
+gloss: Design the tools and test environment to shape what the agent can do and what feedback it gets.
 relations:
   - type: uses
     target: hooks
@@ -13,15 +13,15 @@ relations:
     target: sandbox
 visual:
   spatial_role: assembly
-  metaphor: fitted jig
-  camera_move: lock fixtures around the call
+  metaphor: a test clock and a private letterbox
+  camera_move: follow a simulated timeout out and the delivery count back
   avoid: more prose
 ---
 
 ## In the Running Story
 
-Supply a fake inbox and a controllable clock. Make the retry reproducible without waiting.
+The test inbox got the email but the acknowledgement was lost. Advance the clock to trigger a retry without waiting.
 
 ## Nuance
 
-Tool design, scoped permissions, hooks and useful error messages change what actions are possible. A longer prompt alone cannot make time deterministic.
+Instead of asking the agent to be careful in a longer prompt, expose a clock it can advance and an inbox it can count. Replace the live sender with a fake and block real network access separately. A git worktree separates edits, not processes or secrets.

@@ -174,7 +174,16 @@
 #stage .print text:nth-child(3){animation-delay:1.21s}
 
 .arm{transition:transform .56s cubic-bezier(.35,0,.2,1)}
-.arm.open,.active .arm.approval{transform:rotate(88deg)}
+.arm.open,.engaged .arm.approval{transform:rotate(88deg)}
+#plate-permissions .automatic,#plate-permissions.low .manual{display:none}
+#plate-permissions.low .automatic{display:inline}
+#plate-permissions .needle{transition:rotate .5s}
+#plate-permissions.low .needle{rotate:-72deg}
+#stage .seconds{transition:transform .65s cubic-bezier(.4,0,.2,1)}
+#stage .engaged .seconds{transform:rotate(180deg)}
+#stage .second-mail{transform:translateY(-32px);opacity:0;transition:transform .42s,opacity .3s}
+#stage .engaged .second-mail{transform:none;opacity:1;transition-delay:.4s}
+#plate-engineering.engaged :is(.initial,.changed){transition-delay:.5s}
 #stage .needle{transform-origin:0 43px;animation:swing 1.6s ease both}
 
 #stage .sift{animation:sift 2s ease both}
